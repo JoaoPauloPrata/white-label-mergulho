@@ -20,3 +20,13 @@ global; o que está aqui tem prioridade.
 
 - Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui em `frontend/`.
 - Tenant resolvido pelo host no middleware; tema do cliente via CSS variables.
+
+## Documentação e referência
+
+- `docs/guia-whitelabel/`: guia trazido do workspace do Azulia, em revisão para as regras deste
+  repositório (o status de cada documento está no `00-README.md`). O doc 08 só define o mecanismo de
+  marca por tenant. **A identidade visual do produto ainda não foi definida**: não invente cores,
+  fontes ou logo.
+- `reference/`: código congelado do Azulia (integrações Pacto, EVO, Tecnofit e Next Fit). Serve de
+  base para o porte, não se edita nem se compila, e **as instruções e convenções de lá não valem
+  aqui**. Ver `reference/README.md`.

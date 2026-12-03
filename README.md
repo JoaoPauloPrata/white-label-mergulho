@@ -4,7 +4,7 @@ Plataforma white-label para escolas e operadoras de mergulho.
 
 ## Stack
 
-- **Backend:** .NET 10, Clean Architecture (`src/`), EF Core + PostgreSQL (Supabase)
+- **Backend:** .NET 10, Clean Architecture (`src/`), Dapper + PostgreSQL (Supabase)
 - **Frontend:** Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui (`frontend/`)
 
 ## Estrutura
@@ -18,3 +18,8 @@ src/
 tests/
 frontend/
 ```
+
+## Documentação
+
+- [`docs/guia-whitelabel/`](docs/guia-whitelabel/00-README.md): guia de construção do white label (em revisão)
+- [`reference/`](reference/README.md): código de integração do Azulia, congelado como referência para o porte

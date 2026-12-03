@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AzuliaEvo.Api/AzuliaEvo.Api.csproj" />
+    <Project Path="src/AzuliaEvo.Core/AzuliaEvo.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AzuliaEvo.Tests/AzuliaEvo.Tests.csproj" />
+  </Folder>
+</Solution>

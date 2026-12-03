@@ -1,0 +1,18 @@
+<Project>
+  <!--
+    Vale para todos os projetos da solução.
+    TreatWarningsAsErrors: este código escreve no banco de produção do Azulia;
+    um null desprezado aqui é uma presença marcada no aluno errado.
+    InvariantGlobalization=false: comparamos texto localizado da EVO ("Férias",
+    "Ativo") tirando acento com string.Normalize, que no modo invariante não
+    funciona para não-ASCII.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+</Project>
