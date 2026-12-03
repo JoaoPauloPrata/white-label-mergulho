@@ -64,6 +64,7 @@ A lista é **fechada**. Campo novo entra por decisão de produto, com migration 
 | Cor de destaque (secundária) | Não (derivada da primária ou do padrão) | Idem |
 | Fonte do texto e fonte de títulos | Não (usa a do padrão) | Escolha de uma **lista fechada** (seção 7) |
 | Imagem de fundo da tela de login | Não | Mesmo tratamento do logo |
+| Rótulos de módulo | Não (usa o rótulo padrão) | Texto curto por módulo de uma lista fechada (seção 6) |
 | Arredondamento (`--radius`) | Não | Um de poucos *presets* (ex.: reto / médio / arredondado) |
 
 **Fica de fora do contrato:** layout, espaçamentos, ícones, componentes, estrutura de navegação,
@@ -108,10 +109,13 @@ valores para os mesmos tokens, mas a decisão de oferecer ou não ainda está pe
   de interface contém nome de marca fixo.
 - Textos de interface em PT-BR ficam no **catálogo de mensagens**, isolados dos componentes (regra
   geral do repositório). É o mesmo mecanismo que permitiria i18n no futuro.
-- **Nomes de módulo** (alunos, turmas, agenda, cursos etc.) são neutros e fixos. Identificadores
-  internos (rotas, tabelas, código) são sempre técnicos e em inglês. Se um cliente quiser rótulos
-  próprios ("Tripulação" em vez de "Alunos"), a opção é uma tabela de **sobrescrita de rótulos por
-  tenant** sobre o catálogo. *Decisão em aberto: oferecer ou não essa sobrescrita no MVP.*
+- **Nomes de módulo** (alunos, turmas, agenda etc.) têm um rótulo padrão neutro no catálogo.
+  Identificadores internos (rotas, tabelas, código) são sempre técnicos e em inglês e nunca mudam.
+- **Rótulos de módulo por tenant** estão no escopo (`docs/escopo-funcional.md` §2.2): o cliente pode
+  sobrescrever o rótulo de exibição de cada módulo ("Tripulação" em vez de "Alunos"). Os rótulos ficam
+  numa tabela de sobrescrita por tenant, aplicada sobre o catálogo. A chave é o identificador do
+  módulo, de uma lista fechada, e o valor é texto curto validado como os demais campos de marca. A
+  sobrescrita muda só o texto exibido, nunca a rota nem a permissão.
 - E-mails transacionais usam o mesmo branding: nome do produto, logo, cor primária e domínio de envio
   do tenant (quando houver).
 
@@ -185,5 +189,4 @@ aplicadas com Tailwind responsivo nativo (`sm:`/`md:`/`lg:`/`xl:`):
 | Identidade visual do produto-base (valores do tema padrão, lista de fontes) | Seções 4 e 7 |
 | Tokens de estado fixos ou por tenant | Seção 2 |
 | Modo escuro | Seção 5 |
-| Sobrescrita de rótulos de módulo por tenant | Seção 6 |
 | Quem edita o branding: o próprio tenant (self-service) ou só o operador da plataforma | Permissões (doc 02) e telas |

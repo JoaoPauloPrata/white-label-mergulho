@@ -23,6 +23,8 @@ global; o que está aqui tem prioridade.
 
 ## Documentação e referência
 
+- `docs/escopo-funcional.md`: escopo contratado (fonte: orçamento). Antes de construir um módulo,
+  confira se ele está lá; elementos do Azulia fora dele (mascotes, metáfora "Reino") não entram.
 - `docs/guia-whitelabel/`: guia trazido do workspace do Azulia, em revisão para as regras deste
   repositório (o status de cada documento está no `00-README.md`). O doc 08 só define o mecanismo de
   marca por tenant. **A identidade visual do produto ainda não foi definida**: não invente cores,
