@@ -32,3 +32,20 @@ global; o que está aqui tem prioridade.
 - `reference/`: código congelado do Azulia (integrações Pacto, EVO, Tecnofit e Next Fit). Serve de
   base para o porte, não se edita nem se compila, e **as instruções e convenções de lá não valem
   aqui**. Ver `reference/README.md`.
+
+## Tarefas (`tarefas/`)
+
+O quadro de tarefas fica em `tarefas/`, um arquivo `.md` por tarefa, em `todo/`, `doing/` ou `done/`.
+Detalhes, numeração e modelo em `tarefas/README.md`.
+
+- **Ao iniciar:** conferir se as tarefas de "Depende de" estão em `done/` (se não, perguntar);
+  resolver a branch pelo git flow; `git mv tarefas/todo/<arquivo>.md tarefas/doing/`; preencher
+  `Branch` e `Início`.
+- **Durante:** marcar os itens de "O que fazer" e registrar decisões em "Notas de execução". Trabalho
+  novo descoberto vira tarefa nova em `todo/` (próximo número livre do grupo), não cresce a atual.
+- **Ao concluir:** critérios de aceite atendidos e testados localmente; preencher `Conclusão` e o
+  resumo; `git mv tarefas/doing/<arquivo>.md tarefas/done/` no último commit da branch, antes do merge.
+- **Se parar no meio:** devolver para `todo/` com nota de onde parou.
+- Sempre `git mv` (preserva o histórico). Não editar arquivo em `done/`.
+- Ao terminar qualquer trabalho, conferir se ele corresponde a uma tarefa e movê-la; se não houver
+  tarefa, perguntar se deve ser criada.

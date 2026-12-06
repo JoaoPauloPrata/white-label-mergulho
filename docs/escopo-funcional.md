@@ -1,13 +1,14 @@
 # Escopo funcional
 
 > **Fonte da verdade:** orçamento nº 2026-11-001 (`docs/guia-whitelabel/orcamento-plataforma-white-label.pdf`).
-> O que não está no orçamento não está no escopo, mesmo que exista no Reino de Azulia.
+> Funcionalidades do Azulia fora do orçamento entram por decisão de 2026-12-05 (seções 5 e 8).
 >
 > O catálogo do Azulia (`docs/guia-whitelabel/03-modulos-e-funcionalidades.md`) serve só como
-> **referência de comportamento** de cada módulo. Elementos próprios do Azulia (mascotes, a metáfora
-> "Reino", regras específicas de natação) **não entram** até decisão explícita de trazê-los (seção 5).
+> **referência de comportamento** de cada módulo. A identidade da marca Azulia (mascotes, a metáfora
+> "Reino", cores e ilustrações) **não entra**; regras específicas de natação viram configuração
+> genérica (seções 5, 7 e 8).
 >
-> Última revisão: 2026-12-03.
+> Última revisão: 2026-12-05.
 
 ## 1. Objeto
 
@@ -166,18 +167,18 @@ Do orçamento (podem ser orçados à parte):
 - Integrações novas com ERP.
 - Custos de infraestrutura e domínios.
 
-## 5. O que existe no Azulia e não entra (até decisão em contrário)
+## 5. O que existe no Azulia e não entra
+
+**Decisão de 2026-12-05:** toda **funcionalidade** do Reino de Azulia existe no white label, com nome
+neutro e sem a identidade visual de lá. O que fica de fora é só o que é **identidade da marca Azulia**:
 
 | Elemento do Azulia | Motivo |
 |---|---|
-| Mascotes por nível e gamificação | Identidade da marca Azulia |
-| Nomes de módulo da metáfora "Reino" | Identidade da marca Azulia. Aqui os nomes são neutros, e o cliente pode renomeá-los pelos rótulos de módulo |
-| Papel `licenciado` e a "Câmara dos Desafios" (conteúdo para alunos e famílias) | Fora da lista de papéis do orçamento |
-| Regras de natação (raia da piscina, separação de público criança/adulto, filtro "o que é natação" nas integrações) | Específicas do vertical do Azulia |
-| Mapa do Brasil com geocodificação por CEP no dashboard | Não citado no orçamento |
-| Exclusão definitiva de aluno inativo após 6 meses | Política de retenção do Azulia. Aqui seria parâmetro por cliente, ainda sem definição |
+| Mascotes por nível, gamificação visual e o personagem Speck | Identidade da marca Azulia |
+| Nomes de módulo da metáfora "Reino" | Identidade da marca Azulia. Aqui os nomes são neutros (seção 7), e o cliente pode renomeá-los pelos rótulos de módulo |
+| Cores, fontes, ilustrações e cenas (oceano, bolhas) do Azulia | Identidade da marca Azulia |
 
-Trazer qualquer um desses é decisão de produto, registrada aqui quando for tomada.
+Os itens que antes estavam listados aqui como "não entram" viraram funcionalidade genérica (seção 8).
 
 ## 6. A definir
 
@@ -189,3 +190,47 @@ Trazer qualquer um desses é decisão de produto, registrada aqui quando for tom
 | Onde o aluno cai quando entra por importação ou integração (o Azulia usa turmas de espera) | Alunos e turmas, integrações |
 | Tecnologia do tempo real (a API é .NET, sem o Realtime do Supabase no navegador) | Notificações |
 | Identidade visual do produto-base | Tema padrão (doc 08) |
+
+## 7. Correspondência de nomes com o Azulia
+
+O nome do módulo é o da coluna "White label" (padrão do produto); cada cliente pode renomear pelos
+rótulos de módulo (2.2).
+
+| Azulia | White label | O quê |
+|---|---|---|
+| Reino Central | Painel | Dashboard por papel |
+| Pequenos Azulianos | Alunos e turmas | Cadastro, turmas, ficha, importação, relatórios |
+| Maré do Dia | Agenda | Agenda de aulas, ocupação e chamada |
+| Portal de Nível / Jornada de Evolução | Avaliações | Avaliação pedagógica e progressão de nível |
+| Biblioteca Encantada | Biblioteca | Materiais da equipe e trilha de certificação |
+| Câmara dos Desafios | Conteúdo para famílias | Desafios e campanhas para alunos e famílias |
+| Guardiões do Reino | Equipe | Membros, convites e, para o administrador, escolas |
+| Mural do Reino | Mural | Publicações internas |
+| Núcleo do Reino | Configurações | Configurações da escola |
+| Licenciado | Licenciado | Escola parceira que só acessa o conteúdo para famílias |
+| Raia (da piscina) | Local | Onde a turma acontece |
+| Crianças / Adultos | Público | Segmento de público da turma, do conteúdo e do membro |
+| Speck (selo de neurodivergência) | Selo de atenção especial | Aluno que exige atenção maior |
+| Turmas "Aguardando distribuição / Excluídos / Inativos" | Turmas de espera | Mesma função, nomes configuráveis |
+| Filtro "o que é natação" nas integrações | Filtro de modalidade | Quais planos/modalidades do ERP viram aluno da escola |
+
+## 8. Funcionalidades do Azulia além das linhas do orçamento
+
+Trazidas pela decisão de 2026-12-05. Não têm linha própria no orçamento: **confirmar com o cliente se
+entram no preço atual ou se são orçadas à parte**. Cada uma tem tarefa em `tarefas/`.
+
+| Funcionalidade | Tarefa |
+|---|---|
+| Completar perfil (CPF, telefone, nascimento) | 024 |
+| Turmas de espera e painel de alunos aguardando alocação | 042, 044 |
+| Rematrícula com alerta de vencimento | 047 |
+| Selo de atenção especial (aluno neurodivergente) | 048 |
+| Exclusão em massa por planilha | 050 |
+| Relatórios exportáveis (frequência, progressões, ativos, excluídos) | 051 |
+| Ciclo do aluno inativo com retenção configurável por cliente | 052 |
+| Seções Ferramentas e Atualizações da biblioteca | 081 |
+| Conteúdo para famílias (desafios e campanhas) | 085 |
+| Papel e escola licenciada | 086 |
+| Mapa das escolas com geocodificação por CEP | 105 |
+| Presença automática pela catraca | 126 |
+| Público configurável (no lugar de criança/adulto) e local da turma | 041 |
