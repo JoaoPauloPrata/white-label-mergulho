@@ -1,0 +1,61 @@
+# API de integração EVO do Azulia — Fly.io, configurada para o MENOR custo que funciona.
+#
+# Por que cada escolha:
+#   • 1 máquina shared-cpu-1x com 256 MB. A API é pequena; GC de estação de trabalho
+#     (DOTNET_gcServer=0) mantém o .NET bem abaixo disso. 512 MB de swap são a rede
+#     para um pico (uma varredura grande) não matar o processo por falta de memória.
+#   • UMA máquina, nunca duas: a trava que impede duas rodadas simultâneas da mesma
+#     escola é em memória (ServicoDeSincronizacao). Faça deploy com `--ha=false`.
+#   • SEM auto-stop: os workers (conciliação às 03:20 UTC e polling da catraca a cada
+#     minuto) precisam da máquina ligada. Parada, nada roda — e a EVO bateria no
+#     webhook com a máquina acordando.
+#   • Região sjc: o banco do Azulia está na AWS us-west-2 (Oregon); a API faz várias
+#     consultas por requisição e poucas chamadas à EVO.
+#   • IPv4 compartilhado (grátis) + IPv6. Nada de IPv4 dedicado.
+#
+# Segredo: AZULIA_SERVICE_ROLE_KEY vai por `fly secrets set`, NUNCA neste arquivo.
+
+app = "azulia-integracao-evo"
+primary_region = "sjc"
+swap_size_mb = 512
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  AZULIA_SUPABASE_URL = "https://dhpqltasfgcbcmrqokra.supabase.co"
+  API_PUBLIC_BASE_URL = "https://azulia-integracao-evo.fly.dev"
+  CORS_ORIGENS = "https://plataformaazulia.lovable.app,*.lovable.app,*.lovableproject.com"
+  WORKERS_ATIVOS = "true"
+  RECONCILIACAO_CRON = "20 3 * * *"
+  PORT = "8080"
+  ASPNETCORE_ENVIRONMENT = "Production"
+  # Memória: GC de estação de trabalho e conservador — cabe folgado em 256 MB.
+  DOTNET_gcServer = "0"
+  DOTNET_GCConserveMemory = "5"
+  DOTNET_TieredPGO = "0"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 50
+    hard_limit = 100
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/saude"
+    interval = "60s"
+    timeout = "5s"
+    grace_period = "20s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
+  cpus = 1

@@ -1,0 +1,8 @@
+bin/
+obj/
+**/bin/
+**/obj/
+tests/
+verificacao/
+.env
+.git/
