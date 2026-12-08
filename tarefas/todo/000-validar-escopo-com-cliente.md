@@ -16,9 +16,9 @@ Fechar com o cliente os pontos que travam modelagem e preço antes de construir 
 
 ## O que fazer
 
-- [ ] Confirmar se as integrações Pacto, EVO, Tecnofit e Next Fit fazem parte desta entrega (§3)
+- [x] Confirmar se as integrações Pacto, EVO, Tecnofit e Next Fit fazem parte desta entrega (§3)
 - [ ] Confirmar se as funcionalidades do §8 (além das linhas do orçamento) entram no preço atual
-- [ ] Vocabulário do mergulho: o que é nível, turma e aula para escola/operadora de mergulho (impacta 040, 041, 060, 070)
+- [x] Vocabulário do mergulho: o que é nível, turma e aula para escola/operadora de mergulho (impacta 040, 041, 060, 070)
 - [ ] Modelo de pontuação da avaliação: fixo ou configurável por cliente (impacta 070)
 - [ ] Formatos de planilha aceitos na importação além do modelo próprio (impacta 049)
 - [ ] Onde o aluno cai ao entrar por importação/integração: turmas de espera ou outro mecanismo (impacta 042)
@@ -37,4 +37,10 @@ Nenhum.
 
 ## Notas de execução
 
-_Preencher durante a execução._
+Respostas recebidas em 2026-12-08 (registradas na branch `feat/001-api-foundation`; a tarefa segue em
+`todo/` até as demais respostas):
+
+- **Integrações:** Pacto, EVO, Tecnofit e Next Fit entram nesta entrega. Registrado no escopo §3 e §6.
+- **Vocabulário do mergulho:** não existe. O produto é genérico, com termos neutros por padrão, e o
+  vocabulário é personalizável por cliente. Registrado no escopo §2.2, §6 e §7; criada a tarefa 018;
+  ajustadas 013, 040 e 026.

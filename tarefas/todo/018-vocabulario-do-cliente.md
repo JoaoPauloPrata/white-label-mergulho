@@ -1,0 +1,44 @@
+# 018 · Vocabulário personalizável por cliente
+
+| Campo | Valor |
+|---|---|
+| Área | Clientes e marca |
+| Escopo | Orçamento §2.2 (decisão 2026-12-08, escopo §6) |
+| Depende de | 011, 013 |
+| Ref. Azulia | `docs/escopo-funcional.md` §6 e §7; guia 08 |
+| Branch | — |
+| Início | — |
+| Conclusão | — |
+
+## Objetivo
+
+O produto é genérico: não tem vocabulário de mergulho nem de natação. Os termos do domínio têm um padrão
+neutro e cada cliente pode renomeá-los (ex.: "turma" vira "grupo", "nível" vira "certificação"), e o novo
+termo aparece em toda a plataforma daquele cliente.
+
+## O que fazer
+
+- [ ] Catálogo de chaves de termo com o padrão neutro: aluno, turma, nível, aula, professor, coordenador,
+      escola, local, público, avaliação (lista final revisada na execução)
+- [ ] Cada termo com singular, plural e gênero gramatical, para concordância nos textos ("Nova turma" /
+      "Novo grupo")
+- [ ] Armazenar sobrescritas por tenant (mesmo mecanismo dos rótulos de módulo, 013)
+- [ ] Frontend: catálogo de textos PT-BR (003) com marcadores de termo resolvidos pelo vocabulário do tenant
+- [ ] API: mensagens do catálogo de erros (`ErrorMessages.pt-BR.json`) com os mesmos marcadores,
+      resolvidos pelo tenant da requisição
+- [ ] Tela de edição junto da marca e dos rótulos de módulo (011, 013)
+
+## Critérios de aceite
+
+- Renomear um termo muda menus, títulos, botões, mensagens de validação e de erro só daquele cliente
+- Termo vazio volta ao padrão
+- A concordância de gênero e número fica correta com o termo personalizado
+
+## Pontos em aberto
+
+- Lista final de termos personalizáveis
+- Se os e-mails e PDFs (074, 084) também usam o vocabulário do cliente (provável que sim)
+
+## Notas de execução
+
+_Preencher durante a execução._
