@@ -26,18 +26,21 @@ termo aparece em toda a plataforma daquele cliente.
 - [ ] Frontend: catálogo de textos PT-BR (003) com marcadores de termo resolvidos pelo vocabulário do tenant
 - [ ] API: mensagens do catálogo de erros (`ErrorMessages.pt-BR.json`) com os mesmos marcadores,
       resolvidos pelo tenant da requisição
+- [ ] PDFs (074, 084, modelos da 019) com os mesmos marcadores, resolvidos pelo tenant do documento
 - [ ] Tela de edição junto da marca e dos rótulos de módulo (011, 013)
 
 ## Critérios de aceite
 
-- Renomear um termo muda menus, títulos, botões, mensagens de validação e de erro só daquele cliente
+- Renomear um termo muda menus, títulos, botões, mensagens de validação e de erro e os PDFs só daquele cliente
 - Termo vazio volta ao padrão
 - A concordância de gênero e número fica correta com o termo personalizado
 
 ## Pontos em aberto
 
 - Lista final de termos personalizáveis
-- Se os e-mails e PDFs (074, 084) também usam o vocabulário do cliente (provável que sim)
+
+Decidido em 2026-12-08: PDFs e e-mails também usam o vocabulário do cliente. E-mail transacional está
+fora do escopo (escopo §4); se entrar, o mecanismo de marcadores desta tarefa já deve servir a ele.
 
 ## Notas de execução
 

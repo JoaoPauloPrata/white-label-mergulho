@@ -44,3 +44,6 @@ Respostas recebidas em 2026-12-08 (registradas na branch `feat/001-api-foundatio
 - **Vocabulário do mergulho:** não existe. O produto é genérico, com termos neutros por padrão, e o
   vocabulário é personalizável por cliente. Registrado no escopo §2.2, §6 e §7; criada a tarefa 018;
   ajustadas 013, 040 e 026.
+- **PDFs e e-mails:** usam o vocabulário do cliente. Os PDFs têm modelo padrão personalizável por cliente:
+  criada a tarefa 019; 074 e 084 passam a depender dela. E-mail transacional continua fora do escopo
+  (§4); falta confirmar com o cliente se ele entra.

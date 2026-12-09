@@ -163,7 +163,8 @@ Do orçamento (podem ser orçados à parte):
 
 - Cobrança e planos dentro da plataforma (gateway de pagamento, assinaturas e limites de uso).
 - Cadastro self-service de clientes.
-- E-mail transacional e notificações por SMS/WhatsApp.
+- E-mail transacional e notificações por SMS/WhatsApp. Se o e-mail entrar no futuro, os textos usam o
+  vocabulário do cliente (018).
 - Aplicativo nativo publicado nas lojas.
 - Integrações novas com ERP.
 - Custos de infraestrutura e domínios.
@@ -188,7 +189,8 @@ Os itens que antes estavam listados aqui como "não entram" viraram funcionalida
 | Data | Ponto | Decisão | Tarefas |
 |---|---|---|---|
 | 2026-12-08 | Integrações com ERP (seção 3) | Pacto, EVO, Tecnofit e Next Fit entram nesta entrega | 120–126 |
-| 2026-12-08 | Vocabulário e regras do mergulho | Não há vocabulário nem regra própria de mergulho. O produto é **genérico** (gestão de escolas), com termos neutros por padrão, e **cada cliente pode personalizar o vocabulário** (aluno, turma, nível, aula etc.), além dos rótulos de módulo | 018, 013, 040, 041, 060, 070 |
+| 2026-12-08 | Vocabulário e regras do mergulho | Não há vocabulário nem regra própria de mergulho. O produto é **genérico** (gestão de escolas), com termos neutros por padrão, e **cada cliente pode personalizar o vocabulário** (aluno, turma, nível, aula etc.), além dos rótulos de módulo. Vale também para PDFs e e-mails | 018, 013, 040, 041, 060, 070 |
+| 2026-12-08 | PDFs (avaliação e certificado) | Há um modelo padrão do produto, personalizável por cliente | 019, 074, 084 |
 
 ### Em aberto
 
