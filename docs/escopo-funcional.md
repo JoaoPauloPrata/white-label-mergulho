@@ -8,7 +8,7 @@
 > "Reino", cores e ilustrações) **não entra**; regras específicas de natação viram configuração
 > genérica (seções 5, 7 e 8).
 >
-> Última revisão: 2026-12-05.
+> Última revisão: 2026-12-08.
 
 ## 1. Objeto
 
@@ -42,7 +42,8 @@ Azulia fazia, para consulta.
 ### 2.2 Camada de tenant e marca
 
 Cadastro de clientes com identidade visual própria: paleta, tipografia, logo, favicon, imagem de login,
-nome do produto e **rótulos de módulo**. O mecanismo está em
+nome do produto, **rótulos de módulo** e **vocabulário** (os termos do domínio, como aluno, turma,
+nível e aula; ver seção 6). O mecanismo está em
 `docs/guia-whitelabel/08-identidade-visual-design-tokens.md`. A identidade do produto-base ainda não
 está definida.
 
@@ -153,8 +154,8 @@ deste repositório:
 | Tecnofit | Idem |
 | Next Fit | Idem (só cadastro, sem catraca) |
 
-Nenhuma delas tem linha própria na tabela de escopo do orçamento. **Confirmar com o cliente** que
-fazem parte desta entrega.
+Nenhuma delas tem linha própria na tabela de escopo do orçamento. **Decisão de 2026-12-08:** as quatro
+fazem parte desta entrega (tarefas 120 a 126).
 
 ## 4. Fora do escopo
 
@@ -162,7 +163,8 @@ Do orçamento (podem ser orçados à parte):
 
 - Cobrança e planos dentro da plataforma (gateway de pagamento, assinaturas e limites de uso).
 - Cadastro self-service de clientes.
-- E-mail transacional e notificações por SMS/WhatsApp.
+- E-mail transacional e notificações por SMS/WhatsApp. Se o e-mail entrar no futuro, os textos usam o
+  vocabulário do cliente (018).
 - Aplicativo nativo publicado nas lojas.
 - Integrações novas com ERP.
 - Custos de infraestrutura e domínios.
@@ -182,9 +184,18 @@ Os itens que antes estavam listados aqui como "não entram" viraram funcionalida
 
 ## 6. A definir
 
+### Decididos
+
+| Data | Ponto | Decisão | Tarefas |
+|---|---|---|---|
+| 2026-12-08 | Integrações com ERP (seção 3) | Pacto, EVO, Tecnofit e Next Fit entram nesta entrega | 120–126 |
+| 2026-12-08 | Vocabulário e regras do mergulho | Não há vocabulário nem regra própria de mergulho. O produto é **genérico** (gestão de escolas), com termos neutros por padrão, e **cada cliente pode personalizar o vocabulário** (aluno, turma, nível, aula etc.), além dos rótulos de módulo. Vale também para PDFs e e-mails | 018, 013, 040, 041, 060, 070 |
+| 2026-12-08 | PDFs (avaliação e certificado) | Há um modelo padrão do produto, personalizável por cliente | 019, 074, 084 |
+
+### Em aberto
+
 | Ponto | Onde impacta |
 |---|---|
-| Vocabulário e regras do mergulho: o que é "nível", "turma" e "aula" para uma escola ou operadora de mergulho | Alunos e turmas, agenda, avaliação |
 | Modelo de pontuação da avaliação: fixo para todos ou configurável por cliente | Avaliação pedagógica |
 | Formatos de planilha aceitos na importação, além do modelo próprio | Alunos e turmas |
 | Onde o aluno cai quando entra por importação ou integração (o Azulia usa turmas de espera) | Alunos e turmas, integrações |
@@ -194,7 +205,8 @@ Os itens que antes estavam listados aqui como "não entram" viraram funcionalida
 ## 7. Correspondência de nomes com o Azulia
 
 O nome do módulo é o da coluna "White label" (padrão do produto); cada cliente pode renomear pelos
-rótulos de módulo (2.2).
+rótulos de módulo (2.2). Os termos do domínio (aluno, turma, nível, aula, local, público...) seguem a
+mesma ideia: padrão neutro, personalizável por cliente pelo vocabulário (tarefa 018).
 
 | Azulia | White label | O quê |
 |---|---|---|

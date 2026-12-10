@@ -4,7 +4,7 @@
 |---|---|
 | Área | Biblioteca |
 | Escopo | Orçamento §2.6 (Biblioteca e trilha de certificação) |
-| Depende de | 083, 024 |
+| Depende de | 083, 024, 019 |
 | Ref. Azulia | `azulia:src/lib/certificate-pdf.ts`, `azulia:src/lib/certificates.functions.ts` |
 | Branch | — |
 | Início | — |
@@ -16,7 +16,7 @@ Emitir certificado em PDF ao concluir a trilha.
 
 ## O que fazer
 
-- [ ] Certificado PDF com nome, CPF, carga horária, data e código único, com a marca do cliente
+- [ ] Certificado PDF com nome, CPF, carga horária, data e código único, a partir do modelo do cliente (019): padrão do produto ou personalizado, com a marca e o vocabulário (018) do cliente
 - [ ] Emissão só no servidor, só com a trilha concluída
 - [ ] Storage privado com link temporário; baixar de novo sem reemitir
 - [ ] Notificação de certificado emitido

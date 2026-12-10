@@ -28,7 +28,8 @@ O cliente renomeia os módulos (Painel, Alunos e turmas, Agenda, Avaliações, B
 
 ## Pontos em aberto
 
-Nenhum.
+Nenhum. Os termos do domínio (aluno, turma, nível, aula...) ficam na tarefa 018, que reaproveita o
+mesmo mecanismo de sobrescrita por tenant e a mesma tela de edição.
 
 ## Notas de execução
 

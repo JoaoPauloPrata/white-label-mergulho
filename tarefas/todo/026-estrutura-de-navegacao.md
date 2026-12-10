@@ -4,7 +4,7 @@
 |---|---|
 | Área | Frontend |
 | Escopo | Orçamento §2.6, §2.7 |
-| Depende de | 003, 013, 020 |
+| Depende de | 003, 013, 018, 020 |
 | Ref. Azulia | `azulia:src/components/reino/AppShell.tsx`, `ReinoSidebarFull.tsx`, `ReinoTopbar.tsx`; `azulia:AGENTS.md` §6 |
 | Branch | — |
 | Início | — |

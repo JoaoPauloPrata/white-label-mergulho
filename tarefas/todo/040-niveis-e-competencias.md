@@ -27,7 +27,7 @@ Cadastro dos níveis da escola/cliente e das competências avaliadas em cada ní
 
 ## Pontos em aberto
 
-- Vocabulário de nível para mergulho (000)
+- ~~Vocabulário de nível para mergulho (000)~~ Decidido em 2026-12-08: genérico, com o termo "nível" personalizável por cliente (018)
 - Níveis por cliente (padrão da rede) ou por escola
 
 ## Notas de execução

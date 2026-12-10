@@ -1,0 +1,32 @@
+using AzuliaWhiteLabel.Application.Common.Interfaces;
+using AzuliaWhiteLabel.Application.Diagnostics;
+using AzuliaWhiteLabel.Infrastructure.Persistence;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Diagnostics;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
+
+namespace AzuliaWhiteLabel.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        DapperConfiguration.Apply();
+
+        var connectionString = configuration.GetConnectionString("Database")
+            ?? throw new InvalidOperationException(
+                "Connection string 'Database' is not configured (env var ConnectionStrings__Database).");
+
+        services.AddSingleton(NpgsqlDataSource.Create(connectionString));
+        services.AddScoped<DbSession>();
+        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<DbSession>());
+
+        services.AddScoped<IDatabaseProbe, DatabaseProbe>();
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
+
+        return services;
+    }
+}
