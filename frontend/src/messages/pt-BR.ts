@@ -11,6 +11,23 @@ export const messages = {
     title: "{productName}",
     description: "Ambiente em construção.",
   },
+  tenant: {
+    "not-found": {
+      title: "Endereço não encontrado",
+      description:
+        "Não há nenhuma plataforma neste endereço. Confira o link que você recebeu da sua escola.",
+    },
+    suspended: {
+      title: "Acesso suspenso",
+      description:
+        "O acesso por este endereço está suspenso no momento. Fale com o responsável pela sua escola.",
+    },
+    unavailable: {
+      title: "Serviço indisponível",
+      description:
+        "Não conseguimos carregar a plataforma agora. Tente novamente em alguns instantes.",
+    },
+  },
   apiStatus: {
     title: "Status da API",
     checking: "Verificando conexão…",
