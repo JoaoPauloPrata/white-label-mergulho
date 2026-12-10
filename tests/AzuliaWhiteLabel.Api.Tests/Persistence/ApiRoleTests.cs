@@ -38,6 +38,18 @@ public sealed class ApiRoleTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(1L, await select.ExecuteScalarAsync());
     }
 
+    [Fact]
+    public async Task Executes_functions_created_later()
+    {
+        var function = $"{_table}_answer";
+        await ExecuteAsOwnerAsync($"create function {function}() returns int language sql stable set search_path = '' as 'select 42'");
+
+        await using var connection = await OpenAsApiAsync();
+        await using var command = new NpgsqlCommand($"select {function}()", connection);
+
+        Assert.Equal(42, await command.ExecuteScalarAsync());
+    }
+
     [Theory]
     [InlineData("create table api_role_cannot_create (id int)")]
     [InlineData("truncate {table}")]
@@ -53,7 +65,8 @@ public sealed class ApiRoleTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, ex.SqlState);
     }
 
-    public Task DisposeAsync() => ExecuteAsOwnerAsync($"drop table if exists {_table}");
+    public Task DisposeAsync() => ExecuteAsOwnerAsync(
+        $"drop function if exists {_table}_answer(); drop table if exists {_table};");
 
     private async Task<NpgsqlConnection> OpenAsApiAsync()
     {
