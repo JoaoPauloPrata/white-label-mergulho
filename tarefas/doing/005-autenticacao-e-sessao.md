@@ -31,7 +31,7 @@ Login por e-mail e senha com sessão validada na API .NET. Cadastro público fec
 
 ## Pontos em aberto
 
-- MFA para administradores (achado SEG-09 do Azulia): avaliar se entra
+- MFA para administradores (achado SEG-09 do Azulia): movido para a tarefa 027
 
 ## Notas de execução
 
@@ -67,4 +67,5 @@ Login por e-mail e senha com sessão validada na API .NET. Cadastro público fec
   tenant suspenso mostra "Acesso suspenso".
 - **Não testado por mim:** login real com usuário do Supabase. A senha iria para o Supabase na nuvem, então não
   digito credenciais; fica para o usuário (passos em `docs/autenticacao.md`).
-- MFA (ponto em aberto) segue em aberto.
+- MFA (ponto em aberto) saiu da 005: virou a tarefa 027 (decisão do usuário, 2026-12-10).
+- Migration `0004_create_tenant_members` aplicada no Supabase em 2026-12-10, com confirmação do usuário.
