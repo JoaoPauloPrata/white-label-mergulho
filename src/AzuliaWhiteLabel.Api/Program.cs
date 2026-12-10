@@ -1,4 +1,5 @@
 using System.Net;
+using AzuliaWhiteLabel.Api.Auth;
 using AzuliaWhiteLabel.Api.Configuration;
 using AzuliaWhiteLabel.Api.Endpoints;
 using AzuliaWhiteLabel.Api.Http;
@@ -15,6 +16,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.AddSupabaseAuthentication(builder.Configuration);
 
 builder.Services.AddScoped<RequestTenantContext>();
 builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<RequestTenantContext>());
@@ -57,12 +60,14 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseRouting();
 app.UseCors(FrontendCorsPolicy);
-app.UseMiddleware<TenantResolutionMiddleware>();
+app.UseAuthentication();
+app.UseMiddleware<TenantResolutionMiddleware>(); // before authorization: membership needs the tenant
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
-    app.MapOpenApi().AllowWithoutTenant();
+    app.MapOpenApi().AllowWithoutTenant().AllowAnonymous();
 
-app.MapHealthChecks("/health").AllowWithoutTenant();
+app.MapHealthChecks("/health").AllowWithoutTenant().AllowAnonymous();
 app.MapEndpoints();
 
 app.Run();

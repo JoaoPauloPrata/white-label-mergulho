@@ -30,6 +30,8 @@ public static class DependencyInjection
         services.AddScoped<ITenantQueries, TenantQueries>();
         services.AddSingleton<TenantResolutionCache>();
         services.AddScoped<ITenantResolver, TenantResolver>();
+        services.AddSingleton<TenantMembershipCache>();
+        services.AddScoped<ITenantMembership, TenantMembership>();
 
         services.AddSingleton(TimeProvider.System);
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");

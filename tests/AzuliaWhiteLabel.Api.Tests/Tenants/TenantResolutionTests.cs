@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AzuliaWhiteLabel.Api.Tests.Infrastructure;
 using AzuliaWhiteLabel.Application.Tenants.Queries.GetCurrentTenant;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AzuliaWhiteLabel.Api.Tests.Tenants;
 
@@ -81,8 +80,7 @@ public sealed class TenantResolutionTests(PostgresFixture postgres) : IAsyncLife
         Assert.Equal(blue.Slug, response!.Slug);
     }
 
-    private HttpClient ClientFor(string host)
-        => _factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri($"http://{host}") });
+    private HttpClient ClientFor(string host) => _factory.ClientFor(host);
 
     private async Task<CurrentTenantDto> GetCurrentTenantAsync(string host)
         => (await ClientFor(host).GetFromJsonAsync<CurrentTenantDto>("/api/tenant"))!;

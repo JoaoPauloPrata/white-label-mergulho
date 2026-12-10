@@ -8,5 +8,7 @@
   "Tenant.NotFound": "Não encontramos nenhum cliente neste endereço.",
   "Tenant.Suspended": "O acesso a este endereço está suspenso. Fale com o responsável pela plataforma.",
   "Tenant.AlreadySuspended": "Este cliente já está suspenso.",
-  "Tenant.NotSuspended": "Este cliente não está suspenso."
+  "Tenant.NotSuspended": "Este cliente não está suspenso.",
+  "Auth.Unauthenticated": "Sua sessão expirou ou não é válida. Entre novamente.",
+  "Auth.NotTenantMember": "Esta conta não tem acesso a este endereço."
 }
