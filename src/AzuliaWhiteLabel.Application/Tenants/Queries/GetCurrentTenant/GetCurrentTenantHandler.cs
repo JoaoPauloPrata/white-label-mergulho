@@ -1,0 +1,18 @@
+using AzuliaWhiteLabel.Application.Common.Interfaces;
+using AzuliaWhiteLabel.Domain.Common;
+using AzuliaWhiteLabel.Domain.Tenants;
+using Mediator;
+
+namespace AzuliaWhiteLabel.Application.Tenants.Queries.GetCurrentTenant;
+
+internal sealed class GetCurrentTenantHandler(ITenantContext tenantContext, ITenantQueries queries)
+    : IQueryHandler<GetCurrentTenantQuery, Result<CurrentTenantDto>>
+{
+    public async ValueTask<Result<CurrentTenantDto>> Handle(GetCurrentTenantQuery query, CancellationToken ct)
+    {
+        var tenant = await queries.GetByIdAsync(tenantContext.TenantId, ct);
+        return tenant is not null
+            ? Result.Success(tenant)
+            : Result.Failure<CurrentTenantDto>(TenantErrors.NotFound);
+    }
+}

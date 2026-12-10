@@ -1,7 +1,9 @@
 using AzuliaWhiteLabel.Application.Common.Interfaces;
 using AzuliaWhiteLabel.Application.Diagnostics;
+using AzuliaWhiteLabel.Application.Tenants;
 using AzuliaWhiteLabel.Infrastructure.Persistence;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Diagnostics;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Tenants;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -23,6 +25,11 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<DbSession>());
 
         services.AddScoped<IDatabaseProbe, DatabaseProbe>();
+
+        services.AddScoped<ITenantRepository, TenantRepository>();
+        services.AddScoped<ITenantQueries, TenantQueries>();
+        services.AddSingleton<TenantResolutionCache>();
+        services.AddScoped<ITenantResolver, TenantResolver>();
 
         services.AddSingleton(TimeProvider.System);
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");

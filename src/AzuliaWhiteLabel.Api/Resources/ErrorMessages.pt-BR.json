@@ -1,4 +1,12 @@
 {
   "General.ValidationFailed": "Alguns campos precisam ser corrigidos.",
-  "General.Unexpected": "Não foi possível concluir a operação. Tente novamente em instantes."
+  "General.Unexpected": "Não foi possível concluir a operação. Tente novamente em instantes.",
+  "Tenant.NameInvalid": "Informe o nome do cliente (até 200 caracteres).",
+  "Tenant.SlugInvalid": "O identificador deve ter de 3 a 63 caracteres: letras minúsculas, números e hífen.",
+  "Tenant.HostInvalid": "Endereço inválido. Use um domínio como escola.exemplo.com.br.",
+  "Tenant.HostAlreadyRegistered": "Este endereço já está cadastrado.",
+  "Tenant.NotFound": "Não encontramos nenhum cliente neste endereço.",
+  "Tenant.Suspended": "O acesso a este endereço está suspenso. Fale com o responsável pela plataforma.",
+  "Tenant.AlreadySuspended": "Este cliente já está suspenso.",
+  "Tenant.NotSuspended": "Este cliente não está suspenso."
 }
