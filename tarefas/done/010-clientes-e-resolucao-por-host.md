@@ -71,7 +71,10 @@ Nenhum.
   `build`. Ponta a ponta local com a API conectada como `azulia_api` (confirma os grants da 0001): cada host
   vê o próprio tenant direto e via rewrite, suspenso 403, desconhecido 404, `X-Forwarded-Host` forjado pelo
   navegador é ignorado, e as telas renderizam em 504 e 1280 px.
-- **Pendente:** aplicar a migration `0003_create_tenants` no Supabase (aguarda confirmação do usuário).
+- **Supabase:** `0003_create_tenants` aplicada com confirmação do usuário. `list_migrations` = 0001–0003 (bate com
+  `db/migrations/`); `tenants` e `tenant_hosts` com RLS, `azulia_api` com leitura/escrita e sem `truncate`,
+  `anon`/`authenticated` sem acesso. `get_advisors` (security): só o INFO `rls_enabled_no_policy` nas duas
+  tabelas, esperado pelo desenho (RLS sem policy fecha a Data API; a API usa `bypassrls`).
 
 ## Conclusão
 
