@@ -1,9 +1,13 @@
+using System.Net;
 using AzuliaWhiteLabel.Api.Configuration;
 using AzuliaWhiteLabel.Api.Endpoints;
 using AzuliaWhiteLabel.Api.Http;
+using AzuliaWhiteLabel.Api.Tenancy;
 using AzuliaWhiteLabel.Application;
+using AzuliaWhiteLabel.Application.Common.Interfaces;
 using AzuliaWhiteLabel.Domain.Common;
 using AzuliaWhiteLabel.Infrastructure;
+using Microsoft.AspNetCore.HttpOverrides;
 
 DotEnv.Load();
 
@@ -11,6 +15,18 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services.AddScoped<RequestTenantContext>();
+builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<RequestTenantContext>());
+
+// The frontend (Next.js) proxies /api on each client's host and sends that host in X-Forwarded-Host.
+// Forwarded headers are honored only from trusted proxies: loopback by default, plus ReverseProxy:KnownProxies.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    foreach (var proxy in builder.Configuration.GetSection("ReverseProxy:KnownProxies").Get<string[]>() ?? [])
+        options.KnownProxies.Add(IPAddress.Parse(proxy));
+});
 
 var errorMessages = ErrorMessageCatalog.Load();
 builder.Services.AddSingleton(errorMessages);
@@ -36,14 +52,17 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseRouting();
 app.UseCors(FrontendCorsPolicy);
+app.UseMiddleware<TenantResolutionMiddleware>();
 
 if (app.Environment.IsDevelopment())
-    app.MapOpenApi();
+    app.MapOpenApi().AllowWithoutTenant();
 
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowWithoutTenant();
 app.MapEndpoints();
 
 app.Run();

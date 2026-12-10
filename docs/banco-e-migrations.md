@@ -19,6 +19,21 @@ traz a convenção, o modelo de tabela e o checklist de revisão.
   Postgres 17 puro. A migration precisa rodar nos dois: o que só existe no Supabase (papéis `anon`,
   `authenticated`, schemas `auth`/`storage`) vai dentro de um bloco condicional.
 
+## Desenvolvimento local
+
+Postgres 17 em container, com as migrations e o seed de desenvolvimento (`db/seeds/`, **nunca** aplicado no
+Supabase):
+
+```sh
+docker run -d --rm --name wl-dev-pg -e POSTGRES_PASSWORD=postgres -p 55432:5432 postgres:17-alpine
+for f in db/migrations/*.sql db/seeds/dev_tenants.sql; do docker exec -i wl-dev-pg psql -q -v ON_ERROR_STOP=1 -U postgres < "$f"; done
+docker exec wl-dev-pg psql -q -U postgres -c "alter role azulia_api with password 'dev-only'"
+```
+
+API com `ConnectionStrings__Database=Host=localhost;Port=55432;Database=postgres;Username=azulia_api;Password=dev-only`
+e frontend em `http://escola-azul.localhost:3000` / `http://escola-coral.localhost:3000` (ativos) e
+`http://escola-pausada.localhost:3000` (suspenso).
+
 ## Acesso da API
 
 A API acessa o banco com o papel **`azulia_api`** (migration `0001`), nunca com `postgres` ou

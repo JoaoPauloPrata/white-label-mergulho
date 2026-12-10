@@ -18,7 +18,7 @@ Além do subdomínio da plataforma, o cliente aponta um domínio próprio por CN
 
 - [ ] Cadastro de domínio próprio pelo administrador da plataforma
 - [ ] Instruções de CNAME exibidas ao cadastrar; verificação de DNS
-- [ ] Registro do domínio na Vercel (TLS automático) e no CORS da API
+- [ ] Registro do domínio na Vercel (TLS automático) e em `tenant_hosts` (CORS não é necessário: o navegador chama `/api` na própria origem, ver 010)
 - [ ] Redirecionamento do subdomínio para o domínio próprio, se configurado
 
 ## Critérios de aceite

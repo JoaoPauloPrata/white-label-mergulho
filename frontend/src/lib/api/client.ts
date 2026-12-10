@@ -22,6 +22,8 @@ export type AccessTokenProvider = () => string | null | Promise<string | null>
 type ApiClientOptions = {
   baseUrl?: () => string
   getAccessToken?: AccessTokenProvider
+  /** Headers sent on every request (e.g. the forwarded host on the server). */
+  getDefaultHeaders?: () => HeadersInit | Promise<HeadersInit>
 }
 
 type RequestOptions = {
@@ -42,6 +44,7 @@ export const UNEXPECTED_ERROR_CODE = "General.Unexpected"
 export function createApiClient({
   baseUrl = apiBaseUrl,
   getAccessToken = () => null,
+  getDefaultHeaders = () => ({}),
 }: ApiClientOptions = {}) {
   async function request<T>(
     method: string,
@@ -49,7 +52,10 @@ export function createApiClient({
     body: unknown,
     options: RequestOptions = {},
   ): Promise<ApiResult<T>> {
-    const headers = new Headers(options.headers)
+    const headers = new Headers(await getDefaultHeaders())
+    new Headers(options.headers).forEach((value, key) =>
+      headers.set(key, value),
+    )
     headers.set("Accept", "application/json")
     if (body !== undefined) headers.set("Content-Type", "application/json")
 

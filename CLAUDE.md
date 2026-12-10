@@ -19,7 +19,9 @@ global; o que está aqui tem prioridade.
 ## Frontend
 
 - Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui em `frontend/`.
-- Tenant resolvido pelo host no middleware; tema do cliente via CSS variables.
+- Tenant resolvido **pela API** a partir do host. O Next.js encaminha `/api/*` para a API no host do cliente
+  (`X-Forwarded-Host`); Server Components usam `createServerApiClient()`. Tema do cliente via CSS variables.
+- Next.js 16: antes de usar uma API do Next, ler `frontend/node_modules/next/dist/docs/` (o `middleware` virou `proxy`).
 
 ## Documentação e referência
 
