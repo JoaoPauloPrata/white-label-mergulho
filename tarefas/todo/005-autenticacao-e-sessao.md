@@ -4,7 +4,7 @@
 |---|---|
 | Área | Acesso |
 | Escopo | Orçamento §2.5 (regras no servidor) |
-| Depende de | 001, 003 |
+| Depende de | 001, 003, 010 |
 | Ref. Azulia | Guia 02 §5; `azulia:src/routes/login.tsx`, `azulia:src/lib/auth-context.tsx` |
 | Branch | — |
 | Início | — |
@@ -16,7 +16,7 @@ Login por e-mail e senha com sessão validada na API .NET. Cadastro público fec
 
 ## O que fazer
 
-- [ ] Decidir o provedor de identidade (Supabase Auth com JWT validado na API, ou identidade própria na API) e registrar em `docs/`
+- [ ] Registrar em `docs/` a decisão de provedor: **Supabase Auth** (decidido em 2026-12-10), JWT validado na API
 - [ ] API: validação do token, `ICurrentUser` (id do usuário) e rejeição de token de outro tenant
 - [ ] Frontend: tela de login com a marca do tenant, logout, sessão persistida, rotas protegidas
 - [ ] Cadastro self-service desligado (só convite)
@@ -35,4 +35,9 @@ Login por e-mail e senha com sessão validada na API .NET. Cadastro público fec
 
 ## Notas de execução
 
-_Preencher durante a execução._
+- 2026-12-10: provedor decidido pelo usuário: **Supabase Auth**. O projeto assina com chave assimétrica
+  (ES256, JWKS em `https://bztvhzayjsqqvedbtvly.supabase.co/auth/v1/.well-known/jwks.json`): a API valida
+  com a chave pública, sem segredo compartilhado.
+- Conta do Supabase Auth é global ao projeto (um e-mail = um usuário para todos os clientes). A recusa
+  entre tenants é da API: usuário autenticado sem vínculo com o tenant do host → recusa. Por isso a 005
+  passou a depender da 010 (ordem decidida: 010 antes).
