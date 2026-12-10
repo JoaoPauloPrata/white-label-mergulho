@@ -1,0 +1,37 @@
+/**
+ * UI text catalog (PT-BR). Components never hold user-facing strings: they read them from here.
+ * `{productName}` is replaced with the tenant's product name once branding exists (task 011).
+ */
+export const messages = {
+  product: {
+    // Placeholder until the tenant branding is resolved by host (tasks 010/011).
+    defaultName: "Plataforma",
+  },
+  home: {
+    title: "{productName}",
+    description: "Ambiente em construção.",
+  },
+  apiStatus: {
+    title: "Status da API",
+    checking: "Verificando conexão…",
+    online: "Conectada",
+    offline: "Indisponível",
+    offlineDetail:
+      "Não foi possível falar com o servidor. Tente novamente em instantes.",
+  },
+  errors: {
+    unexpected: "Ocorreu um erro inesperado. Tente novamente.",
+    network: "Sem conexão com o servidor.",
+  },
+} as const
+
+/** Replaces `{name}` placeholders with the given values. Unknown placeholders are kept as-is. */
+export function format(
+  template: string,
+  values: Record<string, string>,
+): string {
+  return template.replace(
+    /\{(\w+)\}/g,
+    (match, key: string) => values[key] ?? match,
+  )
+}
