@@ -28,6 +28,28 @@ export const messages = {
         "Não conseguimos carregar a plataforma agora. Tente novamente em alguns instantes.",
     },
   },
+  login: {
+    title: "Entrar",
+    description: "Use o e-mail e a senha cadastrados pela sua escola.",
+    email: "E-mail",
+    password: "Senha",
+    showPassword: "Mostrar senha",
+    hidePassword: "Ocultar senha",
+    submit: "Entrar",
+    submitting: "Entrando…",
+    invalidCredentials: "E-mail ou senha incorretos.",
+    emailNotConfirmed: "Este e-mail ainda não foi confirmado.",
+    tooManyAttempts:
+      "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.",
+    notTenantMember: "Esta conta não tem acesso a este endereço.",
+    sessionExpired: "Sua sessão terminou. Entre novamente.",
+    noSelfSignup:
+      "Não tem acesso? Peça um convite ao responsável pela sua escola.",
+  },
+  session: {
+    signOut: "Sair",
+    signedInAs: "Conectado como {email}",
+  },
   apiStatus: {
     title: "Status da API",
     checking: "Verificando conexão…",
