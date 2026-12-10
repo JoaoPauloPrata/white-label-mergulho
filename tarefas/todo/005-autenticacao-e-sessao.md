@@ -21,6 +21,7 @@ Login por e-mail e senha com sessão validada na API .NET. Cadastro público fec
 - [ ] Frontend: tela de login com a marca do tenant, logout, sessão persistida, rotas protegidas
 - [ ] Cadastro self-service desligado (só convite)
 - [ ] Rate limit no login
+- [ ] `Api.Tests`: helpers para autenticar como cada papel e cada tenant no `ApiFactory` (vindo da 002; base dos testes de isolamento da 021)
 
 ## Critérios de aceite
 
