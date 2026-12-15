@@ -15,9 +15,8 @@ internal sealed class TenantMembership(DbSession session, TenantMembershipCache 
             return cached;
 
         const string sql = """
-            select exists (
-                select 1 from tenant_members where tenant_id = @TenantId and user_id = @UserId
-            );
+            select exists (select 1 from tenant_members where tenant_id = @TenantId and user_id = @UserId)
+                or exists (select 1 from platform_admins where user_id = @UserId);
             """;
 
         var connection = await session.GetConnectionAsync(ct);

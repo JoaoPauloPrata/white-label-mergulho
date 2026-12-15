@@ -1,8 +1,16 @@
+using AzuliaWhiteLabel.Application.Access;
 using AzuliaWhiteLabel.Application.Common.Interfaces;
 using AzuliaWhiteLabel.Application.Diagnostics;
+using AzuliaWhiteLabel.Application.Members;
+using AzuliaWhiteLabel.Application.Profiles;
+using AzuliaWhiteLabel.Application.Schools;
 using AzuliaWhiteLabel.Application.Tenants;
 using AzuliaWhiteLabel.Infrastructure.Persistence;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Access;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Diagnostics;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Members;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Profiles;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Schools;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Tenants;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,6 +40,11 @@ public static class DependencyInjection
         services.AddScoped<ITenantResolver, TenantResolver>();
         services.AddSingleton<TenantMembershipCache>();
         services.AddScoped<ITenantMembership, TenantMembership>();
+
+        services.AddScoped<IAccessQueries, AccessQueries>();
+        services.AddScoped<ISchoolRepository, SchoolRepository>();
+        services.AddScoped<ITenantMemberRepository, TenantMemberRepository>();
+        services.AddScoped<IProfileRepository, ProfileRepository>();
 
         services.AddSingleton(TimeProvider.System);
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");

@@ -32,14 +32,14 @@ public static class TenantSeeder
 
     /// <summary>
     /// Adds <paramref name="userId"/> as a member of the tenant. Straight SQL: membership is written by
-    /// invitations (task 022), which do not exist yet.
+    /// invitations (task 022); this shortcut keeps the authentication tests independent of them.
     /// </summary>
     public static async Task AddMemberAsync(string connectionString, Guid tenantId, Guid userId)
     {
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync();
         await using var command = new NpgsqlCommand(
-            "insert into tenant_members (tenant_id, user_id, created_at) values (@t, @u, now())", connection);
+            "insert into tenant_members (tenant_id, user_id, created_at, updated_at) values (@t, @u, now(), now())", connection);
         command.Parameters.AddWithValue("t", tenantId);
         command.Parameters.AddWithValue("u", userId);
         await command.ExecuteNonQueryAsync();
