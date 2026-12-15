@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<Documents.DocumentService>();
         services.AddScoped<Common.Interfaces.IScheduledJob, Notifications.NotificationAlertsJob>();
         services.AddScoped<Common.Interfaces.IScheduledJob, Academics.CloseExpiredEvaluationPeriodsJob>();
+        services.AddScoped<Common.Interfaces.IScheduledJob, Students.PurgeInactiveStudentsJob>();
 
         return services;
     }

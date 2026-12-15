@@ -94,6 +94,7 @@ export type StudentProfile = {
   levelName: string | null
   isActive: boolean
   inactiveSince: string | null
+  deletesAt: string | null
   specialAttention: boolean
   guardian: { name: string; phone: string | null; email: string | null } | null
   enrollments: EnrollmentHistory[]

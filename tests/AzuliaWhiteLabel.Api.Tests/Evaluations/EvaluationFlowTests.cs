@@ -169,6 +169,43 @@ public sealed class EvaluationFlowTests(PostgresFixture postgres) : IAsyncLifeti
             $"/api/students/{w.Student}/enrollments/{enrollment}/renewal", new { date = today })).StatusCode);
     }
 
+    [Fact]
+    public async Task Retention_deletes_inactive_students_with_their_history_only_when_turned_on()
+    {
+        var w = await WorldAsync();
+        await RecordLessonsAsync(w);
+        await IdAsync(await w.Client(w.Teacher).PostAsJsonAsync("/api/evaluations", new { studentId = w.Student }));
+        await w.Client(w.Manager).PostAsync($"/api/students/{w.Student}/deactivate", null);
+        await using var db = new Npgsql.NpgsqlConnection(postgres.ConnectionString);
+        await Dapper.SqlMapper.ExecuteAsync(db, "update students set inactive_since = now() - interval '100 days' where id = @Id", new { Id = w.Student });
+
+        async Task<int> PurgeAsync()
+        {
+            await using var scope = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.CreateAsyncScope(_factory.Services);
+            return await Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
+                .GetRequiredService<IStudentRetentionStore>(scope.ServiceProvider).PurgeAsync(DateTimeOffset.UtcNow, default);
+        }
+
+        // Retention off: nothing is deleted.
+        await PurgeAsync();
+        Assert.Equal(HttpStatusCode.OK, (await w.Client(w.Manager).GetAsync($"/api/students/{w.Student}")).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Client(w.Manager).PutAsJsonAsync("/api/student-retention", new { days = 30 })).StatusCode);
+        await Dapper.SqlMapper.ExecuteAsync(db, "insert into tenant_settings (tenant_id, inactive_student_retention_days, updated_at) values (@T, 365, now())",
+            new { T = w.TenantId });
+        var profile = await w.Client(w.Manager).GetFromJsonAsync<JsonElement>($"/api/students/{w.Student}");
+        Assert.Equal(JsonValueKind.String, profile.GetProperty("deletesAt").ValueKind);
+        await PurgeAsync();
+        Assert.Equal(HttpStatusCode.OK, (await w.Client(w.Manager).GetAsync($"/api/students/{w.Student}")).StatusCode);
+
+        await Dapper.SqlMapper.ExecuteAsync(db, "update tenant_settings set inactive_student_retention_days = 30 where tenant_id = @T", new { T = w.TenantId });
+        Assert.Equal(1, await PurgeAsync());
+        foreach (var table in new[] { "students", "enrollments", "attendances", "evaluations" })
+            Assert.Equal(0, await Dapper.SqlMapper.ExecuteScalarAsync<int>(db,
+                $"select count(*) from {table} where {(table == "students" ? "id" : "student_id")} = @Id", new { Id = w.Student }));
+        Assert.Equal(1, await Dapper.SqlMapper.ExecuteScalarAsync<int>(db, "select count(*) from student_deletions where student_id = @Id", new { Id = w.Student }));
+    }
+
     private async Task RecordLessonsAsync(World w)
     {
         foreach (var monday in new[] { new DateOnly(2026, 11, 30), new DateOnly(2026, 11, 23) })

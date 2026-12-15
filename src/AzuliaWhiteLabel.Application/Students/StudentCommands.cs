@@ -54,15 +54,17 @@ internal sealed class ListStudentsHandler(IStudentQueries queries) : IQueryHandl
     }
 }
 
-internal sealed class GetStudentHandler(IStudentQueries queries, ISchoolScope scope)
+internal sealed class GetStudentHandler(IStudentQueries queries, ISchoolScope scope, IStudentRetentionStore retention)
     : IQueryHandler<GetStudentQuery, Result<StudentProfileDto>>
 {
     public async ValueTask<Result<StudentProfileDto>> Handle(GetStudentQuery query, CancellationToken ct)
     {
         if (!await queries.CanSeeAsync(query.Id, ct)) return Result.Failure<StudentProfileDto>(StudentErrors.NotFound);
-        return await queries.GetProfileAsync(query.Id, scope.Has(Permission.ViewStudentPrivateData), ct) is { } profile
-            ? Result.Success(profile)
-            : Result.Failure<StudentProfileDto>(StudentErrors.NotFound);
+        if (await queries.GetProfileAsync(query.Id, scope.Has(Permission.ViewStudentPrivateData), ct) is not { } profile)
+            return Result.Failure<StudentProfileDto>(StudentErrors.NotFound);
+        if (profile.InactiveSince is { } since && await retention.GetRetentionDaysAsync(ct) is { } days)
+            profile = profile with { DeletesAt = since.AddDays(days) };
+        return Result.Success(profile);
     }
 }
 

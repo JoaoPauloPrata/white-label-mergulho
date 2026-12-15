@@ -16,6 +16,12 @@ internal sealed class AcademicEndpoints : IEndpointGroup
 {
     public void Map(IEndpointRouteBuilder app)
     {
+        // Retention of inactive students of the network (task 052).
+        app.MapGet("/student-retention", async (ISender s, CancellationToken ct) =>
+            (await s.Send(new GetStudentRetentionQuery(), ct)).ToHttpResult()).WithTags("Students").RequireMember();
+        app.MapPut("/student-retention", async (StudentRetentionDto b, ISender s, CancellationToken ct) =>
+            (await s.Send(new SaveStudentRetentionCommand(b.Days), ct)).ToHttpResult()).WithTags("Students").RequireTenantAdmin();
+
         var audiences = app.MapGroup("/audiences").WithTags("Academics");
         audiences.MapGet("/", async (ISender s, CancellationToken ct) => (await s.Send(new ListAudiencesQuery(), ct)).ToHttpResult())
             .RequireMember();

@@ -54,7 +54,11 @@ public sealed record StudentClassDto(Guid ClassGroupId, string Name, string? Hol
 /// <param name="Guardian">Null for teachers (SEG-04).</param>
 public sealed record StudentProfileDto(
     Guid Id, string FullName, DateOnly? BirthDate, string? Gender, Guid? LevelId, string? LevelName, bool IsActive,
-    DateTimeOffset? InactiveSince, bool SpecialAttention, GuardianDto? Guardian, IReadOnlyList<EnrollmentHistoryDto> Enrollments);
+    DateTimeOffset? InactiveSince, bool SpecialAttention, GuardianDto? Guardian, IReadOnlyList<EnrollmentHistoryDto> Enrollments)
+{
+    /// <summary>When an inactive student will be deleted by the tenant retention (task 052); null = never.</summary>
+    public DateTimeOffset? DeletesAt { get; init; }
+}
 
 public sealed record GuardianDto(string Name, string? Phone, string? Email);
 

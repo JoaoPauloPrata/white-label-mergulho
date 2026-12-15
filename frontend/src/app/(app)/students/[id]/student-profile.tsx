@@ -65,6 +65,9 @@ export function StudentProfileView({ student, classes, levels, canManage, evalua
           <div className="flex flex-wrap gap-2">
             <LevelBadge name={student.levelName} />
             {!student.isActive && <Badge variant="secondary">{text.statusInactive}</Badge>}
+            {!student.isActive && student.deletesAt && (
+              <Badge variant="outline">Exclusão automática em {dateFormat.format(new Date(student.deletesAt))}</Badge>
+            )}
           </div>
         </div>
         {canManage && (
