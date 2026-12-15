@@ -14,6 +14,9 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | P5 | Criar no Supabase Storage o bucket **privado** `tenant-files` e configurar na API de produção `Storage__Provider=Supabase`, `Storage__SupabaseUrl=https://fpptkkgnqfosfyjhxjdl.supabase.co`, `Storage__ServiceKey=<service_role>` | 011 |
 | P6 | Conferir no navegador, logado, a moldura (menu, seletor de escola, menu da conta) em desktop e 360 px | 026 |
 | P7 | Configurar CI (GitHub Actions ou outro) rodando `dotnet test` e `npm run lint/typecheck/build` | 021, 140 |
+| P8 | Configurar na API de produção `Auth__ServiceKey` (service_role do Supabase): sem ela, convites e redefinição de senha respondem "indisponível" | 022, 023 |
+| P9 | Ligar as rotinas em uma instância de produção: `Jobs__Enabled=true` | 033 |
+| P10 | Testar no navegador os fluxos de convite (`/signup`), redefinição (`/reset-password`) e "Minha conta" com contas reais | 022–024 |
 
 ## Migrations
 
@@ -21,6 +24,10 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 |---|---|
 | `0005_create_schools_and_memberships` | Aplicada em 2026-12-15 |
 | `0006_create_tenant_branding` | **Pendente** |
+| `0007_create_invitations_and_password_resets` | **Pendente** |
+| `0008_create_academic_structure` | **Pendente** |
+| `0009_create_students_and_enrollments` | **Pendente** |
+| `0010_create_job_runs` | **Pendente** |
 
 ## Decisões tomadas por conta própria
 
@@ -43,6 +50,20 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | 013 | Módulo "Integrações" incluído nos rótulos editáveis | Está no menu do gestor |
 | 018 | Termos editáveis: aluno, turma, nível, aula, professor, coordenador, gestor, escola, local, público, avaliação, competência, responsável | Lista final era ponto em aberto |
 | 026 | Itens de menu só aparecem quando a página existe (`AVAILABLE_HREFS`) | Evita links quebrados durante a construção |
+| 022 | Cadastro por convite pede e-mail **e código** antes dos dados pessoais (no Azulia: e-mail → dados → código) | Evita descobrir e-mails da equipe pelo formulário |
+| 022 | Código de convite guardado só como hash; "copiar código" virou "gerar novo código" | Guia 06 R1 (segredo nunca legível) |
+| 022 | E-mail que já tem conta (outro cliente) aceita o convite com a senha da conta existente | Conta do Supabase é global |
+| 023 | Sem senha temporária: o código de redefinição leva direto à definição da nova senha | Elimina a senha fixa do Azulia (SEG-08) e responde ao ponto "política de senha inicial" da 000 |
+| 023 | `must_change_password` bloqueia a API inteira, menos os endpoints da própria conta | Regra exigida no servidor (guia 06) |
+| 024 | Bloqueio por perfil incompleto é só de tela; o da troca de senha é na API | Perfil incompleto é qualidade de dado, não segurança |
+| 040 | Níveis por cliente (padrão da rede), não por escola | Progressão igual em todas as unidades; ponto em aberto da 040 |
+| 041 | Públicos configuráveis por cliente, sem padrão criança/adulto | Ponto em aberto da 000 |
+| 041 | Local da turma é texto livre (até 60) | Generaliza a "raia" numérica do Azulia |
+| 042 | Turmas de espera por escola, não por público | Simplifica; público pode ser filtrado depois |
+| 044 | Histórico de turmas = as próprias matrículas (início/fim), sem tabela extra | Uma fonte só |
+| 044 | Desmatricular da última turma leva para "Aguardando distribuição"; desativar leva para "Inativos" | Aluno ativo nunca fica sem turma |
+| 045 | Sem `pg_trgm` na busca por nome | Extensão em schema diferente no Supabase e no Postgres dos testes; volume por escola é pequeno |
+| 033 | Rotinas desligadas por padrão, cron em horário de Brasília, trava por advisory lock e log em `job_runs` | Critérios da 033 |
 
 ## A decidir / revisar
 
@@ -51,3 +72,6 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | Caminho do código do Azulia citado em `tarefas/README.md` está desatualizado (o certo é `projetos/REINO_DE_AZULIA/REINO_DE_AZULIA/codigo-fonte/plataformaazulia`) | `tarefas/README.md` |
 | Lista de fontes permitidas, valores do tema padrão e modo escuro (identidade visual do produto) | Guia 08 §11 |
 | Quem edita a marca: hoje administrador do cliente e da plataforma | Guia 08 §11 |
+| Funcionalidades do §8 do escopo entram no preço atual? (feitas: perfil, turmas de espera, selo de atenção especial, públicos/local) | 000 |
+| Formatos de planilha aceitos na importação além do modelo próprio | 000, 049 |
+| Modelo de pontuação da avaliação: fixo ou configurável por cliente | 000, 070 |
