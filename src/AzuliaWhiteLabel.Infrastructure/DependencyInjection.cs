@@ -104,6 +104,7 @@ public static class DependencyInjection
         services.AddScoped<INotificationStore>(sp => sp.GetRequiredService<NotificationStore>());
         services.AddScoped<INotificationRecipients>(sp => sp.GetRequiredService<NotificationStore>());
         services.AddScoped<IAlertGenerator, AlertGenerator>();
+        services.AddScoped<AzuliaWhiteLabel.Application.Dashboard.IDashboardQueries, Persistence.Dashboard.DashboardQueries>();
         services.AddScoped<PlatformQueries>();
         services.AddScoped<IPlatformQueries>(sp => sp.GetRequiredService<PlatformQueries>());
         services.AddScoped<IPlatformAdmins>(sp => sp.GetRequiredService<PlatformQueries>());

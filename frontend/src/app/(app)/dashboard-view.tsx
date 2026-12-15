@@ -1,0 +1,317 @@
+"use client"
+
+import { useRouter } from "next/navigation"
+import { type FormEvent } from "react"
+import { useText } from "@/components/branding-provider"
+import { NativeSelect } from "@/components/native-select"
+import { selectSchool } from "@/components/shell/actions"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import type { Role } from "@/lib/access"
+import { dashboardMessages as text } from "@/messages/dashboard.pt-BR"
+import { evaluationMessages } from "@/messages/evaluations.pt-BR"
+
+export type SchoolDashboard = {
+  activeStudents: number
+  classes: number
+  capacity: number
+  occupied: number
+  renewalsSoon: number
+  activePeriod: { id: string; name: string; startDate: string; endDate: string } | null
+  evaluations: Record<string, number>
+  byLevel: Record<string, number>
+  byPhase: Record<string, number>
+  classIndicators: { id: string; name: string; capacity: number | null; enrolled: number; attendanceRate: number | null }[]
+  lowAttendance: { studentId: string; name: string; lessons: number; rate: number }[]
+  teachers: { userId: string; name: string; classes: number; students: number; attendanceRate: number | null; evaluationsDone: number; evaluationsExpected: number }[]
+  newStudents: Record<string, number>
+}
+
+export type NetworkDashboard = {
+  schools: { id: string; name: string; kind: string; status: string; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number }[]
+  totals: { activeSchools: number; licensedSchools: number; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number }
+  newStudents: Record<string, number>
+}
+
+const pct = (value: number | null) => (value === null ? "—" : `${Math.round(value * 100)}%`)
+
+export function DashboardView({ range, from, to, school, network, role }: {
+  range: string
+  from: string
+  to: string
+  school: SchoolDashboard | null
+  network: NetworkDashboard | null
+  role: Role | null
+}) {
+  const t = useText()
+  const router = useRouter()
+
+  function apply(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const params = new URLSearchParams({ range: String(form.get("range")) })
+    if (form.get("range") === "custom") {
+      params.set("from", String(form.get("from")))
+      params.set("to", String(form.get("to")))
+    }
+    router.push(`/?${params}`)
+  }
+
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
+      <form onSubmit={apply} className="flex flex-wrap items-end gap-3">
+        <div className="flex w-full flex-col gap-2 sm:w-56">
+          <label htmlFor="dash-range" className="text-sm font-medium">{text.range}</label>
+          <NativeSelect id="dash-range" name="range" defaultValue={range}
+            onChange={(e) => e.target.value !== "custom" && router.push(`/?range=${e.target.value}`)}>
+            {Object.entries(text.ranges).map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}
+          </NativeSelect>
+        </div>
+        {range === "custom" && (
+          <>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="dash-from" className="text-sm font-medium">{text.from}</label>
+              <Input id="dash-from" name="from" type="date" defaultValue={from} className="h-11 text-base" />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="dash-to" className="text-sm font-medium">{text.to}</label>
+              <Input id="dash-to" name="to" type="date" defaultValue={to} className="h-11 text-base" />
+            </div>
+            <Button type="submit" className="h-11">{text.apply}</Button>
+          </>
+        )}
+      </form>
+
+      {network && <NetworkBlock data={network} />}
+      {school && <SchoolBlock data={school} role={role} />}
+    </div>
+  )
+}
+
+function Kpi({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-1">
+        <dt className="text-sm text-muted-foreground">{label}</dt>
+        <dd className="font-heading text-2xl font-semibold tabular-nums">{value}</dd>
+        {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}
+      </CardContent>
+    </Card>
+  )
+}
+
+/** Single-series horizontal bars: one hue (the tenant primary), values in text ink next to each bar. */
+function Bars({ title, data, empty }: { title: string; data: [string, number][]; empty: string }) {
+  const max = Math.max(1, ...data.map(([, v]) => v))
+  return (
+    <Card>
+      <CardHeader><CardTitle><h3>{title}</h3></CardTitle></CardHeader>
+      <CardContent>
+        {data.length === 0 ? <p className="text-sm text-muted-foreground">{empty}</p> : (
+          <ul className="flex flex-col gap-2">
+            {data.map(([label, value]) => (
+              <li key={label} className="grid grid-cols-[minmax(0,8rem)_1fr_auto] items-center gap-2 text-sm" title={`${label}: ${value}`}>
+                <span className="truncate">{label}</span>
+                <span className="h-3 rounded-r bg-muted" aria-hidden>
+                  <span className="block h-full rounded-r bg-primary" style={{ width: `${(value / max) * 100}%` }} />
+                </span>
+                <span className="tabular-nums">{value}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+function Insights({ lines }: { lines: string[] }) {
+  return (
+    <Card>
+      <CardHeader><CardTitle><h3>{text.insights}</h3></CardTitle></CardHeader>
+      <CardContent>
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+          {lines.map((line) => <li key={line}>{line}</li>)}
+        </ul>
+      </CardContent>
+    </Card>
+  )
+}
+
+function SchoolBlock({ data, role }: { data: SchoolDashboard; role: Role | null }) {
+  const t = useText()
+  const occupancy = data.capacity ? Math.round((data.occupied / data.capacity) * 100) : null
+  const notEvaluated = data.evaluations.notEvaluated ?? 0
+  const noLevel = data.byLevel[""] ?? 0
+
+  const insights = [
+    occupancy !== null && occupancy >= 90 && t(text.insight.occupancyHigh, { value: String(occupancy) }),
+    occupancy !== null && occupancy < 50 && role !== "teacher" && t(text.insight.occupancyLow, { value: String(occupancy) }),
+    (data.evaluations.submitted ?? 0) > 0 && t(text.insight.pending, { value: String(data.evaluations.submitted) }),
+    notEvaluated > 0 && data.activePeriod && t(text.insight.notEvaluated, { value: String(notEvaluated) }),
+    data.lowAttendance.length > 0 && t(text.insight.lowAttendance, { value: String(data.lowAttendance.length) }),
+    noLevel > 0 && t(text.insight.noLevel, { value: String(noLevel) }),
+  ].filter((x): x is string => typeof x === "string")
+
+  const months = Object.entries(data.newStudents)
+
+  return (
+    <section className="flex min-w-0 flex-col gap-4">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <Kpi label={t(text.kpis.activeStudents)} value={data.activeStudents} />
+        <Kpi label={t(text.kpis.classes)} value={data.classes} />
+        <Kpi label={text.kpis.occupancy} value={occupancy === null ? "—" : `${occupancy}%`} hint={`${data.occupied}/${data.capacity}`} />
+        <Kpi label={t(text.kpis.pending)} value={data.evaluations.submitted ?? 0} />
+        {role !== "teacher" && <Kpi label={text.kpis.renewals} value={data.renewalsSoon} />}
+      </dl>
+
+      <Insights lines={insights.length ? insights : [text.insight.allGood]} />
+
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+        <Bars title={t(text.byLevel)} empty={text.none}
+          data={Object.entries(data.byLevel).map(([k, v]) => [k || t(text.noLevel), v] as [string, number])} />
+        <Bars title={t(text.evaluations)} empty={text.none}
+          data={Object.entries(data.evaluations).map(([k, v]) =>
+            [t(evaluationMessages.statuses[k as keyof typeof evaluationMessages.statuses] ?? k), v] as [string, number])} />
+        <Bars title={t(text.byPhase)} empty={text.none}
+          data={Object.entries(data.byPhase).sort().map(([k, v]) => [t(text.phase, { phase: k }), v] as [string, number])} />
+        {role !== "teacher" && <Bars title={t(text.growth)} empty={text.none} data={months} />}
+      </div>
+
+      <Card>
+        <CardHeader><CardTitle><h3>{t(text.classesTitle)}</h3></CardTitle></CardHeader>
+        <CardContent className="overflow-x-auto">
+          {data.classIndicators.length === 0 ? <p className="text-sm text-muted-foreground">{text.none}</p> : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("{Term:classGroup}")}</TableHead>
+                  <TableHead className="text-right">{t(text.enrolled)}</TableHead>
+                  <TableHead className="text-right">{text.attendance}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.classIndicators.map((c) => (
+                  <TableRow key={c.id}>
+                    <TableCell>{c.name}</TableCell>
+                    <TableCell className="text-right tabular-nums">{c.enrolled}{c.capacity ? `/${c.capacity}` : ""}</TableCell>
+                    <TableCell className="text-right tabular-nums">{pct(c.attendanceRate)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      {data.lowAttendance.length > 0 && (
+        <Card>
+          <CardHeader><CardTitle><h3>{t(text.lowAttendance)}</h3></CardTitle></CardHeader>
+          <CardContent>
+            <ul className="flex flex-col gap-1 text-sm">
+              {data.lowAttendance.map((s) => (
+                <li key={s.studentId} className="flex min-h-11 items-center justify-between gap-2 border-b last:border-0">
+                  <a href={`/students/${s.studentId}`} className="underline underline-offset-4">{s.name}</a>
+                  <span className="tabular-nums">{pct(s.rate)} · {s.lessons}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      {data.teachers.length > 0 && (
+        <Card>
+          <CardHeader><CardTitle><h3>{t(text.teachers)}</h3></CardTitle></CardHeader>
+          <CardContent className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("{Term:teacher}")}</TableHead>
+                  <TableHead className="text-right">{t(text.teacherClasses)}</TableHead>
+                  <TableHead className="text-right">{t(text.teacherStudents)}</TableHead>
+                  <TableHead className="text-right">{text.attendance}</TableHead>
+                  <TableHead className="text-right">{t(text.teacherEvaluations)}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.teachers.map((x) => (
+                  <TableRow key={x.userId}>
+                    <TableCell>{x.name}</TableCell>
+                    <TableCell className="text-right tabular-nums">{x.classes}</TableCell>
+                    <TableCell className="text-right tabular-nums">{x.students}</TableCell>
+                    <TableCell className="text-right tabular-nums">{pct(x.attendanceRate)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{x.evaluationsDone}/{x.evaluationsExpected}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+    </section>
+  )
+}
+
+function NetworkBlock({ data }: { data: NetworkDashboard }) {
+  const t = useText()
+  const router = useRouter()
+  const done = data.totals.evaluationsExpected ? Math.round((data.totals.evaluationsDone / data.totals.evaluationsExpected) * 100) : null
+
+  async function open(schoolId: string) {
+    if (await selectSchool(schoolId)) router.refresh()
+  }
+
+  return (
+    <section className="flex min-w-0 flex-col gap-4" aria-label={text.network}>
+      <h2 className="font-heading text-xl font-semibold">{text.network}</h2>
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <Kpi label={t(text.kpis.activeSchools)} value={data.totals.activeSchools} />
+        <Kpi label={t(text.kpis.licensed)} value={data.totals.licensedSchools} />
+        <Kpi label={t(text.kpis.activeStudents)} value={data.totals.activeStudents} />
+        <Kpi label={t(text.kpis.classes)} value={data.totals.classes} />
+        <Kpi label={t(text.kpis.evaluationsOnTime)} value={done === null ? "—" : `${done}%`} />
+      </dl>
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+        <Bars title={t("{Terms:student} por {term:school}")} empty={text.none}
+          data={data.schools.map((s) => [s.name, s.activeStudents] as [string, number])} />
+        <Bars title={t(text.growth)} empty={text.none} data={Object.entries(data.newStudents)} />
+      </div>
+      <Card>
+        <CardHeader><CardTitle><h3>{t(text.schools)}</h3></CardTitle></CardHeader>
+        <CardContent className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("{Term:school}")}</TableHead>
+                <TableHead className="text-right">{t("{Terms:student}")}</TableHead>
+                <TableHead className="text-right">{t("{Terms:classGroup}")}</TableHead>
+                <TableHead className="text-right">{t("{Terms:evaluation}")}</TableHead>
+                <TableHead><span className="sr-only">{text.open}</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.schools.map((s) => (
+                <TableRow key={s.id}>
+                  <TableCell>{s.name}</TableCell>
+                  <TableCell className="text-right tabular-nums">{s.activeStudents}</TableCell>
+                  <TableCell className="text-right tabular-nums">{s.classes}</TableCell>
+                  <TableCell className="text-right tabular-nums">{s.evaluationsDone}/{s.evaluationsExpected}</TableCell>
+                  <TableCell>
+                    {s.status === "active" && (
+                      <Button variant="ghost" className="h-11" onClick={() => open(s.id)}>
+                        {text.open}<span className="sr-only">: {s.name}</span>
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </section>
+  )
+}
