@@ -29,6 +29,7 @@ export type TeamMember = {
   isActive: boolean
   email: string | null
   phone: string | null
+  audienceIds: string[]
 }
 
 export type Invitation = {
@@ -58,6 +59,7 @@ export function TeamManager({
   canInviteLicensee,
   manageableSchools,
   activeSchoolId,
+  audiences,
 }: {
   members: TeamMember[]
   invitations: Invitation[]
@@ -65,6 +67,7 @@ export function TeamManager({
   canInviteLicensee: boolean
   manageableSchools: { id: string; name: string }[]
   activeSchoolId: string
+  audiences: { id: string; name: string }[]
 }) {
   const t = useText()
   const api = useSchoolApi()
@@ -210,8 +213,13 @@ export function TeamManager({
       )}
 
       {editing && (
-        <RoleDialog member={editing} roles={roles} roleLabel={roleLabel} onClose={() => setEditing(null)}
-          onSave={async (r, seesAll) => {
+        <RoleDialog member={editing} roles={roles} roleLabel={roleLabel} audiences={audiences} onClose={() => setEditing(null)}
+          onSave={async (r, seesAll, audienceIds) => {
+            const saved = await api.put(`/api/team/members/${editing.userId}/audiences`, { audienceIds })
+            if (!saved.ok) {
+              await run(Promise.resolve(saved), text.roleSaved)
+              return
+            }
             if (await run(api.put(`/api/team/members/${editing.userId}/role`, { role: r, seesAllClasses: seesAll }), text.roleSaved))
               setEditing(null)
           }} />
@@ -385,16 +393,18 @@ function InviteDialog({ roles, roleLabel, schools, defaultSchoolId, onClose, onC
   )
 }
 
-function RoleDialog({ member, roles, roleLabel, onClose, onSave }: {
+function RoleDialog({ member, roles, roleLabel, audiences, onClose, onSave }: {
   member: TeamMember
   roles: SchoolRole[]
   roleLabel: (r: SchoolRole) => string
+  audiences: { id: string; name: string }[]
   onClose: () => void
-  onSave: (role: SchoolRole, seesAllClasses: boolean) => void
+  onSave: (role: SchoolRole, seesAllClasses: boolean, audienceIds: string[]) => void
 }) {
   const t = useText()
   const [role, setRole] = useState<SchoolRole>(member.role)
   const [seesAll, setSeesAll] = useState(member.seesAllClasses)
+  const [served, setServed] = useState<string[]>(member.audienceIds ?? [])
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -421,10 +431,22 @@ function RoleDialog({ member, roles, roleLabel, onClose, onSave }: {
               </span>
             </label>
           )}
+          {audiences.length > 0 && (
+            <fieldset className="flex flex-col gap-1">
+              <legend className="mb-1 text-sm font-medium">{t("{Terms:audience} atendid{g:audience|os|as}")}</legend>
+              {audiences.map((a) => (
+                <label key={a.id} className="flex min-h-11 items-center gap-3">
+                  <input type="checkbox" className="size-5" checked={served.includes(a.id)}
+                    onChange={(e) => setServed(e.target.checked ? [...served, a.id] : served.filter((x) => x !== a.id))} />
+                  {a.name}
+                </label>
+              ))}
+            </fieldset>
+          )}
         </div>
         <DialogFooter>
           <Button variant="outline" className="h-11" onClick={onClose}>{accessMessages.common.cancel}</Button>
-          <Button className="h-11" onClick={() => onSave(role, seesAll)}>{accessMessages.common.save}</Button>
+          <Button className="h-11" onClick={() => onSave(role, seesAll, served)}>{accessMessages.common.save}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

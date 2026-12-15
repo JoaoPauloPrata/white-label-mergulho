@@ -11,18 +11,40 @@ public interface ITeamQueries
 {
     /// <summary>Members of the school (active and inactive). Contact data only when <paramref name="withContact"/>.</summary>
     Task<IReadOnlyList<TeamMemberDto>> ListAsync(Guid schoolId, bool withContact, CancellationToken ct);
+
+    /// <summary>Replaces the audiences the member serves in the school. False when the member is not in it.</summary>
+    Task<bool> SetAudiencesAsync(Guid schoolId, Guid userId, IReadOnlyList<Guid> audienceIds, CancellationToken ct);
+
+    Task<int> CountAudiencesAsync(IReadOnlyList<Guid> audienceIds, CancellationToken ct);
 }
 
 /// <param name="Role">camelCase school role.</param>
 /// <param name="Email">Null for who cannot manage the team (personal data, SEG-07).</param>
 public sealed record TeamMemberDto(
-    Guid UserId, string FullName, string Role, bool SeesAllClasses, bool IsActive, string? Email, string? Phone);
+    Guid UserId, string FullName, string Role, bool SeesAllClasses, bool IsActive, string? Email, string? Phone)
+{
+    /// <summary>Audiences the member serves (task 090).</summary>
+    public IReadOnlyList<Guid> AudienceIds { get; init; } = [];
+}
 
 /// <summary>Members of the active school (task 090).</summary>
 public sealed record ListTeamQuery : IQuery<Result<IReadOnlyList<TeamMemberDto>>>;
 
 /// <summary>Changes the role of a member in the active school.</summary>
 public sealed record ChangeMemberRoleCommand(Guid UserId, string Role, bool SeesAllClasses) : ICommand<Result>;
+
+/// <summary>Sets the audiences the member serves in the active school.</summary>
+public sealed record SetMemberAudiencesCommand(Guid UserId, IReadOnlyList<Guid> AudienceIds) : ICommand<Result>;
+
+internal sealed class SetMemberAudiencesHandler(ITeamQueries team, ISchoolScope scope) : ICommandHandler<SetMemberAudiencesCommand, Result>
+{
+    public async ValueTask<Result> Handle(SetMemberAudiencesCommand command, CancellationToken ct)
+    {
+        var ids = (command.AudienceIds ?? []).Distinct().ToList();
+        if (ids.Count > 50 || await team.CountAudiencesAsync(ids, ct) != ids.Count) return Result.Failure(GeneralErrors.ValidationFailed);
+        return await team.SetAudiencesAsync(scope.SchoolId, command.UserId, ids, ct) ? Result.Success() : Result.Failure(MemberErrors.NotInSchool);
+    }
+}
 
 /// <summary>Removes the member from the active school, keeping the record (authorship of past data).</summary>
 public sealed record DeactivateMemberCommand(Guid UserId) : ICommand<Result>;

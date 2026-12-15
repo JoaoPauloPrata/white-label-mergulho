@@ -50,6 +50,29 @@ public sealed class TeamTests(PostgresFixture postgres) : IAsyncLifetime
             (await managerClient.PostAsync($"/api/team/members/{manager}/deactivate", null)).StatusCode);
     }
 
+    [Fact]
+    public async Task Audiences_served_by_a_member_are_saved_and_must_belong_to_the_tenant()
+    {
+        var (host, school, manager, teacher) = await SeedAsync();
+        var audience = Guid.NewGuid();
+        await using (var db = new NpgsqlConnection(postgres.ConnectionString))
+            await Dapper.SqlMapper.ExecuteAsync(db, """
+                insert into audiences (id, tenant_id, name, order_index, created_at, updated_at)
+                select @Id, tenant_id, 'Infantil', 1, now(), now() from schools where id = @School;
+                """, new { Id = audience, School = school });
+        var managerClient = Client(host, manager, school);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await managerClient.PutAsJsonAsync($"/api/team/members/{teacher}/audiences",
+            new { audienceIds = new[] { audience } })).StatusCode);
+        var team = await managerClient.GetFromJsonAsync<List<TeamMemberDto>>("/api/team/members");
+        Assert.Equal([audience], team!.Single(m => m.UserId == teacher).AudienceIds);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await managerClient.PutAsJsonAsync($"/api/team/members/{teacher}/audiences",
+            new { audienceIds = new[] { Guid.NewGuid() } })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Client(host, teacher, school).PutAsJsonAsync($"/api/team/members/{teacher}/audiences",
+            new { audienceIds = Array.Empty<Guid>() })).StatusCode);
+    }
+
     private async Task<(string Host, Guid School, Guid Manager, Guid Teacher)> SeedAsync()
     {
         var tenant = await TenantSeeder.CreateAsync(_factory.Services, "Rede Azul");

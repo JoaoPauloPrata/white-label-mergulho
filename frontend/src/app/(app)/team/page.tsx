@@ -13,12 +13,13 @@ export async function generateMetadata() {
 export default async function TeamPage() {
   const { school, api } = await schoolApi("viewTeam")
   const canManage = school.permissions.includes("manageTeam")
-  const [t, tenant, mine, members, invitations] = await Promise.all([
+  const [t, tenant, mine, members, invitations, audiences] = await Promise.all([
     getText(),
     getCurrentTenant(),
     getMySchools(),
     api.get<TeamMember[]>("/api/team/members"),
     canManage ? api.get<Invitation[]>("/api/invitations") : Promise.resolve(null),
+    api.get<{ id: string; name: string }[]>("/api/audiences"),
   ])
   if (!members.ok) throw new Error(`Could not load the team: ${members.error.code}`)
 
@@ -37,6 +38,7 @@ export default async function TeamPage() {
         canInviteLicensee={mine.isTenantAdmin || mine.isPlatformAdmin}
         manageableSchools={manageable}
         activeSchoolId={school.id}
+        audiences={audiences.ok ? audiences.data : []}
       />
     </PageBody>
   )

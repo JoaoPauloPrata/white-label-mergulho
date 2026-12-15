@@ -109,6 +109,15 @@ internal sealed class ClassAndStudentEndpoints : IEndpointGroup
         students.MapPost("/{id:guid}/move", async (Guid id, MoveBody b, ISender s, CancellationToken ct) =>
             (await s.Send(new MoveStudentCommand(id, b.FromClassGroupId, b.ToClassGroupId, b.LevelId), ct)).ToHttpResult())
             .RequireSchool(Permission.ManageStudents);
+        students.MapGet("/{id:guid}/history", async (Guid id, ISender s, CancellationToken ct) =>
+            (await s.Send(new GetStudentHistoryQuery(id), ct)).ToHttpResult()).RequireSchool(Permission.ViewStudents);
+        students.MapGet("/{id:guid}/notes", async (Guid id, ISender s, CancellationToken ct) =>
+            (await s.Send(new ListStudentNotesQuery(id), ct)).ToHttpResult()).RequireSchool(Permission.ViewStudents);
+        students.MapPost("/{id:guid}/notes", async (Guid id, NoteBody b, ISender s, CancellationToken ct) =>
+            (await s.Send(new AddStudentNoteCommand(id, b.Body), ct)).ToCreatedResult(n => $"/api/students/{id}/notes/{n}"))
+            .RequireSchool(Permission.ViewStudents);
+        students.MapDelete("/{id:guid}/notes/{noteId:guid}", async (Guid id, Guid noteId, ISender s, CancellationToken ct) =>
+            (await s.Send(new DeleteStudentNoteCommand(id, noteId), ct)).ToHttpResult()).RequireSchool(Permission.ViewStudents);
         students.MapPost("/{id:guid}/deactivate", async (Guid id, ISender s, CancellationToken ct) =>
             (await s.Send(new DeactivateStudentCommand(id), ct)).ToHttpResult()).RequireSchool(Permission.ManageStudents);
         students.MapPost("/{id:guid}/reactivate", async (Guid id, EnrollBody b, ISender s, CancellationToken ct) =>
@@ -117,6 +126,8 @@ internal sealed class ClassAndStudentEndpoints : IEndpointGroup
     }
 
     private sealed record NameBody(string Name);
+
+    private sealed record NoteBody(string Body);
 
     private sealed record EnrollBody(Guid ClassGroupId, Guid? LevelId);
 

@@ -22,6 +22,30 @@ internal sealed class TeamQueries(DbSession session, ITenantContext tenant) : IT
         var rows = await connection.QueryAsync<TeamMemberDto>(new CommandDefinition(
             sql, new { tenant.TenantId, SchoolId = schoolId, WithContact = withContact }, session.Transaction,
             cancellationToken: ct));
-        return rows.Select(r => r with { Role = DbEnum.Camel(r.Role) }).ToList();
+        var audiences = (await connection.QueryAsync<(Guid UserId, Guid AudienceId)>(new CommandDefinition(
+            "select user_id, audience_id from school_member_audiences where tenant_id = @TenantId and school_id = @SchoolId;",
+            new { tenant.TenantId, SchoolId = schoolId }, session.Transaction, cancellationToken: ct))).ToLookup(a => a.UserId, a => a.AudienceId);
+        return rows.Select(r => r with { Role = DbEnum.Camel(r.Role), AudienceIds = audiences[r.UserId].ToList() }).ToList();
     }
+
+    public async Task<bool> SetAudiencesAsync(Guid schoolId, Guid userId, IReadOnlyList<Guid> audienceIds, CancellationToken ct)
+    {
+        var connection = await session.GetConnectionAsync(ct);
+        var args = new { tenant.TenantId, SchoolId = schoolId, UserId = userId, Ids = audienceIds.ToArray() };
+        if (!await connection.ExecuteScalarAsync<bool>(new CommandDefinition(
+                "select exists (select 1 from school_members where tenant_id = @TenantId and school_id = @SchoolId and user_id = @UserId);",
+                args, session.Transaction, cancellationToken: ct)))
+            return false;
+        await connection.ExecuteAsync(new CommandDefinition("""
+            delete from school_member_audiences where tenant_id = @TenantId and school_id = @SchoolId and user_id = @UserId;
+            insert into school_member_audiences (tenant_id, school_id, user_id, audience_id)
+            select @TenantId, @SchoolId, @UserId, unnest(@Ids);
+            """, args, session.Transaction, cancellationToken: ct));
+        return true;
+    }
+
+    public async Task<int> CountAudiencesAsync(IReadOnlyList<Guid> audienceIds, CancellationToken ct)
+        => await (await session.GetConnectionAsync(ct)).ExecuteScalarAsync<int>(new CommandDefinition(
+            "select count(*)::int from audiences where tenant_id = @TenantId and id = any(@Ids);",
+            new { tenant.TenantId, Ids = audienceIds.ToArray() }, session.Transaction, cancellationToken: ct));
 }

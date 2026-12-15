@@ -20,10 +20,15 @@ internal sealed class TeamEndpoints : IEndpointGroup
             (await sender.Send(new ChangeMemberRoleCommand(userId, body.Role, body.SeesAllClasses), ct)).ToHttpResult())
             .RequireSchool(Permission.ManageTeam);
 
+        group.MapPut("/{userId:guid}/audiences", async (Guid userId, AudiencesBody body, ISender sender, CancellationToken ct) =>
+            (await sender.Send(new SetMemberAudiencesCommand(userId, body.AudienceIds), ct)).ToHttpResult())
+            .RequireSchool(Permission.ManageTeam);
         group.MapPost("/{userId:guid}/deactivate", async (Guid userId, ISender sender, CancellationToken ct) =>
             (await sender.Send(new DeactivateMemberCommand(userId), ct)).ToHttpResult())
             .RequireSchool(Permission.ManageTeam);
     }
 
     private sealed record RoleBody(string Role, bool SeesAllClasses);
+
+    private sealed record AudiencesBody(IReadOnlyList<Guid> AudienceIds);
 }

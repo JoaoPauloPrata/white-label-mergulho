@@ -128,6 +128,28 @@ public sealed class EvaluationFlowTests(PostgresFixture postgres) : IAsyncLifeti
         Assert.Equal("%PDF"u8.ToArray(), (await report.Content.ReadAsByteArrayAsync())[..4]);
     }
 
+    [Fact]
+    public async Task Student_history_groups_attendance_by_period_and_notes_follow_the_author_rule()
+    {
+        var w = await WorldAsync();
+        await RecordLessonsAsync(w);
+        var teacher = w.Client(w.Teacher);
+
+        var history = await teacher.GetFromJsonAsync<JsonElement>($"/api/students/{w.Student}/history");
+        var period = history.GetProperty("attendance")[0];
+        Assert.Equal("2º semestre", period.GetProperty("periodName").GetString());
+        Assert.Equal(2, period.GetProperty("present").GetInt32() + period.GetProperty("absent").GetInt32());
+
+        var note = await IdAsync(await teacher.PostAsJsonAsync($"/api/students/{w.Student}/notes", new { body = "Medo de água funda." }));
+        Assert.Single((await w.Client(w.Manager).GetFromJsonAsync<List<JsonElement>>($"/api/students/{w.Student}/notes"))!);
+
+        // A teacher outside the class does not see the student; the manager removes any note.
+        var stranger = Guid.NewGuid();
+        await AccessSeeder.AddToSchoolAsync(_factory.Services, w.TenantId, stranger, w.School, SchoolRole.Teacher);
+        Assert.Equal(HttpStatusCode.NotFound, (await w.Client(stranger).GetAsync($"/api/students/{w.Student}/notes")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await w.Client(w.Manager).DeleteAsync($"/api/students/{w.Student}/notes/{note}")).StatusCode);
+    }
+
     private async Task RecordLessonsAsync(World w)
     {
         foreach (var monday in new[] { new DateOnly(2026, 11, 30), new DateOnly(2026, 11, 23) })

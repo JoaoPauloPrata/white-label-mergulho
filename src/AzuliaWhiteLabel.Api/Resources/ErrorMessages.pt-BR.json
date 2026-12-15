@@ -129,5 +129,8 @@
   "Certification.ModuleLocked": "Conclua o módulo anterior para liberar este.",
   "Certification.AnswersInvalid": "Responda todas as perguntas.",
   "Certification.TrackNotCompleted": "Conclua todos os módulos da trilha para emitir o certificado.",
-  "Certification.ProfileIncomplete": "Cadastre seu CPF em Minha conta para emitir o certificado."
+  "Certification.ProfileIncomplete": "Cadastre seu CPF em Minha conta para emitir o certificado.",
+  "StudentNote.Invalid": "Escreva a observação (até 2000 caracteres).",
+  "StudentNote.NotFound": "Observação não encontrada.",
+  "StudentNote.NotAuthor": "Só quem escreveu a observação ou a gestão pode removê-la."
 }
