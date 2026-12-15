@@ -132,5 +132,8 @@
   "Certification.ProfileIncomplete": "Cadastre seu CPF em Minha conta para emitir o certificado.",
   "StudentNote.Invalid": "Escreva a observação (até 2000 caracteres).",
   "StudentNote.NotFound": "Observação não encontrada.",
-  "StudentNote.NotAuthor": "Só quem escreveu a observação ou a gestão pode removê-la."
+  "StudentNote.NotAuthor": "Só quem escreveu a observação ou a gestão pode removê-la.",
+  "Import.FileInvalid": "Envie uma planilha .xlsx ou .csv (até 5 MB). Arquivos .xls antigos: salve como .xlsx antes.",
+  "Import.TooManyRows": "A planilha passa de 5.000 linhas. Divida em arquivos menores.",
+  "Import.ColumnsMissing": "Faltam colunas obrigatórias. Baixe o modelo e use os mesmos títulos de coluna."
 }

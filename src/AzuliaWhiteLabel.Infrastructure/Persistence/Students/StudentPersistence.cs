@@ -38,7 +38,7 @@ internal sealed class StudentRepository(DbSession session, ITenantContext tenant
             where tenant_id = @TenantId and id = @Id;
             """, StudentRow.FromDomain(student), session.Transaction, cancellationToken: ct));
 
-    private sealed class StudentRow
+    internal sealed class StudentRow
     {
         public Guid Id { get; init; }
         public Guid TenantId { get; init; }

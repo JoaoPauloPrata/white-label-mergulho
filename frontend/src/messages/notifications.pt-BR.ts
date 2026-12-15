@@ -27,6 +27,7 @@ export const notificationMessages = {
     certificationModuleCompleted: "{member} concluiu o módulo {module} da trilha de certificação.",
     certificateIssued: "{member} concluiu a trilha e emitiu o certificado.",
     renewalDue: "Rematrícula de {name} em {days} dias.",
+    studentsImported: "{count} {terms:student} importad{g:student|os|as} da planilha.",
   },
   typeNames: {
     memberJoined: "Membro entrou na equipe",
@@ -49,6 +50,7 @@ export const notificationMessages = {
     certificationModuleCompleted: "Módulo da trilha concluído",
     certificateIssued: "Certificado emitido",
     renewalDue: "Rematrícula a vencer",
+    studentsImported: "Importação de planilha",
   },
 } as const
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { HeartHandshake, Plus } from "lucide-react"
+import { FileSpreadsheet, HeartHandshake, Plus } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState, type FormEvent } from "react"
@@ -89,6 +89,12 @@ export function StudentsView({ page, classes, levels, canManage }: {
             <option value="inactive">{text.statusInactive}</option>
           </NativeSelect>
         </div>
+        {canManage && (
+          <Button variant="outline" className="h-11" render={<Link href="/students/import" />}>
+            <FileSpreadsheet aria-hidden />
+            Importar planilha
+          </Button>
+        )}
         {canManage && (
           <Button className="h-11" onClick={() => setCreating(true)}>
             <Plus aria-hidden />

@@ -115,6 +115,28 @@ internal sealed class ClassAndStudentEndpoints : IEndpointGroup
         students.MapPost("/{id:guid}/move", async (Guid id, MoveBody b, ISender s, CancellationToken ct) =>
             (await s.Send(new MoveStudentCommand(id, b.FromClassGroupId, b.ToClassGroupId, b.LevelId), ct)).ToHttpResult())
             .RequireSchool(Permission.ManageStudents);
+        // Import (049) and bulk removal (050) from a spreadsheet; apply=false is the dry run.
+        students.MapGet("/import/template.xlsx", async (ISender s, CancellationToken ct) =>
+                (await s.Send(new GetImportTemplateQuery(), ct)) is var file && file.IsSuccess
+                    ? TypedResults.File(file.Value, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "modelo-alunos.xlsx")
+                    : (IResult)new ErrorHttpResult(file.Error))
+            .RequireSchool(Permission.ManageStudents);
+        students.MapPost("/import", async Task<IResult> (bool? apply, HttpRequest request, ISender s, CancellationToken ct) =>
+        {
+            if (!request.HasFormContentType || (await request.ReadFormAsync(ct)).Files.GetFile("file") is not { } file)
+                return new ErrorHttpResult(ImportErrors.FileInvalid);
+            await using var stream = file.OpenReadStream();
+            return (await s.Send(new ImportStudentsCommand(stream, file.FileName, apply ?? false), ct)).ToHttpResult();
+        }).RequireSchool(Permission.ManageStudents).DisableAntiforgery()
+          .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(5 * 1024 * 1024));
+        students.MapPost("/bulk-removal", async Task<IResult> (bool? apply, HttpRequest request, ISender s, CancellationToken ct) =>
+        {
+            if (!request.HasFormContentType || (await request.ReadFormAsync(ct)).Files.GetFile("file") is not { } file)
+                return new ErrorHttpResult(ImportErrors.FileInvalid);
+            await using var stream = file.OpenReadStream();
+            return (await s.Send(new RemoveStudentsCommand(stream, file.FileName, apply ?? false), ct)).ToHttpResult();
+        }).RequireSchool(Permission.ManageStudents).DisableAntiforgery()
+          .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(5 * 1024 * 1024));
         students.MapGet("/{id:guid}/history", async (Guid id, ISender s, CancellationToken ct) =>
             (await s.Send(new GetStudentHistoryQuery(id), ct)).ToHttpResult()).RequireSchool(Permission.ViewStudents);
         students.MapPut("/{id:guid}/enrollments/{enrollmentId:guid}/renewal", async (Guid id, Guid enrollmentId, RenewalBody b,
