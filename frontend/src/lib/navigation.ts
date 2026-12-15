@@ -14,6 +14,8 @@ export type NavItem = {
   permission?: Permission
   /** Tenant (or platform) admins only. */
   adminOnly?: boolean
+  /** Platform admins only. */
+  platformOnly?: boolean
 }
 
 /**
@@ -35,7 +37,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "schools", href: "/schools", icon: "building-2", group: "admin", adminOnly: true },
   { label: "levels", href: "/levels", icon: "layers", group: "admin", adminOnly: true },
   { label: "branding", href: "/branding", icon: "palette", group: "admin", adminOnly: true },
+  { label: "platform", href: "/platform", icon: "globe", group: "admin", adminOnly: true, platformOnly: true },
 ]
 
 /** Modules with pages already built. The others stay out of the menu until they exist. */
-export const AVAILABLE_HREFS = new Set<string>(["/", "/students", "/schedule", "/evaluations", "/team", "/settings", "/schools", "/levels", "/branding"])
+export const AVAILABLE_HREFS = new Set<string>(["/", "/students", "/schedule", "/evaluations", "/team", "/settings", "/schools", "/levels", "/branding", "/platform"])

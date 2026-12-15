@@ -24,6 +24,17 @@ internal sealed class AccessMiddleware(RequestDelegate next)
             return;
         }
 
+        // Platform endpoints have no tenant: the check does not go through the tenant access at all.
+        if (policy is PlatformAdminPolicy)
+        {
+            var platformAdmins = context.RequestServices.GetRequiredService<AzuliaWhiteLabel.Application.Platform.IPlatformAdmins>();
+            if (await platformAdmins.IsPlatformAdminAsync(currentUser.UserId, context.RequestAborted))
+                await next(context);
+            else
+                await new ErrorHttpResult(AccessErrors.PlatformAdminRequired).ExecuteAsync(context);
+            return;
+        }
+
         var access = await accessQueries.GetUserAccessAsync(currentUser.UserId, context.RequestAborted);
 
         if (access.MustChangePassword
@@ -37,7 +48,6 @@ internal sealed class AccessMiddleware(RequestDelegate next)
         {
             MemberPolicy => null,
             TenantAdminPolicy => access.IsAdmin ? null : AccessErrors.TenantAdminRequired,
-            PlatformAdminPolicy => access.IsPlatformAdmin ? null : AccessErrors.PlatformAdminRequired,
             SchoolPolicy school => CheckSchool(context, access, school, schoolScope),
             _ => throw new InvalidOperationException($"Unknown access policy {policy.GetType().Name}.")
         };

@@ -63,6 +63,7 @@ export const messages = {
       schools: "{Terms:school}",
       levels: "{Terms:level} e {terms:audience}",
       branding: "Marca e textos",
+      platform: "Clientes da plataforma",
     },
     schoolSwitcher: "{Term:school} ativ{g:school|o|a}",
     schoolChanged: "Agora você está em {name}.",

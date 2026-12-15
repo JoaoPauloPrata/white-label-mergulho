@@ -108,5 +108,6 @@
   "Evaluation.CannotApprove": "Você não pode aprovar ou rejeitar {g:evaluation|este|esta} {term:evaluation}.",
   "Evaluation.NotAuthor": "Só quem fez {g:evaluation|o|a} {term:evaluation} pode alterá-l{g:evaluation|o|a}.",
   "Evaluation.NoPendingPromotion": "Não há promoção de {term:level} pendente.",
-  "Notification.NotFound": "Notificação não encontrada."
+  "Notification.NotFound": "Notificação não encontrada.",
+  "Platform.SlugTaken": "Já existe um cliente com este identificador."
 }

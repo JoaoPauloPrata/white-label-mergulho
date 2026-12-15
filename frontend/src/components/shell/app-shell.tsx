@@ -6,6 +6,7 @@ import {
   ClipboardCheck,
   Contact,
   HeartHandshake,
+  Globe,
   Layers,
   LayoutDashboard,
   Library,
@@ -55,6 +56,7 @@ const ICONS: Record<string, LucideIcon> = {
   plug: Plug,
   "building-2": Building2,
   layers: Layers,
+  globe: Globe,
   palette: Palette,
 }
 
@@ -82,7 +84,7 @@ export function AppShell({
 
   const visible = (item: NavItem) =>
     AVAILABLE_HREFS.has(item.href) &&
-    (item.adminOnly
+    (item.platformOnly ? mine.isPlatformAdmin : item.adminOnly
       ? isAdmin
       : !!activeSchool && (!item.permission || activeSchool.permissions.includes(item.permission)))
 

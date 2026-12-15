@@ -23,6 +23,7 @@ builder.Services.AddSupabaseAuthentication(builder.Configuration);
 
 builder.Services.AddScoped<RequestTenantContext>();
 builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<RequestTenantContext>());
+builder.Services.AddScoped<AzuliaWhiteLabel.Application.Platform.ITenantContextSetter>(sp => sp.GetRequiredService<RequestTenantContext>());
 builder.Services.AddScoped<RequestSchoolScope>();
 builder.Services.AddScoped<ISchoolScope>(sp => sp.GetRequiredService<RequestSchoolScope>());
 

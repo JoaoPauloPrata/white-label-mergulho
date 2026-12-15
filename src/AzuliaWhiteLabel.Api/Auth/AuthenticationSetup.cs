@@ -6,6 +6,9 @@ namespace AzuliaWhiteLabel.Api.Auth;
 
 internal static class AuthenticationSetup
 {
+    /// <summary>Valid session only, without tenant membership: platform endpoints (no tenant on the request).</summary>
+    public const string AuthenticatedOnlyPolicy = "AuthenticatedOnly";
+
     /// <summary>
     /// Supabase Auth: access tokens are validated with the project's public keys (ES256, discovered from
     /// Auth:Authority). No shared secret lives in the API. Every endpoint requires an authenticated member of
@@ -28,6 +31,7 @@ internal static class AuthenticationSetup
             });
 
         services.AddAuthorizationBuilder()
+            .AddPolicy(AuthenticatedOnlyPolicy, policy => policy.RequireAuthenticatedUser())
             .SetFallbackPolicy(new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
                 .AddRequirements(new TenantMemberRequirement())

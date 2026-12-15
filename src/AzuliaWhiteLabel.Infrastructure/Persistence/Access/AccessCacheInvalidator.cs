@@ -7,7 +7,13 @@ namespace AzuliaWhiteLabel.Infrastructure.Persistence.Access;
 /// Clears the in-process membership cache. With more than one API instance, the others still catch up within
 /// the cache TTL (30 s); the per-request access (school, role, paused) is never cached.
 /// </summary>
-internal sealed class AccessCacheInvalidator(TenantMembershipCache membership) : IAccessCacheInvalidator
+internal sealed class AccessCacheInvalidator(TenantMembershipCache membership, TenantResolutionCache resolution)
+    : IAccessCacheInvalidator
 {
-    public void Invalidate() => membership.Entries.Clear();
+    // Host resolution too: a suspended tenant must stop resolving at once.
+    public void Invalidate()
+    {
+        membership.Entries.Clear();
+        resolution.Entries.Clear();
+    }
 }
