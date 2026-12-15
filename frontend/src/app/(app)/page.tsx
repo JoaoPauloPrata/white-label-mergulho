@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation"
 import { Suspense } from "react"
 import { PageBody, PageHeader } from "@/components/page-header"
 import { getActiveSchool, getMySchools } from "@/lib/access"
@@ -43,6 +44,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/">["searchP
 
   const [t, tenant, mine, school] = await Promise.all([getText(), getCurrentTenant(), getMySchools(), getActiveSchool()])
   const isAdmin = mine.isTenantAdmin || mine.isPlatformAdmin
+  if (school?.role === "licensee") redirect("/family-content")
   let dates = rangeDates(range, read("from"), read("to"))
 
   let schoolData: SchoolDashboard | null = null

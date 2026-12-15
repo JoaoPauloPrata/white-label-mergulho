@@ -116,5 +116,12 @@
   "Wall.NotAuthor": "Só quem publicou (ou a gestão) pode alterar esta publicação.",
   "Wall.ImageInvalid": "Envie uma imagem PNG, JPEG ou WebP de até 5 MB.",
   "Document.TemplateInvalid": "Textos do modelo longos demais ou com os símbolos < >.",
-  "Document.KindUnknown": "Tipo de documento desconhecido."
+  "Document.KindUnknown": "Tipo de documento desconhecido.",
+  "Content.SectionUnknown": "Seção de conteúdo desconhecida.",
+  "Content.FolderNotFound": "Pasta não encontrada.",
+  "Content.ItemNotFound": "Material não encontrado.",
+  "Content.FolderInvalid": "Confira a pasta: título até 160 caracteres, descrição até 2000, mês de 1 a 12.",
+  "Content.ItemInvalid": "Material inválido: informe o título e um link https ou um PDF de até 20 MB.",
+  "Content.CategoryInvalid": "Categoria inválida ou repetida (até 60 caracteres).",
+  "Content.DownloadNotAllowed": "Este material não permite download."
 }
