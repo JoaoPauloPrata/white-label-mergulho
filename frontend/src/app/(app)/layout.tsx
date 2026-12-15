@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation"
 import { Suspense } from "react"
 import { AppShell } from "@/components/shell/app-shell"
 import { BlockedScreen } from "@/components/shell/blocked-screen"
@@ -20,6 +21,9 @@ async function Gate({ children }: { children: React.ReactNode }) {
     getActiveSchool(),
   ])
   const isAdmin = mine.isTenantAdmin || mine.isPlatformAdmin
+
+  // Forced steps (tasks 023, 024): the API refuses the rest while the password change is pending.
+  if (mine.mustChangePassword || !mine.profileComplete) redirect("/account")
 
   // Admins keep the frame even without schools (a new client starts by creating them).
   if (!active && !isAdmin)

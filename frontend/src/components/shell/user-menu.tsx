@@ -1,6 +1,7 @@
 "use client"
 
-import { CircleUser, LogOut } from "lucide-react"
+import { CircleUser, LogOut, UserRound } from "lucide-react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useText } from "@/components/branding-provider"
 import { Button } from "@/components/ui/button"
@@ -16,6 +17,7 @@ import {
 import type { Role } from "@/lib/access"
 import { createSupabaseBrowserClient } from "@/lib/supabase/client"
 import type { CurrentUser } from "@/lib/user"
+import { accessMessages } from "@/messages/access.pt-BR"
 import { messages } from "@/messages/pt-BR"
 
 export function UserMenu({ user, role }: { user: CurrentUser; role: Role | null }) {
@@ -49,6 +51,10 @@ export function UserMenu({ user, role }: { user: CurrentUser; role: Role | null 
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link href="/account" />} className="min-h-11">
+          <UserRound aria-hidden />
+          {accessMessages.account.title}
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={signOut} className="min-h-11">
           <LogOut aria-hidden />
           {messages.session.signOut}

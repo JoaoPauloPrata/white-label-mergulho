@@ -3,6 +3,9 @@ import { NextResponse, type NextRequest } from "next/server"
 
 export const LOGIN_PATH = "/login"
 
+/** Pages open without a session: login, signup by invitation and password reset with a code. */
+const PUBLIC_PATHS = [LOGIN_PATH, "/signup", "/reset-password"]
+
 /**
  * Refreshes the Supabase session cookies on every page request and sends visitors without a valid
  * session to the login page. `getClaims()` verifies the JWT signature with the project's public keys,
@@ -40,7 +43,8 @@ export async function updateSession(request: NextRequest) {
   // Nothing may run between createServerClient and getClaims (session refresh depends on it).
   const { data } = await supabase.auth.getClaims()
 
-  if (!data?.claims && !request.nextUrl.pathname.startsWith(LOGIN_PATH)) {
+  const isPublic = PUBLIC_PATHS.some((path) => request.nextUrl.pathname.startsWith(path))
+  if (!data?.claims && !isPublic) {
     const url = request.nextUrl.clone()
     url.pathname = LOGIN_PATH
     url.search = ""

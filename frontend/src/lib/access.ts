@@ -53,6 +53,8 @@ export type MySchools = {
   isTenantAdmin: boolean
   schools: MySchool[]
   hasPausedSchools: boolean
+  mustChangePassword: boolean
+  profileComplete: boolean
 }
 
 /** Cookie with the school chosen in the selector. Only a preference: the API checks every request. */

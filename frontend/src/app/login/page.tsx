@@ -1,5 +1,7 @@
+import Link from "next/link"
 import { Suspense } from "react"
 import { getCurrentTenant, getText } from "@/lib/tenant"
+import { accessMessages } from "@/messages/access.pt-BR"
 import { messages } from "@/messages/pt-BR"
 import { LoginForm } from "./login-form"
 
@@ -18,6 +20,15 @@ export default function LoginPage() {
         <Suspense>
           <LoginForm />
         </Suspense>
+
+        <nav className="flex flex-col gap-1 text-sm">
+          <Link href="/signup" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            {accessMessages.loginLinks.invited}
+          </Link>
+          <Link href="/reset-password" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            {accessMessages.loginLinks.resetCode}
+          </Link>
+        </nav>
 
         <Suspense>
           <NoSelfSignup />
