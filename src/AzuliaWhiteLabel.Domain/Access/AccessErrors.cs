@@ -22,6 +22,9 @@ public static class AccessErrors
     /// <summary>The action is reserved to the platform administrators.</summary>
     public static readonly Error PlatformAdminRequired = Error.Forbidden("Access.PlatformAdminRequired");
 
+    /// <summary>The account must change its password before anything else (task 023).</summary>
+    public static readonly Error PasswordChangeRequired = Error.Forbidden("Access.PasswordChangeRequired");
+
     /// <summary>The row exists but is outside the scope of the user (e.g. a class of another teacher).</summary>
     public static readonly Error OutOfScope = Error.Forbidden("Access.OutOfScope");
 }

@@ -21,6 +21,8 @@ public static class DependencyInjection
         ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("pt-BR");
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
 
+        services.AddScoped<Invitations.Commands.InvitationGuard>();
+
         return services;
     }
 }

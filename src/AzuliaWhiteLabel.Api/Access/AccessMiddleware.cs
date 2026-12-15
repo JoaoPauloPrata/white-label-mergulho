@@ -26,6 +26,13 @@ internal sealed class AccessMiddleware(RequestDelegate next)
 
         var access = await accessQueries.GetUserAccessAsync(currentUser.UserId, context.RequestAborted);
 
+        if (access.MustChangePassword
+            && context.GetEndpoint()!.Metadata.GetMetadata<AllowWhilePasswordChangePendingMetadata>() is null)
+        {
+            await new ErrorHttpResult(AccessErrors.PasswordChangeRequired).ExecuteAsync(context);
+            return;
+        }
+
         var error = policy switch
         {
             MemberPolicy => null,

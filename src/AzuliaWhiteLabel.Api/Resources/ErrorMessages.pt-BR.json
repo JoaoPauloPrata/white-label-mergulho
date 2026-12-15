@@ -44,5 +44,21 @@
   "Branding.TermInvalid": "Informe singular e plural de cada termo, com até 40 caracteres, sem os símbolos < > { } |.",
   "Branding.AssetTypeNotAllowed": "Envie uma imagem PNG, JPEG ou WebP (o favicon também aceita ICO).",
   "Branding.AssetTooLarge": "Arquivo grande demais: até 2 MB (imagem de login: até 5 MB).",
-  "Branding.AssetNotFound": "Imagem não encontrada."
+  "Branding.AssetNotFound": "Imagem não encontrada.",
+  "Access.PasswordChangeRequired": "Troque sua senha para continuar.",
+  "Email.Invalid": "E-mail inválido.",
+  "Password.TooWeak": "A senha deve ter pelo menos 8 caracteres e não pode repetir o mesmo caractere.",
+  "Invitation.NotFound": "Convite não encontrado.",
+  "Invitation.NameInvalid": "Informe o nome completo (até 200 caracteres).",
+  "Invitation.SchoolsRequired": "Escolha pelo menos {g:school|um|uma} {term:school}.",
+  "Invitation.AlreadyPending": "Já existe um convite pendente para este e-mail. Gere um novo código no convite existente.",
+  "Invitation.AlreadyMember": "Esta pessoa já faz parte d{g:school|este|esta} {term:school}.",
+  "Invitation.NotPending": "Este convite já foi usado ou cancelado.",
+  "Invitation.InvalidCode": "E-mail ou código de convite inválido, vencido ou já usado.",
+  "Invitation.ExistingAccountPasswordMismatch": "Este e-mail já tem uma conta. Use a senha dessa conta para aceitar o convite.",
+  "PasswordReset.InvalidCode": "E-mail ou código de redefinição inválido, vencido ou já usado.",
+  "PasswordReset.CannotResetAdmin": "Só administradores podem redefinir a senha de um administrador.",
+  "PasswordReset.CurrentPasswordWrong": "A senha atual não confere.",
+  "Identity.EmailTaken": "Este e-mail já tem uma conta.",
+  "Identity.Unavailable": "O cadastro de contas não está disponível no momento. Fale com o responsável pela plataforma."
 }

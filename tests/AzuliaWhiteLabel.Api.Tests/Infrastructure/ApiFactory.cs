@@ -12,16 +12,22 @@ namespace AzuliaWhiteLabel.Api.Tests.Infrastructure;
 /// <summary>Runs the real API (Development environment) against the test container.</summary>
 public sealed class ApiFactory(PostgresFixture postgres) : WebApplicationFactory<Program>
 {
+    /// <summary>Accounts created by the API (invitations, password resets) during the test.</summary>
+    public FakeIdentityProvider Identity { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // Program reads the connection string while building services, before the factory's
         // configuration sources apply, so it goes in through the environment. This also keeps a
         // local .env from pointing the tests at a real database (DotEnv never overrides).
         Environment.SetEnvironmentVariable("ConnectionStrings__Database", postgres.ConnectionString);
+        Environment.SetEnvironmentVariable("RateLimits__CodeAttempts", "100000"); // every test request shares one client
         builder.UseEnvironment("Development");
 
         // Trust the test signing key instead of the Supabase project's keys (no network in tests).
         builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<AzuliaWhiteLabel.Application.Common.Interfaces.IIdentityProvider>(Identity);
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
             {
                 var configuration = new OpenIdConnectConfiguration { Issuer = TestAuth.Issuer };
@@ -30,7 +36,8 @@ public sealed class ApiFactory(PostgresFixture postgres) : WebApplicationFactory
                 options.ConfigurationManager = new StaticConfigurationManager<OpenIdConnectConfiguration>(configuration);
                 options.TokenValidationParameters.ValidIssuer = TestAuth.Issuer;
                 options.TokenValidationParameters.ValidAudience = TestAuth.Audience;
-            }));
+            });
+        });
     }
 
     /// <summary>Client on <paramref name="host"/> (the tenant), optionally signed in as <paramref name="userId"/>.</summary>

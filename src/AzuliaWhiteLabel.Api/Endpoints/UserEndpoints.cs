@@ -14,12 +14,14 @@ internal sealed class UserEndpoints : IEndpointGroup
         app.MapGet("/me", async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetCurrentUserQuery(), ct)).ToHttpResult())
             .WithTags("Users")
-            .RequireMember();
+            .RequireMember()
+            .AllowWhilePasswordChangePending();
 
         // Schools the user can work on here, with role and permissions (active-school selector and menus).
         app.MapGet("/me/schools", async (ISender sender, CancellationToken ct) =>
             (await sender.Send(new GetMySchoolsQuery(), ct)).ToHttpResult())
             .WithTags("Users")
-            .RequireMember();
+            .RequireMember()
+            .AllowWhilePasswordChangePending();
     }
 }

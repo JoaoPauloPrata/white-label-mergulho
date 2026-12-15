@@ -1,3 +1,4 @@
+using AzuliaWhiteLabel.Domain.Common;
 using AzuliaWhiteLabel.Domain.Profiles;
 
 namespace AzuliaWhiteLabel.Application.Profiles;
@@ -9,6 +10,7 @@ namespace AzuliaWhiteLabel.Application.Profiles;
 public interface IProfileRepository
 {
     Task<Profile?> GetAsync(Guid userId, CancellationToken ct);
+    Task<Guid?> FindUserIdByEmailAsync(EmailAddress email, CancellationToken ct);
     Task AddAsync(Profile profile, CancellationToken ct);
     Task UpdateAsync(Profile profile, CancellationToken ct);
 }

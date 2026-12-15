@@ -9,6 +9,7 @@ using AzuliaWhiteLabel.Application;
 using AzuliaWhiteLabel.Application.Common.Interfaces;
 using AzuliaWhiteLabel.Domain.Common;
 using AzuliaWhiteLabel.Infrastructure;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
 
 DotEnv.Load();
@@ -54,6 +55,16 @@ builder.Services.AddCors(options => options.AddPolicy(FrontendCorsPolicy, policy
     .AllowAnyMethod()
     .AllowCredentials()));
 
+// Anonymous endpoints that take a code (invitation, password reset): few attempts per client IP.
+var codeAttempts = builder.Configuration.GetValue("RateLimits:CodeAttempts", 10);
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(InvitationEndpoints.CodeAttemptsPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = codeAttempts, Window = TimeSpan.FromMinutes(5) }));
+});
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -67,6 +78,7 @@ app.UseAuthentication();
 app.UseMiddleware<TenantResolutionMiddleware>(); // before authorization: membership needs the tenant
 app.UseAuthorization();
 app.UseMiddleware<AccessMiddleware>(); // role, school and permission of the endpoint's access policy
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
     app.MapOpenApi().AllowWithoutTenant().AllowAnonymous();

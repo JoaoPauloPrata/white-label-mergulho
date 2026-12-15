@@ -6,8 +6,8 @@
 | Escopo | Orçamento §2.6 (Equipe) |
 | Depende de | 022 |
 | Ref. Azulia | Guia 02 §5; guardioes-do-reino (gerar código de redefinição); `azulia:src/routes/login.tsx` (fluxo com código) |
-| Branch | — |
-| Início | — |
+| Branch | `feat/005-auth-session` |
+| Início | 2026-12-15 |
 | Conclusão | — |
 
 ## Objetivo

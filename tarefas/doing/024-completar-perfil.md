@@ -6,8 +6,8 @@
 | Escopo | Além do orçamento (decisão 2026-12-05) |
 | Depende de | 020 |
 | Ref. Azulia | `azulia:src/routes/completar-perfil.tsx`; guia 02 §5 |
-| Branch | — |
-| Início | — |
+| Branch | `feat/005-auth-session` |
+| Início | 2026-12-15 |
 | Conclusão | — |
 
 ## Objetivo

@@ -29,7 +29,9 @@ internal sealed class GetMySchoolsHandler(ICurrentUser currentUser, IAccessQueri
             userAccess.IsPlatformAdmin,
             userAccess.IsTenantAdmin,
             schools,
-            HasPausedSchools: userAccess.Schools.Any(s => !s.IsActive)));
+            HasPausedSchools: userAccess.Schools.Any(s => !s.IsActive),
+            userAccess.MustChangePassword,
+            userAccess.ProfileComplete));
     }
 
     private static string Name(string value) => JsonNamingPolicy.CamelCase.ConvertName(value);

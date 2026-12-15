@@ -20,8 +20,15 @@ internal sealed record TenantAdminPolicy : AccessPolicy;
 /// <summary>Platform administrators only.</summary>
 internal sealed record PlatformAdminPolicy : AccessPolicy;
 
+/// <summary>Endpoint reachable while a forced password change is pending (the change itself, own data).</summary>
+internal sealed record AllowWhilePasswordChangePendingMetadata;
+
 internal static class AccessPolicyExtensions
 {
+    public static TBuilder AllowWhilePasswordChangePending<TBuilder>(this TBuilder builder)
+        where TBuilder : IEndpointConventionBuilder
+        => builder.WithMetadata(new AllowWhilePasswordChangePendingMetadata());
+
     public const string SchoolHeader = "X-School-Id";
 
     public static TBuilder RequireMember<TBuilder>(this TBuilder builder) where TBuilder : IEndpointConventionBuilder

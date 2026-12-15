@@ -6,8 +6,8 @@
 | Escopo | Orçamento §2.6 (Equipe, convites) |
 | Depende de | 020, 005 |
 | Ref. Azulia | Guia 02 §5; `azulia:src/routes/completar-cadastro.tsx`; `azulia:src/lib/signup.functions.ts`; guardioes-do-reino (pré-cadastro) |
-| Branch | — |
-| Início | — |
+| Branch | `feat/005-auth-session` |
+| Início | 2026-12-15 |
 | Conclusão | — |
 
 ## Objetivo

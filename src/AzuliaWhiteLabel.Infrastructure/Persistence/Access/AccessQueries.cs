@@ -27,7 +27,11 @@ internal sealed class AccessQueries(DbSession session, ITenantContext tenant) : 
         const string sql = """
             select exists (select 1 from platform_admins where user_id = @UserId) as is_platform_admin,
                    coalesce((select role = 'admin' from tenant_members
-                             where tenant_id = @TenantId and user_id = @UserId), false) as is_tenant_admin;
+                             where tenant_id = @TenantId and user_id = @UserId), false) as is_tenant_admin,
+                   coalesce((select must_change_password from profiles where user_id = @UserId), false)
+                       as must_change_password,
+                   coalesce((select cpf is not null and phone is not null and birth_date is not null
+                             from profiles where user_id = @UserId), false) as profile_complete;
 
             select s.id as school_id, s.name as school_name, s.kind as school_kind, s.status as school_status,
                    m.role, m.sees_all_classes
@@ -54,16 +58,16 @@ internal sealed class AccessQueries(DbSession session, ITenantContext tenant) : 
             return new UserAccess(flags.IsPlatformAdmin, flags.IsTenantAdmin, allSchools
                 .Select(s => new SchoolAccess(s.SchoolId, s.SchoolName, DbEnum.Parse<SchoolKind>(s.SchoolKind),
                     DbEnum.Parse<SchoolStatus>(s.SchoolStatus), adminRole, SeesAllClasses: true))
-                .ToList());
+                .ToList(), flags.MustChangePassword, flags.ProfileComplete);
         }
 
         return new UserAccess(false, false, memberships
             .Select(m => new SchoolAccess(m.SchoolId, m.SchoolName, DbEnum.Parse<SchoolKind>(m.SchoolKind),
                 DbEnum.Parse<SchoolStatus>(m.SchoolStatus), DbEnum.Parse<SchoolRole>(m.Role).ToRole(), m.SeesAllClasses))
-            .ToList());
+            .ToList(), flags.MustChangePassword, flags.ProfileComplete);
     }
 
-    private sealed record AdminFlags(bool IsPlatformAdmin, bool IsTenantAdmin);
+    private sealed record AdminFlags(bool IsPlatformAdmin, bool IsTenantAdmin, bool MustChangePassword, bool ProfileComplete);
 
     private sealed record MembershipRow(
         Guid SchoolId, string SchoolName, string SchoolKind, string SchoolStatus, string Role, bool SeesAllClasses);

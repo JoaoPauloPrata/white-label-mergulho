@@ -14,6 +14,9 @@ public sealed class Profile
 
     public Guid UserId { get; private set; }
     public string FullName { get; private set; } = null!;
+
+    /// <summary>E-mail of the account (set when an invitation is completed).</summary>
+    public EmailAddress? Email { get; private set; }
     public Cpf? Cpf { get; private set; }
     public PhoneNumber? Phone { get; private set; }
     public DateOnly? BirthDate { get; private set; }
@@ -43,11 +46,12 @@ public sealed class Profile
     }
 
     // Persistence only: rebuilds the entity from stored state without re-running invariants.
-    public static Profile Restore(Guid userId, string fullName, Cpf? cpf, PhoneNumber? phone, DateOnly? birthDate,
+    public static Profile Restore(Guid userId, string fullName, EmailAddress? email, Cpf? cpf, PhoneNumber? phone, DateOnly? birthDate,
         bool mustChangePassword, DateTimeOffset createdAt, DateTimeOffset updatedAt) => new()
     {
         UserId = userId,
         FullName = fullName,
+        Email = email,
         Cpf = cpf,
         Phone = phone,
         BirthDate = birthDate,
@@ -72,6 +76,12 @@ public sealed class Profile
         BirthDate = birthDate;
         UpdatedAt = now;
         return Result.Success();
+    }
+
+    public void SetEmail(EmailAddress email, DateTimeOffset now)
+    {
+        Email = email;
+        UpdatedAt = now;
     }
 
     public void RequirePasswordChange(DateTimeOffset now)

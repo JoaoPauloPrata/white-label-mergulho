@@ -1,5 +1,8 @@
 using AzuliaWhiteLabel.Application.Access;
 using AzuliaWhiteLabel.Application.Branding;
+using AzuliaWhiteLabel.Application.Invitations;
+using AzuliaWhiteLabel.Infrastructure.Identity;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Invitations;
 using AzuliaWhiteLabel.Application.Common.Interfaces;
 using AzuliaWhiteLabel.Application.Diagnostics;
 using AzuliaWhiteLabel.Application.Members;
@@ -56,11 +59,31 @@ public static class DependencyInjection
         services.AddScoped<IBrandingQueries, BrandingQueries>();
         services.AddSingleton<BrandingCache>();
         services.AddSingleton(CreateFileStorage(configuration));
+        services.AddSingleton(CreateIdentityProvider(configuration));
+
+        services.AddScoped<IInvitationRepository, InvitationRepository>();
+        services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
+        services.AddScoped<IInvitationQueries, InvitationQueries>();
+        services.AddScoped<ITeamQueries, TeamQueries>();
 
         services.AddSingleton(TimeProvider.System);
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
         return services;
+    }
+
+    // Auth:ServiceKey (service_role, server only) enables account creation and password changes.
+    private static IIdentityProvider CreateIdentityProvider(IConfiguration configuration)
+    {
+        var authority = configuration["Auth:Authority"];
+        var key = configuration["Auth:ServiceKey"];
+        if (string.IsNullOrWhiteSpace(authority) || string.IsNullOrWhiteSpace(key))
+            return new UnconfiguredIdentityProvider();
+
+        var http = new HttpClient { BaseAddress = new Uri(authority.TrimEnd('/') + "/") };
+        http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
+        http.DefaultRequestHeaders.Add("apikey", key);
+        return new SupabaseIdentityProvider(http);
     }
 
     // Storage:Provider "Supabase" (production: private bucket, service key from the environment) or "Local"

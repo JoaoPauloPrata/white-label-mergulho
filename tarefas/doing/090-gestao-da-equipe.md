@@ -6,8 +6,8 @@
 | Escopo | Orçamento §2.6 (Equipe, convites e mural) |
 | Depende de | 022, 023 |
 | Ref. Azulia | `azulia:src/routes/_app.guardioes-do-reino.tsx` (visão do gestor); guia 03 §3.8 |
-| Branch | — |
-| Início | — |
+| Branch | `feat/005-auth-session` |
+| Início | 2026-12-15 |
 | Conclusão | — |
 
 ## Objetivo
