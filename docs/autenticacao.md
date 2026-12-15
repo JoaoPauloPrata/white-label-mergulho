@@ -20,7 +20,7 @@ na API .NET.
 
 ## Na API
 
-- `JwtBearer` com `Auth:Authority` = `https://bztvhzayjsqqvedbtvly.supabase.co/auth/v1` e audiência
+- `JwtBearer` com `Auth:Authority` = `https://fpptkkgnqfosfyjhxjdl.supabase.co/auth/v1` e audiência
   `authenticated`. As chaves vêm do JWKS público do projeto (ES256): **nenhum segredo do Supabase fica na
   API**.
 - **Por padrão, toda rota exige** usuário autenticado **e** membro do tenant do host (política de fallback).

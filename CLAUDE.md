@@ -12,7 +12,7 @@ global; o que está aqui tem prioridade.
 
 ## Banco e migrations
 
-- PostgreSQL no Supabase (projeto `bztvhzayjsqqvedbtvly`), acessado pelo MCP `supabase` (`.mcp.json`).
+- PostgreSQL no Supabase (projeto `fpptkkgnqfosfyjhxjdl`), acessado pelo MCP `supabase` (`.mcp.json`).
 - Migrations são arquivos SQL em `db/migrations/NNNN_descricao.sql`, aplicadas com
   `apply_migration` do MCP. Sem autorização permanente: sempre confirmar com o usuário antes de aplicar.
 

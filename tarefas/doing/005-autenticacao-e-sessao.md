@@ -36,7 +36,7 @@ Login por e-mail e senha com sessão validada na API .NET. Cadastro público fec
 ## Notas de execução
 
 - 2026-12-10: provedor decidido pelo usuário: **Supabase Auth**. O projeto assina com chave assimétrica
-  (ES256, JWKS em `https://bztvhzayjsqqvedbtvly.supabase.co/auth/v1/.well-known/jwks.json`): a API valida
+  (ES256, JWKS em `https://fpptkkgnqfosfyjhxjdl.supabase.co/auth/v1/.well-known/jwks.json`): a API valida
   com a chave pública, sem segredo compartilhado.
 - Conta do Supabase Auth é global ao projeto (um e-mail = um usuário para todos os clientes). A recusa
   entre tenants é da API: usuário autenticado sem vínculo com o tenant do host → recusa. Por isso a 005
