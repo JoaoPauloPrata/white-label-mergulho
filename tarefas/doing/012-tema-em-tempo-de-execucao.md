@@ -6,8 +6,8 @@
 | Escopo | Orçamento §2.3 |
 | Depende de | 003, 011 |
 | Ref. Azulia | Guia 08 §8 |
-| Branch | — |
-| Início | — |
+| Branch | `feat/005-auth-session` |
+| Início | 2026-12-15 |
 | Conclusão | — |
 
 ## Objetivo

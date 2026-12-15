@@ -1,4 +1,5 @@
 using AzuliaWhiteLabel.Application.Access;
+using AzuliaWhiteLabel.Application.Branding;
 using AzuliaWhiteLabel.Application.Common.Interfaces;
 using AzuliaWhiteLabel.Application.Diagnostics;
 using AzuliaWhiteLabel.Application.Members;
@@ -8,6 +9,8 @@ using AzuliaWhiteLabel.Application.Schools.Queries;
 using AzuliaWhiteLabel.Application.Tenants;
 using AzuliaWhiteLabel.Infrastructure.Persistence;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Access;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Branding;
+using AzuliaWhiteLabel.Infrastructure.Storage;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Diagnostics;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Members;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Profiles;
@@ -49,9 +52,31 @@ public static class DependencyInjection
         services.AddScoped<ITenantMemberRepository, TenantMemberRepository>();
         services.AddScoped<IProfileRepository, ProfileRepository>();
 
+        services.AddScoped<ITenantBrandingRepository, TenantBrandingRepository>();
+        services.AddScoped<IBrandingQueries, BrandingQueries>();
+        services.AddSingleton<BrandingCache>();
+        services.AddSingleton(CreateFileStorage(configuration));
+
         services.AddSingleton(TimeProvider.System);
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
         return services;
+    }
+
+    // Storage:Provider "Supabase" (production: private bucket, service key from the environment) or "Local"
+    // (default: development and tests, files under Storage:LocalRoot).
+    private static IFileStorage CreateFileStorage(IConfiguration configuration)
+    {
+        var section = configuration.GetSection("Storage");
+        if (!string.Equals(section["Provider"], "Supabase", StringComparison.OrdinalIgnoreCase))
+            return new LocalFileStorage(section["LocalRoot"] ?? Path.Combine(Path.GetTempPath(), "azulia-wl-storage"));
+
+        var url = section["SupabaseUrl"] ?? throw new InvalidOperationException("Storage:SupabaseUrl is not configured.");
+        var key = section["ServiceKey"]
+            ?? throw new InvalidOperationException("Storage:ServiceKey is not configured (env var Storage__ServiceKey).");
+        var http = new HttpClient { BaseAddress = new Uri(url.TrimEnd('/') + "/storage/v1/") };
+        http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
+        http.DefaultRequestHeaders.Add("apikey", key);
+        return new SupabaseFileStorage(http, section["Bucket"] ?? "tenant-files");
     }
 }

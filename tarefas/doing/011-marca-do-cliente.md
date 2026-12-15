@@ -6,8 +6,8 @@
 | Escopo | Orçamento §2.2 |
 | Depende de | 010 |
 | Ref. Azulia | Guia 08 (mecanismo de marca por tenant) |
-| Branch | — |
-| Início | — |
+| Branch | `feat/005-auth-session` |
+| Início | 2026-12-15 |
 | Conclusão | — |
 
 ## Objetivo

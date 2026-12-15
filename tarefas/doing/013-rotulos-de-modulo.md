@@ -6,8 +6,8 @@
 | Escopo | Orçamento §2.2 |
 | Depende de | 011 |
 | Ref. Azulia | `docs/escopo-funcional.md` §7 (nomes neutros); guia 08 |
-| Branch | — |
-| Início | — |
+| Branch | `feat/005-auth-session` |
+| Início | 2026-12-15 |
 | Conclusão | — |
 
 ## Objetivo

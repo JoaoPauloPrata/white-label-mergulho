@@ -204,7 +204,14 @@ public sealed class AuthorizationTests(PostgresFixture postgres) : IAsyncLifetim
         using var request = new HttpRequestMessage(new HttpMethod(method), path);
         request.Headers.Add(AccessPolicyExtensions.SchoolHeader, schoolId.ToString());
         if (method is not "GET" and not "DELETE")
-            request.Content = new StringContent("{}", Encoding.UTF8, "application/json");
+        {
+            // Endpoints that accept only a form (uploads) are refused by routing (415) with any other body.
+            var acceptsForm = endpoint.Metadata.GetMetadata<Microsoft.AspNetCore.Http.Metadata.IAcceptsMetadata>()
+                ?.ContentTypes.Any(t => t.StartsWith("multipart/", StringComparison.Ordinal)) == true;
+            request.Content = acceptsForm
+                ? new MultipartFormDataContent { { new ByteArrayContent([1]), "file", "file.bin" } }
+                : new StringContent("{}", Encoding.UTF8, "application/json");
+        }
 
         var response = await _factory.ClientFor(host, userId).SendAsync(request);
         if (response.IsSuccessStatusCode) return null;

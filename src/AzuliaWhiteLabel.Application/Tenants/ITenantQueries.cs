@@ -4,5 +4,5 @@ namespace AzuliaWhiteLabel.Application.Tenants;
 
 public interface ITenantQueries
 {
-    Task<CurrentTenantDto?> GetByIdAsync(Guid id, CancellationToken ct);
+    Task<TenantSummaryDto?> GetByIdAsync(Guid id, CancellationToken ct);
 }

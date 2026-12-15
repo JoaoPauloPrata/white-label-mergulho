@@ -6,8 +6,8 @@
 | Escopo | Orçamento §2.2 (decisão 2026-12-08, escopo §6) |
 | Depende de | 011, 013 |
 | Ref. Azulia | `docs/escopo-funcional.md` §6 e §7; guia 08 |
-| Branch | — |
-| Início | — |
+| Branch | `feat/005-auth-session` |
+| Início | 2026-12-15 |
 | Conclusão | — |
 
 ## Objetivo

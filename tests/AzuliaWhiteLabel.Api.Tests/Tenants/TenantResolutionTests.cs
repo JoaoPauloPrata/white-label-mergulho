@@ -26,8 +26,8 @@ public sealed class TenantResolutionTests(PostgresFixture postgres) : IAsyncLife
         var fromBlue = await GetCurrentTenantAsync(blue.Hosts[0].Value);
         var fromRed = await GetCurrentTenantAsync(red.Hosts[0].Value);
 
-        Assert.Equal(new CurrentTenantDto(blue.Slug, "Escola Azul"), fromBlue);
-        Assert.Equal(new CurrentTenantDto(red.Slug, "Escola Vermelha"), fromRed);
+        Assert.Equal((blue.Slug, "Escola Azul", "Escola Azul"), (fromBlue.Slug, fromBlue.Name, fromBlue.Branding.ProductName));
+        Assert.Equal((red.Slug, "Escola Vermelha"), (fromRed.Slug, fromRed.Name));
     }
 
     [Fact]
