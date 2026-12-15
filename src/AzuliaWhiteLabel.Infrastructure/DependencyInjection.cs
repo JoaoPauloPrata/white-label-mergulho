@@ -29,6 +29,8 @@ using AzuliaWhiteLabel.Infrastructure.Persistence;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Access;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Branding;
 using AzuliaWhiteLabel.Infrastructure.Storage;
+using Amazon.Runtime;
+using Amazon.S3;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Diagnostics;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Members;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Profiles;
@@ -156,20 +158,34 @@ public static class DependencyInjection
         return new SupabaseIdentityProvider(http);
     }
 
-    // Storage:Provider "Supabase" (production: private bucket, service key from the environment) or "Local"
-    // (default: development and tests, files under Storage:LocalRoot).
+    // Storage:Provider "R2" (production: private Cloudflare R2 bucket, S3 access key from the environment) or "Local"
+    // (default: development and tests, files under Storage:LocalRoot). Storage:Endpoint overrides the R2 endpoint built
+    // from Storage:AccountId (any S3-compatible server, e.g. MinIO in the integration tests).
     private static IFileStorage CreateFileStorage(IConfiguration configuration)
     {
         var section = configuration.GetSection("Storage");
-        if (!string.Equals(section["Provider"], "Supabase", StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(section["Provider"], "R2", StringComparison.OrdinalIgnoreCase))
             return new LocalFileStorage(section["LocalRoot"] ?? Path.Combine(Path.GetTempPath(), "azulia-wl-storage"));
 
-        var url = section["SupabaseUrl"] ?? throw new InvalidOperationException("Storage:SupabaseUrl is not configured.");
-        var key = section["ServiceKey"]
-            ?? throw new InvalidOperationException("Storage:ServiceKey is not configured (env var Storage__ServiceKey).");
-        var http = new HttpClient { BaseAddress = new Uri(url.TrimEnd('/') + "/storage/v1/") };
-        http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
-        http.DefaultRequestHeaders.Add("apikey", key);
-        return new SupabaseFileStorage(http, section["Bucket"] ?? "tenant-files");
+        var endpoint = section["Endpoint"]
+            ?? (section["AccountId"] is { Length: > 0 } accountId
+                ? $"https://{accountId}.r2.cloudflarestorage.com"
+                : throw new InvalidOperationException("Storage:AccountId is not configured (env var Storage__AccountId)."));
+        var accessKeyId = section["AccessKeyId"]
+            ?? throw new InvalidOperationException("Storage:AccessKeyId is not configured (env var Storage__AccessKeyId).");
+        var secretAccessKey = section["SecretAccessKey"]
+            ?? throw new InvalidOperationException("Storage:SecretAccessKey is not configured (env var Storage__SecretAccessKey).");
+        var bucket = section["Bucket"] ?? throw new InvalidOperationException("Storage:Bucket is not configured.");
+
+        var s3 = new AmazonS3Client(new BasicAWSCredentials(accessKeyId, secretAccessKey), new AmazonS3Config
+        {
+            ServiceURL = endpoint,
+            ForcePathStyle = true,
+            AuthenticationRegion = "auto",
+            // R2 does not need the SDK's default request checksums; send them only when an operation requires one.
+            RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
+            ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED,
+        });
+        return new R2FileStorage(s3, bucket, signPayload: !endpoint.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
     }
 }

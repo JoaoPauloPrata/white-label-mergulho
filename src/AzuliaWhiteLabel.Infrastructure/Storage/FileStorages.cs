@@ -1,4 +1,6 @@
-using System.Net.Http.Headers;
+using System.Net;
+using Amazon.S3;
+using Amazon.S3.Model;
 using AzuliaWhiteLabel.Application.Common.Interfaces;
 
 namespace AzuliaWhiteLabel.Infrastructure.Storage;
@@ -46,39 +48,51 @@ internal sealed class LocalFileStorage(string root) : IFileStorage
 }
 
 /// <summary>
-/// Production: a private Supabase Storage bucket, reached with the service key (server only). Nothing is public;
-/// the API streams files to the browser.
+/// Production: a private Cloudflare R2 bucket reached through its S3 API with an access key (server only). Nothing is
+/// public; the API streams files to the browser.
 /// </summary>
-internal sealed class SupabaseFileStorage(HttpClient http, string bucket) : IFileStorage
+internal sealed class R2FileStorage(IAmazonS3 s3, string bucket, bool signPayload) : IFileStorage
 {
     public async Task SaveAsync(string path, Stream content, string contentType, CancellationToken ct)
     {
-        using var body = new StreamContent(content);
-        body.Headers.ContentType = new MediaTypeHeaderValue(contentType);
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"object/{bucket}/{path}") { Content = body };
-        request.Headers.Add("x-upsert", "true");
-        using var response = await http.SendAsync(request, ct);
-        response.EnsureSuccessStatusCode();
+        // The S3 API needs the length up front; uploads are small (images and PDFs of a few MB).
+        Stream body = content;
+        if (!content.CanSeek)
+        {
+            var buffer = new MemoryStream();
+            await content.CopyToAsync(buffer, ct);
+            buffer.Position = 0;
+            body = buffer;
+        }
+
+        await using (body == content ? null : body)
+        {
+            await s3.PutObjectAsync(new PutObjectRequest
+            {
+                BucketName = bucket,
+                Key = path,
+                InputStream = body,
+                AutoCloseStream = false,
+                ContentType = contentType,
+                // Over HTTPS the TLS channel already protects the body; R2 recommends skipping the payload hash.
+                DisablePayloadSigning = !signPayload,
+            }, ct);
+        }
     }
 
     public async Task<StoredFile?> OpenAsync(string path, CancellationToken ct)
     {
-        var response = await http.GetAsync($"object/authenticated/{bucket}/{path}", HttpCompletionOption.ResponseHeadersRead, ct);
-        if (response.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.BadRequest)
+        try
         {
-            response.Dispose();
+            var response = await s3.GetObjectAsync(bucket, path, ct);
+            return new StoredFile(response.ResponseStream, response.Headers.ContentType ?? "application/octet-stream");
+        }
+        catch (AmazonS3Exception e) when (e.StatusCode == HttpStatusCode.NotFound)
+        {
             return null;
         }
-
-        response.EnsureSuccessStatusCode();
-        return new StoredFile(await response.Content.ReadAsStreamAsync(ct),
-            response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream");
     }
 
-    public async Task DeleteAsync(string path, CancellationToken ct)
-    {
-        using var response = await http.DeleteAsync($"object/{bucket}/{path}", ct);
-        if (response.StatusCode != System.Net.HttpStatusCode.NotFound)
-            response.EnsureSuccessStatusCode();
-    }
+    // Deleting a missing key succeeds on the S3 API.
+    public Task DeleteAsync(string path, CancellationToken ct) => s3.DeleteObjectAsync(bucket, path, ct);
 }

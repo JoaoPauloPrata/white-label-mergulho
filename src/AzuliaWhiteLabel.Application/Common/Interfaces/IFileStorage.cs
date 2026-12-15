@@ -1,7 +1,7 @@
 namespace AzuliaWhiteLabel.Application.Common.Interfaces;
 
 /// <summary>
-/// Private file storage (Supabase Storage in production, local disk in development and tests). Paths are
+/// Private file storage (Cloudflare R2 in production, local disk in development and tests). Paths are
 /// always built by the application and prefixed by the tenant id; nothing is publicly addressable, files are
 /// served through the API.
 /// </summary>
