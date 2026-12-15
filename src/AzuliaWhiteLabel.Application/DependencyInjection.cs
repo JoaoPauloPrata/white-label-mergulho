@@ -23,6 +23,8 @@ public static class DependencyInjection
 
         services.AddScoped<Invitations.Commands.InvitationGuard>();
         services.AddScoped<Students.EnrollmentService>();
+        services.AddScoped<Evaluations.EvaluationAccess>();
+        services.AddScoped<Evaluations.LevelPromotion>();
         services.AddScoped<Common.Interfaces.IScheduledJob, Academics.CloseExpiredEvaluationPeriodsJob>();
 
         return services;

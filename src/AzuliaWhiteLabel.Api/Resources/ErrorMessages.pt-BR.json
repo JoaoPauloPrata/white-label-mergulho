@@ -96,5 +96,16 @@
   "Attendance.NoLessonAtThisTime": "{g:classGroup|Este|Esta} {term:classGroup} não tem {term:lesson} neste dia e horário.",
   "Attendance.StudentNotInClass": "Há {terms:student} na lista que não fazem parte d{g:classGroup|este|esta} {term:classGroup}.",
   "Attendance.FutureDate": "Não é possível fazer a chamada de {g:lesson|um|uma} {term:lesson} futur{g:lesson|o|a}.",
-  "Attendance.RangeInvalid": "Escolha um intervalo de até um ano, com a data final depois da inicial."
+  "Attendance.RangeInvalid": "Escolha um intervalo de até um ano, com a data final depois da inicial.",
+  "Evaluation.ModelInvalid": "Modelo de {term:evaluation} inválido: confira notas, faixas de frequência e fases (cada lista começa em 0%).",
+  "Evaluation.NotFound": "{Term:evaluation} não encontrad{g:evaluation|o|a}.",
+  "Evaluation.AlreadyExists": "{g:student|Este|Esta} {term:student} já tem {g:evaluation|um|uma} {term:evaluation} neste período.",
+  "Evaluation.InvalidTransition": "Esta ação não é possível na situação atual d{g:evaluation|o|a} {term:evaluation}.",
+  "Evaluation.Incomplete": "Preencha tod{g:competency|os|as} {g:competency|os|as} {terms:competency} e atitudes antes de enviar.",
+  "Evaluation.GradeInvalid": "Nota inválida para o modelo de {term:evaluation}.",
+  "Evaluation.ReasonRequired": "Informe o motivo da rejeição.",
+  "Evaluation.NotesTooLong": "As observações estão longas demais.",
+  "Evaluation.CannotApprove": "Você não pode aprovar ou rejeitar {g:evaluation|este|esta} {term:evaluation}.",
+  "Evaluation.NotAuthor": "Só quem fez {g:evaluation|o|a} {term:evaluation} pode alterá-l{g:evaluation|o|a}.",
+  "Evaluation.NoPendingPromotion": "Não há promoção de {term:level} pendente."
 }
