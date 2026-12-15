@@ -28,6 +28,8 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | `0008_create_academic_structure` | **Pendente** |
 | `0009_create_students_and_enrollments` | **Pendente** |
 | `0010_create_job_runs` | **Pendente** |
+| `0011_create_class_sessions_and_attendances` | **Pendente** |
+| `0012_create_evaluations` | **Pendente** (avaliação ainda em construção) |
 
 ## Decisões tomadas por conta própria
 
@@ -75,3 +77,19 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | Funcionalidades do §8 do escopo entram no preço atual? (feitas: perfil, turmas de espera, selo de atenção especial, públicos/local) | 000 |
 | Formatos de planilha aceitos na importação além do modelo próprio | 000, 049 |
 | Modelo de pontuação da avaliação: fixo ou configurável por cliente | 000, 070 |
+
+## Onde parei (limite de uso em 2026-12-15)
+
+- Concluídas: 005, 011, 012, 013, 018, 020–026, 031, 033, 040–045, 048, 060, 061.
+- Em andamento (`tarefas/doing/`): 030 (falta ligar preferências de notificação à 110), 046 (falta histórico de
+  avaliações/frequência), 062 (falta PDF e notificações), 070 (domínio e testes prontos), 090 (falta "públicos atendidos").
+- Avaliação (070–073): domínio `Evaluation`/`EvaluationModel` com testes e migration `0012` prontos. Casos de uso
+  escritos mas **sem persistência**, guardados em `docs/wip/*.cs.txt` (fora do build). Próximo passo: repositórios Dapper,
+  endpoints, testes de integração e telas.
+- Decisões da avaliação: modelo configurável por cliente com o do Azulia como padrão (ED 1/DB 2/DMB 4; frequência
+  0/10/15/20 com faixas ≤50%, ≤70%, >70%; atitudes 1/5/10; fases ≥60% e ≥80%); cópia do modelo em cada avaliação;
+  fluxo rascunho → enviada → aprovada/rejeitada → concluída; autoaprovação do professor só com a configuração da escola
+  ligada (padrão desligado) e deixa a promoção pendente da gestão.
+- Faixas do semáforo de frequência (062): ≥80% boa, 60–79% atenção, <60% baixa; alerta com 3 faltas seguidas.
+- Não iniciadas: 014–017, 019, 027, 032 (núcleo feito), 047, 049–052, 071–074, 080–086, 091, 100–105, 110–111,
+  120–126, 130–141.
