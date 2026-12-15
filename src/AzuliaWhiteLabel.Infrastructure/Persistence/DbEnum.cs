@@ -17,6 +17,12 @@ internal static class DbEnum
             ? parsed
             : throw new InvalidOperationException($"Unknown {typeof(T).Name} value '{value}'.");
 
+    /// <summary>Column value as the camelCase name the API returns ("tenant_admin" → "tenantAdmin").</summary>
+    public static string Camel(string column)
+        => JsonNamingPolicy.CamelCase.ConvertName(string.Concat(column.Split('_').Select(Capitalize)));
+
+    private static string Capitalize(string part) => part.Length == 0 ? part : char.ToUpperInvariant(part[0]) + part[1..];
+
     private static class Names<T> where T : struct, Enum
     {
         public static readonly FrozenDictionary<T, string> ToColumn = Enum.GetValues<T>()

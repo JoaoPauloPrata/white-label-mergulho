@@ -1,4 +1,5 @@
 using System.Net;
+using AzuliaWhiteLabel.Api.Access;
 using AzuliaWhiteLabel.Api.Auth;
 using AzuliaWhiteLabel.Api.Configuration;
 using AzuliaWhiteLabel.Api.Endpoints;
@@ -21,6 +22,8 @@ builder.Services.AddSupabaseAuthentication(builder.Configuration);
 
 builder.Services.AddScoped<RequestTenantContext>();
 builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<RequestTenantContext>());
+builder.Services.AddScoped<RequestSchoolScope>();
+builder.Services.AddScoped<ISchoolScope>(sp => sp.GetRequiredService<RequestSchoolScope>());
 
 // The frontend (Next.js) proxies /api on each client's host and sends that host in X-Forwarded-Host.
 // Forwarded headers are honored only from trusted proxies: loopback by default, plus ReverseProxy:KnownProxies.
@@ -63,6 +66,7 @@ app.UseCors(FrontendCorsPolicy);
 app.UseAuthentication();
 app.UseMiddleware<TenantResolutionMiddleware>(); // before authorization: membership needs the tenant
 app.UseAuthorization();
+app.UseMiddleware<AccessMiddleware>(); // role, school and permission of the endpoint's access policy
 
 if (app.Environment.IsDevelopment())
     app.MapOpenApi().AllowWithoutTenant().AllowAnonymous();

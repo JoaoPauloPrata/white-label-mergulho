@@ -4,6 +4,7 @@ using AzuliaWhiteLabel.Application.Diagnostics;
 using AzuliaWhiteLabel.Application.Members;
 using AzuliaWhiteLabel.Application.Profiles;
 using AzuliaWhiteLabel.Application.Schools;
+using AzuliaWhiteLabel.Application.Schools.Queries;
 using AzuliaWhiteLabel.Application.Tenants;
 using AzuliaWhiteLabel.Infrastructure.Persistence;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Access;
@@ -43,6 +44,8 @@ public static class DependencyInjection
 
         services.AddScoped<IAccessQueries, AccessQueries>();
         services.AddScoped<ISchoolRepository, SchoolRepository>();
+        services.AddScoped<ISchoolQueries, SchoolQueries>();
+        services.AddScoped<IAccessCacheInvalidator, AccessCacheInvalidator>();
         services.AddScoped<ITenantMemberRepository, TenantMemberRepository>();
         services.AddScoped<IProfileRepository, ProfileRepository>();
 
