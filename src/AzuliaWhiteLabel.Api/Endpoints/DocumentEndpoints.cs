@@ -1,6 +1,7 @@
 using AzuliaWhiteLabel.Api.Access;
 using AzuliaWhiteLabel.Api.Http;
 using AzuliaWhiteLabel.Application.Documents;
+using AzuliaWhiteLabel.Application.Reports;
 using AzuliaWhiteLabel.Domain.Access;
 using Mediator;
 
@@ -37,5 +38,18 @@ internal sealed class DocumentEndpoints : IEndpointGroup
                 ? TypedResults.File(pdf.Value, "application/pdf", $"frequencia-{from:yyyy-MM-dd}-{to:yyyy-MM-dd}.pdf")
                 : new ErrorHttpResult(pdf.Error);
         }).WithTags("Documents").RequireSchool(Permission.ViewSchedule);
+
+        // Exportable reports (051), inside the class visibility of the user.
+        app.MapGet("/reports/level-progressions.pdf", async (DateOnly from, DateOnly to, ISender s, CancellationToken ct) =>
+            File(await s.Send(new LevelProgressionsReportQuery(from, to), ct))).WithTags("Documents").RequireSchool(Permission.ViewStudents);
+        app.MapGet("/reports/active-students.pdf", async (ISender s, CancellationToken ct) =>
+            File(await s.Send(new ActiveStudentsReportQuery(), ct))).WithTags("Documents").RequireSchool(Permission.ViewStudents);
+        app.MapGet("/reports/inactive-students.xlsx", async (DateOnly from, DateOnly to, ISender s, CancellationToken ct) =>
+            File(await s.Send(new InactiveStudentsReportQuery(from, to), ct))).WithTags("Documents").RequireSchool(Permission.ViewStudents);
     }
+
+    private static IResult File(AzuliaWhiteLabel.Domain.Common.Result<ReportFile> file)
+        => file.IsSuccess
+            ? TypedResults.File(file.Value.Content, file.Value.ContentType, file.Value.FileName)
+            : new ErrorHttpResult(file.Error);
 }

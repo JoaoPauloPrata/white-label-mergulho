@@ -5,6 +5,7 @@ import {
   Building2,
   CalendarDays,
   ClipboardCheck,
+  FileBarChart,
   Contact,
   HeartHandshake,
   Globe,
@@ -47,6 +48,7 @@ import { UserMenu } from "./user-menu"
 const ICONS: Record<string, LucideIcon> = {
   "layout-dashboard": LayoutDashboard,
   award: Award,
+  "file-bar-chart": FileBarChart,
   users: Users,
   "calendar-days": CalendarDays,
   "clipboard-check": ClipboardCheck,

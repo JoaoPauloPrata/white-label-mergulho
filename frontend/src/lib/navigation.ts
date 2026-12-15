@@ -28,6 +28,7 @@ export const NAV_ITEMS: NavItem[] = [
   { module: "students", href: "/students", icon: "users", group: "main", permission: "viewStudents" },
   { module: "schedule", href: "/schedule", icon: "calendar-days", group: "main", permission: "viewSchedule" },
   { module: "evaluations", href: "/evaluations", icon: "clipboard-check", group: "main", permission: "viewEvaluations" },
+  { label: "reports", href: "/reports", icon: "file-bar-chart", group: "main", permission: "viewStudents" },
   { module: "library", href: "/library", icon: "library", group: "content", permission: "viewLibrary" },
   { module: "familyContent", href: "/family-content", icon: "heart-handshake", group: "content", permission: "viewFamilyContent" },
   { label: "certification", href: "/certification", icon: "award", group: "content", permission: "viewCertification" },
@@ -42,4 +43,4 @@ export const NAV_ITEMS: NavItem[] = [
 ]
 
 /** Modules with pages already built. The others stay out of the menu until they exist. */
-export const AVAILABLE_HREFS = new Set<string>(["/", "/students", "/schedule", "/evaluations", "/wall", "/library", "/family-content", "/certification", "/team", "/settings", "/schools", "/levels", "/branding", "/platform"])
+export const AVAILABLE_HREFS = new Set<string>(["/", "/students", "/schedule", "/evaluations", "/wall", "/library", "/family-content", "/certification", "/reports", "/team", "/settings", "/schools", "/levels", "/branding", "/platform"])

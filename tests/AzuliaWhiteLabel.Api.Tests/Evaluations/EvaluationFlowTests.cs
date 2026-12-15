@@ -206,6 +206,35 @@ public sealed class EvaluationFlowTests(PostgresFixture postgres) : IAsyncLifeti
         Assert.Equal(1, await Dapper.SqlMapper.ExecuteScalarAsync<int>(db, "select count(*) from student_deletions where student_id = @Id", new { Id = w.Student }));
     }
 
+    [Fact]
+    public async Task Exportable_reports_respect_the_class_scope_of_the_teacher()
+    {
+        var w = await WorldAsync();
+        var manager = w.Client(w.Manager);
+        var otherClass = await IdAsync(await manager.PostAsJsonAsync("/api/classes", new
+        {
+            name = "Tarde", teacherId = w.Manager, capacity = 10, levelId = w.FirstLevel,
+            schedules = new[] { new { weekday = 2, start = "15:00:00", end = "16:00:00" } }
+        }));
+        var stranger = await IdAsync(await manager.PostAsJsonAsync("/api/students",
+            new { student = new { fullName = "Bia", guardianName = "R", specialAttention = false }, classGroupId = otherClass }));
+        await manager.PostAsync($"/api/students/{w.Student}/deactivate", null);
+        await manager.PostAsync($"/api/students/{stranger}/deactivate", null);
+
+        var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-3));
+        string[] Names(byte[] xlsx)
+        {
+            using var book = new ClosedXML.Excel.XLWorkbook(new MemoryStream(xlsx));
+            return book.Worksheets.First().RowsUsed().Skip(1).Select(r => r.Cell(1).GetString()).OrderBy(n => n).ToArray();
+        }
+        var url = $"/api/reports/inactive-students.xlsx?from={today.AddDays(-1):yyyy-MM-dd}&to={today.AddDays(1):yyyy-MM-dd}";
+        Assert.Equal(["Ana", "Bia"], Names(await manager.GetByteArrayAsync(url)));
+        Assert.Equal(["Ana"], Names(await w.Client(w.Teacher).GetByteArrayAsync(url)));
+
+        foreach (var pdf in new[] { "/api/reports/active-students.pdf", $"/api/reports/level-progressions.pdf?from=2026-01-01&to=2026-12-31" })
+            Assert.Equal("%PDF"u8.ToArray(), (await w.Client(w.Teacher).GetByteArrayAsync(pdf))[..4]);
+    }
+
     private async Task RecordLessonsAsync(World w)
     {
         foreach (var monday in new[] { new DateOnly(2026, 11, 30), new DateOnly(2026, 11, 23) })

@@ -6,7 +6,8 @@ public enum DocumentKind
 {
     Evaluation,
     Certificate,
-    AttendanceReport
+    AttendanceReport,
+    Report
 }
 
 /// <summary>
@@ -22,6 +23,8 @@ public sealed record DocumentTemplate(
     {
         DocumentKind.Evaluation => new("{Term:evaluation} pedagógic{g:evaluation|o|a}", null, null, null, null),
         DocumentKind.Certificate => new("Certificado", null, null, null, null),
+        // General reports (051): the title comes from each report.
+        DocumentKind.Report => new(null, null, null, null, null),
         _ => new("Relatório de frequência", null, null, null, null)
     };
 

@@ -19,6 +19,7 @@ const KINDS = [
   ["evaluation", "Avaliação"],
   ["certificate", "Certificado"],
   ["attendanceReport", "Relatório de frequência"],
+  ["report", "Outros relatórios"],
 ] as const
 
 /** PDF templates of the client (task 019): text blocks over the product layout; logo, colors and vocabulary are automatic. */
