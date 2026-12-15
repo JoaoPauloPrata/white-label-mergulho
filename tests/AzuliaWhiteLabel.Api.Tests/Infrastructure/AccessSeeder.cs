@@ -1,5 +1,7 @@
 using AzuliaWhiteLabel.Api.Tenancy;
+using AzuliaWhiteLabel.Application.Classes;
 using AzuliaWhiteLabel.Application.Common.Interfaces;
+using AzuliaWhiteLabel.Domain.Classes;
 using AzuliaWhiteLabel.Application.Members;
 using AzuliaWhiteLabel.Application.Schools;
 using AzuliaWhiteLabel.Domain.Access;
@@ -33,7 +35,13 @@ public static class AccessSeeder
         var school = School.Create(tenantId, name ?? $"Escola {Guid.NewGuid():N}", SchoolAddress.Empty, kind, now).Value;
         if (paused) school.Pause(now);
 
-        await InTenantAsync(services, tenantId, sp => sp.GetRequiredService<ISchoolRepository>().AddAsync(school, default));
+        await InTenantAsync(services, tenantId, async sp =>
+        {
+            await sp.GetRequiredService<ISchoolRepository>().AddAsync(school, default);
+            foreach (var holding in Enum.GetValues<HoldingKind>())
+                await sp.GetRequiredService<IClassGroupRepository>()
+                    .AddAsync(ClassGroup.CreateHolding(tenantId, school.Id, holding, DateTimeOffset.UtcNow), default);
+        });
         return school;
     }
 

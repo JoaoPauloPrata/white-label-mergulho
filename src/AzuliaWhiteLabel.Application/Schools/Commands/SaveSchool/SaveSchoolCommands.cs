@@ -1,4 +1,6 @@
+using AzuliaWhiteLabel.Application.Classes;
 using AzuliaWhiteLabel.Application.Common.Interfaces;
+using AzuliaWhiteLabel.Domain.Classes;
 using AzuliaWhiteLabel.Domain.Common;
 using AzuliaWhiteLabel.Domain.Schools;
 using FluentValidation;
@@ -32,7 +34,8 @@ internal sealed class UpdateSchoolValidator : AbstractValidator<UpdateSchoolComm
     }
 }
 
-internal sealed class CreateSchoolHandler(ISchoolRepository schools, ITenantContext tenant, TimeProvider clock)
+internal sealed class CreateSchoolHandler(
+    ISchoolRepository schools, IClassGroupRepository classes, ITenantContext tenant, TimeProvider clock)
     : ICommandHandler<CreateSchoolCommand, Result<Guid>>
 {
     public async ValueTask<Result<Guid>> Handle(CreateSchoolCommand command, CancellationToken ct)
@@ -50,6 +53,11 @@ internal sealed class CreateSchoolHandler(ISchoolRepository schools, ITenantCont
             return Result.Failure<Guid>(school.Error);
 
         await schools.AddAsync(school.Value, ct);
+
+        // Every school is born with its holding classes (task 042).
+        foreach (var holding in Enum.GetValues<HoldingKind>())
+            await classes.AddAsync(ClassGroup.CreateHolding(tenant.TenantId, school.Value.Id, holding, clock.GetUtcNow()), ct);
+
         return Result.Success(school.Value.Id);
     }
 }

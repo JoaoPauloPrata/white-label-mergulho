@@ -1,4 +1,11 @@
+using AzuliaWhiteLabel.Application.Academics;
 using AzuliaWhiteLabel.Application.Access;
+using AzuliaWhiteLabel.Application.Classes;
+using AzuliaWhiteLabel.Application.Students;
+using AzuliaWhiteLabel.Infrastructure.Jobs;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Academics;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Classes;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Students;
 using AzuliaWhiteLabel.Application.Branding;
 using AzuliaWhiteLabel.Application.Invitations;
 using AzuliaWhiteLabel.Infrastructure.Identity;
@@ -65,6 +72,23 @@ public static class DependencyInjection
         services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
         services.AddScoped<IInvitationQueries, InvitationQueries>();
         services.AddScoped<ITeamQueries, TeamQueries>();
+
+        services.AddScoped<IAudienceRepository, AudienceRepository>();
+        services.AddScoped<ILevelRepository, LevelRepository>();
+        services.AddScoped<EvaluationPeriodRepository>();
+        services.AddScoped<IEvaluationPeriodRepository>(sp => sp.GetRequiredService<EvaluationPeriodRepository>());
+        services.AddScoped<IEvaluationPeriodMaintenance>(sp => sp.GetRequiredService<EvaluationPeriodRepository>());
+        services.AddScoped<ISchoolSettingsRepository, SchoolSettingsRepository>();
+        services.AddScoped<IAcademicQueries, AcademicQueries>();
+        services.AddScoped<IClassGroupRepository, ClassGroupRepository>();
+        services.AddScoped<IClassVisibility, ClassVisibility>();
+        services.AddScoped<IClassQueries, ClassQueries>();
+        services.AddScoped<IStudentRepository, StudentRepository>();
+        services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
+        services.AddScoped<IStudentQueries, StudentQueries>();
+
+        if (configuration.GetValue("Jobs:Enabled", true))
+            services.AddHostedService<ScheduledJobs>();
 
         services.AddSingleton(TimeProvider.System);
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");

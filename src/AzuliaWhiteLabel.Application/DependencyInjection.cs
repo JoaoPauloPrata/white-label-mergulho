@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
 
         services.AddScoped<Invitations.Commands.InvitationGuard>();
+        services.AddScoped<Students.EnrollmentService>();
 
         return services;
     }
