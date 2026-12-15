@@ -92,5 +92,9 @@
   "Student.AlreadyEnrolled": "{g:student|O|A} {term:student} já está n{g:classGroup|este|esta} {term:classGroup}.",
   "Student.NotEnrolled": "{g:student|O|A} {term:student} não está n{g:classGroup|este|esta} {term:classGroup}.",
   "Student.LevelRequired": "Escolha {g:level|um|uma} {term:level} para {g:student|o|a} {term:student} entrar n{g:classGroup|este|esta} {term:classGroup}.",
-  "Student.ClassFull": "{g:classGroup|Este|Esta} {term:classGroup} está lotad{g:classGroup|o|a}."
+  "Student.ClassFull": "{g:classGroup|Este|Esta} {term:classGroup} está lotad{g:classGroup|o|a}.",
+  "Attendance.NoLessonAtThisTime": "{g:classGroup|Este|Esta} {term:classGroup} não tem {term:lesson} neste dia e horário.",
+  "Attendance.StudentNotInClass": "Há {terms:student} na lista que não fazem parte d{g:classGroup|este|esta} {term:classGroup}.",
+  "Attendance.FutureDate": "Não é possível fazer a chamada de {g:lesson|um|uma} {term:lesson} futur{g:lesson|o|a}.",
+  "Attendance.RangeInvalid": "Escolha um intervalo de até um ano, com a data final depois da inicial."
 }

@@ -1,5 +1,7 @@
 using AzuliaWhiteLabel.Application.Academics;
 using AzuliaWhiteLabel.Application.Access;
+using AzuliaWhiteLabel.Application.Attendance;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Attendance;
 using AzuliaWhiteLabel.Application.Classes;
 using AzuliaWhiteLabel.Application.Students;
 using AzuliaWhiteLabel.Infrastructure.Jobs;
@@ -86,6 +88,8 @@ public static class DependencyInjection
         services.AddScoped<IStudentRepository, StudentRepository>();
         services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
         services.AddScoped<IStudentQueries, StudentQueries>();
+        services.AddScoped<IClassSessionRepository, ClassSessionRepository>();
+        services.AddScoped<IAttendanceQueries, AttendanceQueries>();
 
         // Routines (task 033): always runnable on demand; scheduled only with Jobs:Enabled=true (off by default).
         services.AddSingleton<IJobTrigger, JobTrigger>();
