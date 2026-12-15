@@ -8,7 +8,7 @@
 | Ref. Azulia | Guia 02 §5; `azulia:src/routes/login.tsx`, `azulia:src/lib/auth-context.tsx` |
 | Branch | `feat/005-auth-session` |
 | Início | 2026-12-10 |
-| Conclusão | — |
+| Conclusão | 2026-12-15 |
 
 ## Objetivo
 
@@ -69,3 +69,8 @@ Login por e-mail e senha com sessão validada na API .NET. Cadastro público fec
   digito credenciais; fica para o usuário (passos em `docs/autenticacao.md`).
 - MFA (ponto em aberto) saiu da 005: virou a tarefa 027 (decisão do usuário, 2026-12-10).
 - Migration `0004_create_tenant_members` aplicada no Supabase em 2026-12-10, com confirmação do usuário.
+- 2026-12-15: `dotnet restore` passou a falhar com NU1903 (`Microsoft.Bcl.Cryptography` 10.0.2, transitivo do
+  `JwtBearer`, GHSA-jhxf-6qff-p2jg). Fixado `Microsoft.Bcl.Cryptography` 10.0.16 na Api. 77 testes verdes.
+- **Resumo:** login por Supabase Auth com JWT ES256 validado na API, vínculo `tenant_members` (0004), recusa entre
+  tenants, rotas protegidas no Next (`proxy.ts`), helpers de teste por usuário e tenant. Pendências do usuário
+  (não bloqueiam o aceite): testar o login real e desligar `disable_signup` no dashboard do Supabase.
