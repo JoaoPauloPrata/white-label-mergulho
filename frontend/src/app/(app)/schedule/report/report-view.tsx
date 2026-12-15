@@ -10,7 +10,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { ClassGroupItem } from "@/lib/academics"
+import { useActiveSchool } from "@/components/shell/school-context"
+import { openAuthenticatedFile } from "@/lib/download"
 import { cn } from "@/lib/utils"
+import { toast } from "sonner"
 import { scheduleMessages } from "@/messages/schedule.pt-BR"
 
 export type Report = {
@@ -54,6 +57,12 @@ export function ReportView({ report, error, classes, from, to, classGroupId }: {
 }) {
   const t = useText()
   const router = useRouter()
+  const school = useActiveSchool()
+
+  async function exportPdf() {
+    const params = new URLSearchParams({ from, to, ...(classGroupId ? { classGroupId } : {}) })
+    if (!(await openAuthenticatedFile(`/api/reports/attendance.pdf?${params}`, school?.id))) toast.error("Não foi possível gerar o PDF.")
+  }
 
   function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -82,6 +91,7 @@ export function ReportView({ report, error, classes, from, to, classGroupId }: {
           </NativeSelect>
         </div>
         <Button type="submit" className="h-11">{text.apply}</Button>
+        <Button type="button" variant="outline" className="h-11" onClick={exportPdf}>Exportar PDF</Button>
       </form>
       <p className="text-sm text-muted-foreground">{text.legend}</p>
 

@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import { useAction } from "@/lib/use-action"
+import { toast } from "sonner"
 import { academicMessages } from "@/messages/academics.pt-BR"
 import { evaluationMessages } from "@/messages/evaluations.pt-BR"
 import type { EvaluationStatus } from "../evaluations-view"
@@ -200,6 +201,16 @@ export function EvaluationSheet({ evaluation: e, isAuthor, canApprove, canPromot
             )}
           </CardContent>
         </Card>
+      )}
+
+      {(e.status === "submitted" || e.status === "approved" || e.status === "completed") && (
+        <Button variant="outline" className="h-11 self-start" disabled={pending} onClick={async () => {
+          const link = await run(() => api.post<{ url: string }>(`/api/evaluations/${e.id}/pdf`))
+          if (link) window.open(link.url, "_blank", "noopener")
+          else toast.error("Não foi possível gerar o PDF.")
+        }}>
+          Baixar PDF
+        </Button>
       )}
 
       {e.reviewerName && e.status !== "rejected" && (

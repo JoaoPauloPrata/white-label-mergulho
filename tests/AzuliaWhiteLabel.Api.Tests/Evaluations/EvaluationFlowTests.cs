@@ -92,6 +92,42 @@ public sealed class EvaluationFlowTests(PostgresFixture postgres) : IAsyncLifeti
         Assert.Equal("completed", list.Single().Status);
     }
 
+    [Fact]
+    public async Task Evaluation_pdf_uses_the_tenant_template_and_opens_only_by_temporary_link_on_the_own_host()
+    {
+        var w = await WorldAsync();
+        var teacher = w.Client(w.Teacher);
+        var id = await IdAsync(await teacher.PostAsJsonAsync("/api/evaluations", new { studentId = w.Student }));
+        var sheet = (await teacher.GetFromJsonAsync<EvaluationDto>($"/api/evaluations/{id}"))!;
+        await teacher.PutAsJsonAsync($"/api/evaluations/{id}", new
+        {
+            competencyGrades = sheet.Competencies.ToDictionary(c => c.CompetencyId, _ => "DB"), attitudeOptions = new[] { "AV", "S" }
+        });
+
+        // Drafts have no PDF.
+        await AssertCodeAsync(await teacher.PostAsync($"/api/evaluations/{id}/pdf", null), "Evaluation.InvalidTransition");
+        await teacher.PostAsync($"/api/evaluations/{id}/submit", null);
+
+        var admin = Guid.NewGuid();
+        await AccessSeeder.MakeTenantAdminAsync(_factory.Services, w.TenantId, admin);
+        var adminClient = w.Client(admin);
+        Assert.Equal(HttpStatusCode.NoContent, (await adminClient.PutAsJsonAsync("/api/document-templates/evaluation",
+            new { title = "Boletim de {terms:student}", footer = "Rede Azul", signatureName = "Coordenação", showLogo = true })).StatusCode);
+        var preview = await adminClient.GetAsync("/api/document-templates/evaluation/preview");
+        Assert.Equal("application/pdf", preview.Content.Headers.ContentType?.MediaType);
+
+        var link = await (await teacher.PostAsync($"/api/evaluations/{id}/pdf", null)).Content.ReadFromJsonAsync<JsonElement>();
+        var url = link.GetProperty("url").GetString()!;
+        var pdf = await _factory.ClientFor(w.Host).GetByteArrayAsync(url);
+        Assert.Equal("%PDF"u8.ToArray(), pdf[..4]);
+
+        var other = await TenantSeeder.CreateAsync(_factory.Services, "Outra");
+        Assert.Equal(HttpStatusCode.NotFound, (await _factory.ClientFor(other.Hosts[0].Value).GetAsync(url)).StatusCode);
+
+        var report = await teacher.GetAsync("/api/reports/attendance.pdf?from=2026-01-01&to=2026-12-31");
+        Assert.Equal("%PDF"u8.ToArray(), (await report.Content.ReadAsByteArrayAsync())[..4]);
+    }
+
     private async Task RecordLessonsAsync(World w)
     {
         foreach (var monday in new[] { new DateOnly(2026, 11, 30), new DateOnly(2026, 11, 23) })

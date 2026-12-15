@@ -114,5 +114,7 @@
   "Wall.CommentInvalid": "Escreva o comentário (até 1000 caracteres).",
   "Wall.NotFound": "Publicação não encontrada.",
   "Wall.NotAuthor": "Só quem publicou (ou a gestão) pode alterar esta publicação.",
-  "Wall.ImageInvalid": "Envie uma imagem PNG, JPEG ou WebP de até 5 MB."
+  "Wall.ImageInvalid": "Envie uma imagem PNG, JPEG ou WebP de até 5 MB.",
+  "Document.TemplateInvalid": "Textos do modelo longos demais ou com os símbolos < >.",
+  "Document.KindUnknown": "Tipo de documento desconhecido."
 }

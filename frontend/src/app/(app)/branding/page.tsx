@@ -3,6 +3,7 @@ import { requireTenantAdmin } from "@/lib/access"
 import { getCurrentTenant, getText } from "@/lib/tenant"
 import { messages } from "@/messages/pt-BR"
 import { BrandingForm } from "./branding-form"
+import { DocumentTemplates } from "./document-templates"
 
 export const metadata = { title: messages.branding.title }
 
@@ -17,6 +18,7 @@ export default async function BrandingPage() {
       <PageHeader title={messages.branding.title} description={t(messages.branding.description)} />
       {/* Remounts with fresh values after every save (the version changes). */}
       <BrandingForm key={tenant.tenant.branding.version} branding={tenant.tenant.branding} />
+      <DocumentTemplates />
     </PageBody>
   )
 }
