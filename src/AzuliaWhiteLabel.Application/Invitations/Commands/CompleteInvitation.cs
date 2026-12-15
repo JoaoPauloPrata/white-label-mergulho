@@ -1,6 +1,8 @@
 using System.Text.Json;
 using AzuliaWhiteLabel.Application.Common.Interfaces;
 using AzuliaWhiteLabel.Application.Members;
+using AzuliaWhiteLabel.Application.Notifications;
+using AzuliaWhiteLabel.Domain.Notifications;
 using AzuliaWhiteLabel.Application.Profiles;
 using AzuliaWhiteLabel.Domain.Common;
 using AzuliaWhiteLabel.Domain.Invitations;
@@ -44,7 +46,7 @@ internal sealed class PreviewInvitationHandler(
 
 internal sealed class CompleteInvitationHandler(
     IInvitationRepository invitations, IProfileRepository profiles, ITenantMemberRepository members,
-    IIdentityProvider identity, ITenantContext tenant, TimeProvider clock)
+    IIdentityProvider identity, ITenantContext tenant, INotifier notifier, TimeProvider clock)
     : ICommandHandler<CompleteInvitationCommand, Result>
 {
     public async ValueTask<Result> Handle(CompleteInvitationCommand command, CancellationToken ct)
@@ -143,6 +145,8 @@ internal sealed class CompleteInvitationHandler(
         var completed = invitation.Complete(userId, now);
         if (completed.IsFailure) return completed;
         await invitations.UpdateAsync(invitation, ct);
+        await notifier.NotifyAsync(invitation.SchoolIds[0], [invitation.InvitedBy], NotificationType.MemberJoined,
+            new Dictionary<string, string> { ["name"] = profile.FullName }, ct: ct);
         return Result.Success();
     }
 }

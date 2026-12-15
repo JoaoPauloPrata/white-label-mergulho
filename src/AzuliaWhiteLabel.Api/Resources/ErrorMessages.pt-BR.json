@@ -107,5 +107,6 @@
   "Evaluation.NotesTooLong": "As observações estão longas demais.",
   "Evaluation.CannotApprove": "Você não pode aprovar ou rejeitar {g:evaluation|este|esta} {term:evaluation}.",
   "Evaluation.NotAuthor": "Só quem fez {g:evaluation|o|a} {term:evaluation} pode alterá-l{g:evaluation|o|a}.",
-  "Evaluation.NoPendingPromotion": "Não há promoção de {term:level} pendente."
+  "Evaluation.NoPendingPromotion": "Não há promoção de {term:level} pendente.",
+  "Notification.NotFound": "Notificação não encontrada."
 }

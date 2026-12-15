@@ -25,6 +25,8 @@ public static class DependencyInjection
         services.AddScoped<Students.EnrollmentService>();
         services.AddScoped<Evaluations.EvaluationAccess>();
         services.AddScoped<Evaluations.LevelPromotion>();
+        services.AddScoped<Notifications.INotifier, Notifications.Notifier>();
+        services.AddScoped<Common.Interfaces.IScheduledJob, Notifications.NotificationAlertsJob>();
         services.AddScoped<Common.Interfaces.IScheduledJob, Academics.CloseExpiredEvaluationPeriodsJob>();
 
         return services;

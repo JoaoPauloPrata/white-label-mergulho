@@ -2,6 +2,8 @@ using System.Text.Json;
 using AzuliaWhiteLabel.Application.Academics;
 using AzuliaWhiteLabel.Application.Classes;
 using AzuliaWhiteLabel.Application.Common.Interfaces;
+using AzuliaWhiteLabel.Application.Notifications;
+using AzuliaWhiteLabel.Domain.Notifications;
 using AzuliaWhiteLabel.Domain.Academics;
 using AzuliaWhiteLabel.Domain.Access;
 using AzuliaWhiteLabel.Domain.Classes;
@@ -147,7 +149,7 @@ internal sealed class EnrollmentService(
 
 internal sealed class CreateStudentHandler(
     IStudentRepository students, EnrollmentService enrollment, ILevelRepository levels, ISchoolScope scope,
-    ITenantContext tenant, TimeProvider clock) : ICommandHandler<CreateStudentCommand, Result<Guid>>
+    ITenantContext tenant, INotifier notifier, INotificationRecipients recipients, TimeProvider clock) : ICommandHandler<CreateStudentCommand, Result<Guid>>
 {
     public async ValueTask<Result<Guid>> Handle(CreateStudentCommand command, CancellationToken ct)
     {
@@ -168,6 +170,8 @@ internal sealed class CreateStudentHandler(
         if (enrolled.IsFailure) return Result.Failure<Guid>(enrolled.Error); // rollback drops the student too
 
         await students.UpdateAsync(student.Value, ct); // level may have been set by the enrollment
+        await notifier.NotifyAsync(scope.SchoolId, await recipients.ManagementAsync(scope.SchoolId, ct), NotificationType.StudentCreated,
+            new Dictionary<string, string> { ["studentId"] = student.Value.Id.ToString(), ["name"] = student.Value.FullName }, ct: ct);
         return Result.Success(student.Value.Id);
     }
 }

@@ -1,0 +1,41 @@
+/** Texts of the notification catalog (task 110). Keys are the camelCase types of the API. */
+export const notificationMessages = {
+  bell: "Notificações",
+  unread: "{count} não lidas",
+  empty: "Nenhuma notificação.",
+  markAll: "Marcar todas como lidas",
+  preferences: "Notificações d{g:school|o|a} {term:school}",
+  preferencesHelp: "Desligue os tipos que {g:school|este|esta} {term:school} não quer receber.",
+  types: {
+    memberJoined: "{name} concluiu o cadastro na equipe.",
+    studentCreated: "{Term:student} cadastrad{g:student|o|a}: {name}.",
+    evaluationSubmitted: "Nov{g:evaluation|o|a} {term:evaluation} aguardando aprovação.",
+    evaluationApproved: "Sua {term:evaluation} foi aprovad{g:evaluation|o|a}.",
+    evaluationRejected: "Sua {term:evaluation} foi rejeitad{g:evaluation|o|a}: veja o motivo.",
+    levelPromotionPending: "Promoção de {term:level} aguardando confirmação.",
+    levelPromoted: "{Term:student} promovid{g:student|o|a} de {term:level}.",
+    evaluationPeriodStarting: "Período de {term:evaluation} começando.",
+    evaluationPeriodEnding: "Período de {term:evaluation} terminando em breve.",
+    consecutiveAbsences: "{name} faltou {count} {terms:lesson} seguid{g:lesson|os|as}.",
+    lowAttendance: "{name} está com frequência baixa ({rate}%).",
+    studentsAwaitingAllocation: "{count} {terms:student} aguardando alocação.",
+    evaluationsMissing: "{count} {terms:student} ainda sem {term:evaluation} no período.",
+  },
+  typeNames: {
+    memberJoined: "Membro entrou na equipe",
+    studentCreated: "{Term:student} cadastrad{g:student|o|a}",
+    evaluationSubmitted: "{Term:evaluation} enviad{g:evaluation|o|a}",
+    evaluationApproved: "{Term:evaluation} aprovad{g:evaluation|o|a}",
+    evaluationRejected: "{Term:evaluation} rejeitad{g:evaluation|o|a}",
+    levelPromotionPending: "Promoção pendente",
+    levelPromoted: "Promoção de {term:level}",
+    evaluationPeriodStarting: "Período começando",
+    evaluationPeriodEnding: "Período terminando",
+    consecutiveAbsences: "Faltas seguidas",
+    lowAttendance: "Frequência baixa",
+    studentsAwaitingAllocation: "{Terms:student} aguardando alocação",
+    evaluationsMissing: "{Terms:student} sem {term:evaluation}",
+  },
+} as const
+
+export type NotificationType = keyof typeof notificationMessages.types

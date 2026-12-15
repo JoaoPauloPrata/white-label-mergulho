@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import { formatDate, type EvaluationPeriod } from "@/lib/academics"
 import { useAction } from "@/lib/use-action"
 import { academicMessages } from "@/messages/academics.pt-BR"
+import { notificationMessages, type NotificationType } from "@/messages/notifications.pt-BR"
 
 export type SchoolDetails = { id: string; name: string; city: string | null; state: string | null; zipCode: string | null }
 export type SchoolSettings = { teacherCanApproveEvaluations: boolean; notifications: Record<string, boolean> }
@@ -41,7 +42,10 @@ export function SettingsForms({ details, settings, periods }: {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     await rulesAction.run(() => api.put("/api/school/settings", {
-      teacherCanApproveEvaluations: form.get("teacherCanApprove") === "on", notifications: settings.notifications,
+      teacherCanApproveEvaluations: form.get("teacherCanApprove") === "on",
+      notifications: Object.fromEntries(
+        (Object.keys(notificationMessages.types) as NotificationType[]).map((type) => [type, form.get(`n-${type}`) === "on"]),
+      ),
     }), common.saved)
   }
 
@@ -94,6 +98,16 @@ export function SettingsForms({ details, settings, periods }: {
                 <span className="text-sm text-muted-foreground">{t(text.teacherCanApproveHelp)}</span>
               </span>
             </label>
+            <fieldset className="flex flex-col gap-1">
+              <legend className="mb-1 text-sm font-medium">{t(notificationMessages.preferences)}</legend>
+              <p className="mb-2 text-sm text-muted-foreground">{t(notificationMessages.preferencesHelp)}</p>
+              {(Object.keys(notificationMessages.typeNames) as NotificationType[]).map((type) => (
+                <label key={type} className="flex min-h-11 items-center gap-3">
+                  <input type="checkbox" name={`n-${type}`} defaultChecked={settings.notifications[type] !== false} className="size-5" />
+                  {t(notificationMessages.typeNames[type])}
+                </label>
+              ))}
+            </fieldset>
             <Button type="submit" className="h-11 self-start px-6" disabled={rulesAction.pending}>
               {rulesAction.pending ? common.saving : common.save}
             </Button>

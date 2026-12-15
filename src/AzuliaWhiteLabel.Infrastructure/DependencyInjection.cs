@@ -2,6 +2,8 @@ using AzuliaWhiteLabel.Application.Academics;
 using AzuliaWhiteLabel.Application.Access;
 using AzuliaWhiteLabel.Application.Attendance;
 using AzuliaWhiteLabel.Application.Evaluations;
+using AzuliaWhiteLabel.Application.Notifications;
+using AzuliaWhiteLabel.Infrastructure.Persistence.Notifications;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Evaluations;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Attendance;
 using AzuliaWhiteLabel.Application.Classes;
@@ -96,6 +98,10 @@ public static class DependencyInjection
         services.AddScoped<IEvaluationRepository, EvaluationRepository>();
         services.AddScoped<ILevelHistoryRepository, LevelHistoryRepository>();
         services.AddScoped<IEvaluationQueries, EvaluationQueries>();
+        services.AddScoped<NotificationStore>();
+        services.AddScoped<INotificationStore>(sp => sp.GetRequiredService<NotificationStore>());
+        services.AddScoped<INotificationRecipients>(sp => sp.GetRequiredService<NotificationStore>());
+        services.AddScoped<IAlertGenerator, AlertGenerator>();
 
         // Routines (task 033): always runnable on demand; scheduled only with Jobs:Enabled=true (off by default).
         services.AddSingleton<IJobTrigger, JobTrigger>();

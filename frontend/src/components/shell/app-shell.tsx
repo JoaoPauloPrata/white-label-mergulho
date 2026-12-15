@@ -37,6 +37,7 @@ import type { MySchool, MySchools } from "@/lib/access"
 import type { CurrentUser } from "@/lib/user"
 import { AVAILABLE_HREFS, NAV_ITEMS, type NavGroup, type NavItem } from "@/lib/navigation"
 import { messages } from "@/messages/pt-BR"
+import { NotificationBell } from "./notification-bell"
 import { SchoolProvider } from "./school-context"
 import { SchoolSwitcher } from "./school-switcher"
 import { UserMenu } from "./user-menu"
@@ -158,6 +159,7 @@ export function AppShell({
             <div className="min-w-0 flex-1">
               <SchoolSwitcher schools={mine.schools} active={activeSchool} />
             </div>
+            <NotificationBell />
             <UserMenu user={user} role={activeSchool?.role ?? null} />
           </header>
           <div id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col outline-none">

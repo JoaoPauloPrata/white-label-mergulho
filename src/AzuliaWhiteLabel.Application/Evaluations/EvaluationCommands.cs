@@ -1,5 +1,7 @@
 using AzuliaWhiteLabel.Application.Academics;
 using AzuliaWhiteLabel.Application.Common.Interfaces;
+using AzuliaWhiteLabel.Application.Notifications;
+using AzuliaWhiteLabel.Domain.Notifications;
 using AzuliaWhiteLabel.Application.Students;
 using AzuliaWhiteLabel.Domain.Academics;
 using AzuliaWhiteLabel.Domain.Access;
@@ -191,7 +193,9 @@ internal sealed class SaveEvaluationHandler(
     }
 }
 
-internal sealed class SubmitEvaluationHandler(EvaluationAccess access, IEvaluationRepository evaluations, TimeProvider clock)
+internal sealed class SubmitEvaluationHandler(
+    EvaluationAccess access, IEvaluationRepository evaluations, INotifier notifier, INotificationRecipients recipients,
+    TimeProvider clock)
     : ICommandHandler<SubmitEvaluationCommand, Result>
 {
     public async ValueTask<Result> Handle(SubmitEvaluationCommand command, CancellationToken ct)
@@ -204,12 +208,20 @@ internal sealed class SubmitEvaluationHandler(EvaluationAccess access, IEvaluati
         var submitted = loaded.Value.Submit(clock.GetUtcNow());
         if (submitted.IsFailure) return submitted;
         await evaluations.UpdateAsync(loaded.Value, ct);
+        await notifier.NotifyAsync(loaded.Value.SchoolId, await recipients.ManagementAsync(loaded.Value.SchoolId, ct),
+            NotificationType.EvaluationSubmitted, Data(loaded.Value), ct: ct);
         return Result.Success();
     }
+
+    internal static Dictionary<string, string> Data(Evaluation e) => new()
+    {
+        ["evaluationId"] = e.Id.ToString(), ["studentId"] = e.StudentId.ToString()
+    };
 }
 
 internal sealed class ApproveEvaluationHandler(
-    EvaluationAccess access, IEvaluationRepository evaluations, LevelPromotion promotion, ICurrentUser user, TimeProvider clock)
+    EvaluationAccess access, IEvaluationRepository evaluations, LevelPromotion promotion, INotifier notifier,
+    INotificationRecipients recipients, ICurrentUser user, TimeProvider clock)
     : ICommandHandler<ApproveEvaluationCommand, Result>
 {
     public async ValueTask<Result> Handle(ApproveEvaluationCommand command, CancellationToken ct)
@@ -223,11 +235,20 @@ internal sealed class ApproveEvaluationHandler(
         if (promoteNow.IsFailure) return promoteNow;
         await evaluations.UpdateAsync(loaded.Value, ct);
         if (promoteNow.Value) await promotion.PromoteAsync(loaded.Value.StudentId, loaded.Value.Id, ct);
+
+        var data = SubmitEvaluationHandler.Data(loaded.Value);
+        await notifier.NotifyAsync(loaded.Value.SchoolId, [loaded.Value.EvaluatorId], NotificationType.EvaluationApproved, data, ct: ct);
+        if (promoteNow.Value)
+            await notifier.NotifyAsync(loaded.Value.SchoolId, [loaded.Value.EvaluatorId], NotificationType.LevelPromoted, data, ct: ct);
+        if (loaded.Value.PendingPromotion)
+            await notifier.NotifyAsync(loaded.Value.SchoolId, await recipients.ManagementAsync(loaded.Value.SchoolId, ct),
+                NotificationType.LevelPromotionPending, data, ct: ct);
         return Result.Success();
     }
 }
 
-internal sealed class RejectEvaluationHandler(EvaluationAccess access, IEvaluationRepository evaluations, ICurrentUser user, TimeProvider clock)
+internal sealed class RejectEvaluationHandler(
+    EvaluationAccess access, IEvaluationRepository evaluations, INotifier notifier, ICurrentUser user, TimeProvider clock)
     : ICommandHandler<RejectEvaluationCommand, Result>
 {
     public async ValueTask<Result> Handle(RejectEvaluationCommand command, CancellationToken ct)
@@ -240,6 +261,8 @@ internal sealed class RejectEvaluationHandler(EvaluationAccess access, IEvaluati
         var rejected = loaded.Value.Reject(user.UserId, command.Reason, clock.GetUtcNow());
         if (rejected.IsFailure) return rejected;
         await evaluations.UpdateAsync(loaded.Value, ct);
+        await notifier.NotifyAsync(loaded.Value.SchoolId, [loaded.Value.EvaluatorId], NotificationType.EvaluationRejected,
+            SubmitEvaluationHandler.Data(loaded.Value), ct: ct);
         return Result.Success();
     }
 }
