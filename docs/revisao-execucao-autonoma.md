@@ -35,7 +35,15 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | `0012_create_evaluations` | **Pendente** |
 | `0013_create_notifications` | **Pendente** |
 | `0014_create_wall` | **Pendente** |
-| `0015_create_document_templates` | **Pendente** |
+| `0015_create_document_templates` | **Pendente** (alterada depois de criada: aceita também o tipo `report`) |
+| `0016_create_content_library` | **Pendente** |
+| `0017_create_certification` | **Pendente** |
+| `0018_create_student_notes` | **Pendente** |
+| `0019_add_member_audiences` | **Pendente** |
+| `0020_add_renewal_warning_days` | **Pendente** |
+| `0021_create_tenant_settings_and_student_retention` | **Pendente** |
+
+Ordem: aplicar em sequência numérica (0006 → 0021). Todas foram testadas no Postgres 17 dos testes de integração.
 
 ## Decisões tomadas por conta própria
 
@@ -82,6 +90,19 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | 016 | Provisionar com identificador repetido é recusado (não duplica) | Idempotência pedida |
 | 100 | Painéis sem biblioteca de gráficos (barras em CSS com tabela ao lado) | Leve, acessível, segue a marca |
 | 033 | Rotinas desligadas por padrão, cron em horário de Brasília, trava por advisory lock e log em `job_runs` | Critérios da 033 |
+| 080 | Biblioteca, ferramentas, atualizações e conteúdo para famílias num modelo só (seções), da rede e não por escola | Como no Azulia; um código para quatro telas |
+| 080 | Material em PDF enviado fica privado e abre por link de 10 min; rascunho só para quem gerencia | SEG-01 do Azulia |
+| 081 | Calendário mensal, checklists e modelo de plano de aula são pastas da seção Ferramentas (mês/ano e nível da pasta) | Evita telas específicas |
+| 082 | Aulas da trilha entram por link (pode ser o de um material da biblioteca); quiz com 2 a 6 opções; gabarito só no servidor | Critério da 082 |
+| 083 | Tentativas ilimitadas; notificação de módulo concluído e certificado emitido vai para os administradores do cliente | O sistema não notifica o autor da própria ação |
+| 084 | Certificado exige CPF no perfil; código de 12 caracteres único; baixar de novo não reemite | Critérios da 084 |
+| 046 | Observações internas: quem vê o aluno escreve; remove o autor ou quem gerencia alunos | Recorte da ficha |
+| 090 | "Públicos atendidos" do membro é informativo (não filtra turmas) | Sem regra no escopo |
+| 047 | Prazo de aviso de rematrícula por escola (padrão 10 dias, como no Azulia) | Critério "prazo configurável" |
+| 052 | Retenção por cliente, desligada por padrão; log de exclusão sem dados pessoais | LGPD |
+| 051 | "Ano letivo" do filtro = 1º de janeiro até hoje; Excel com ClosedXML (MIT) | Não havia calendário letivo definido |
+| 049 | Duplicidade = mesmo nome + mesma data de nascimento na escola; sem turma vai para "aguardando distribuição" | Reenviar a planilha não duplica |
+| 049 | `.xls` antigo não é aceito (pede para salvar como .xlsx); processamento dentro da requisição, sem fila | 1.000 linhas em ~1 s; fila só se vierem planilhas muito maiores |
 
 ## A decidir / revisar
 
@@ -92,20 +113,22 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | Quem edita a marca: hoje administrador do cliente e da plataforma | Guia 08 §11 |
 | Funcionalidades do §8 do escopo entram no preço atual? (feitas: perfil, turmas de espera, selo de atenção especial, públicos/local) | 000 |
 | Formatos de planilha aceitos na importação além do modelo próprio | 000, 049 |
-| Modelo de pontuação da avaliação: fixo ou configurável por cliente | 000, 070 |
+| Modelo de pontuação da avaliação: fixo ou configurável por cliente (hoje configurável, padrão Azulia) | 000, 070 |
+| Capa das pastas da biblioteca não foi feita (só título, descrição, categoria etc.) | 080 |
+| "Sem download" no conteúdo para famílias só esconde o botão: PDF aberto no navegador sempre pode ser salvo | 085 |
+| Página pública para terceiros validarem o código do certificado (não feita) | 084 |
+| PDFs de avaliação/certificado no storage não são apagados quando o aluno é excluído pela retenção | 052 |
+| MFA para administradores: entra no contrato? (não está no orçamento; tarefa 027 não iniciada) | 027 |
+| Domínio próprio do cliente depende de acesso à Vercel e ao DNS de teste (tarefa 014 não iniciada) | 014 |
+| Integrações Pacto/EVO/Tecnofit/Next Fit (120–126) não iniciadas: precisam de credenciais de homologação dos clientes | 120–126 |
+| PWA por cliente (015) e mapa das escolas (105) não iniciados | 015, 105 |
 
-## Onde parei na primeira rodada (limite de uso em 2026-12-15, já superado)
+## Situação ao final da execução autônoma
 
-- Concluídas: 005, 011, 012, 013, 018, 020–026, 031, 033, 040–045, 048, 060, 061.
-- Em andamento (`tarefas/doing/`): 030 (falta ligar preferências de notificação à 110), 046 (falta histórico de
-  avaliações/frequência), 062 (falta PDF e notificações), 070 (domínio e testes prontos), 090 (falta "públicos atendidos").
-- Avaliação (070–073): domínio `Evaluation`/`EvaluationModel` com testes e migration `0012` prontos. Casos de uso
-  escritos mas **sem persistência**, guardados em `docs/wip/*.cs.txt` (fora do build). Próximo passo: repositórios Dapper,
-  endpoints, testes de integração e telas.
-- Decisões da avaliação: modelo configurável por cliente com o do Azulia como padrão (ED 1/DB 2/DMB 4; frequência
-  0/10/15/20 com faixas ≤50%, ≤70%, >70%; atitudes 1/5/10; fases ≥60% e ≥80%); cópia do modelo em cada avaliação;
-  fluxo rascunho → enviada → aprovada/rejeitada → concluída; autoaprovação do professor só com a configuração da escola
-  ligada (padrão desligado) e deixa a promoção pendente da gestão.
-- Faixas do semáforo de frequência (062): ≥80% boa, 60–79% atenção, <60% baixa; alerta com 3 faltas seguidas.
-- Não iniciadas: 014–017, 019, 027, 032 (núcleo feito), 047, 049–052, 071–074, 080–086, 091, 100–105, 110–111,
-  120–126, 130–141.
+- Concluídas (em `tarefas/done/`): 001–005, 010–013, 016–026, 030–033, 040–052, 060–062, 070–074, 080–086, 090, 091,
+  100–104, 110, 111.
+- Não iniciadas, por dependerem de decisão, acesso ou credencial externos: 000 (validação com o cliente), 014 (domínio
+  próprio), 015 (PWA), 027 (MFA), 105 (mapa), 120–126 (integrações), 130–131 (verificações), 140 (produção), 141
+  (repasse).
+- Testes: 192 verdes (Domain 89, Application 6, Api 97). Frontend: lint, typecheck e build verdes.
+- Branch `feat/005-auth-session`, sem push nem merge.
