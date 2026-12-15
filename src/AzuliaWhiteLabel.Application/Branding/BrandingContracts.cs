@@ -51,4 +51,6 @@ public sealed record BrandingOverridesDto(
     string? ProductName,
     IReadOnlyDictionary<string, string> ModuleLabels,
     IReadOnlyDictionary<string, TermDto> Terms,
-    IReadOnlyList<string> AllowedFonts);
+    IReadOnlyList<string> AllowedFonts,
+    IReadOnlyDictionary<string, string> DefaultModuleLabels,
+    IReadOnlyDictionary<string, TermDto> DefaultTerms);

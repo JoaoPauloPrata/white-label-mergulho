@@ -70,7 +70,9 @@ internal sealed class BrandingQueries(DbSession session, ITenantContext tenant, 
                 b.ProductName,
                 b.ModuleLabels.ToDictionary(p => BrandingRow.Name(p.Key), p => p.Value),
                 b.Terms.ToDictionary(p => Vocabulary.KeyName(p.Key), p => Term(p.Value)),
-                BrandingCatalog.AllowedFonts));
+                BrandingCatalog.AllowedFonts,
+                BrandingCatalog.DefaultModuleLabels.ToDictionary(p => BrandingRow.Name(p.Key), p => p.Value),
+                BrandingCatalog.DefaultTerms.ToDictionary(p => Vocabulary.KeyName(p.Key), p => Term(p.Value))));
     }
 
     private sealed record CachedBranding(BrandingDto Dto, Vocabulary Vocabulary);

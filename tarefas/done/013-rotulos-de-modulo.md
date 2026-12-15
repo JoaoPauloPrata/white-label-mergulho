@@ -8,7 +8,7 @@
 | Ref. Azulia | `docs/escopo-funcional.md` §7 (nomes neutros); guia 08 |
 | Branch | `feat/005-auth-session` |
 | Início | 2026-12-15 |
-| Conclusão | — |
+| Conclusão | 2026-12-15 |
 
 ## Objetivo
 
@@ -16,10 +16,10 @@ O cliente renomeia os módulos (Painel, Alunos e turmas, Agenda, Avaliações, B
 
 ## O que fazer
 
-- [ ] Catálogo de chaves de módulo com o nome neutro padrão
-- [ ] Armazenar sobrescritas por tenant
-- [ ] Menu, títulos de página e breadcrumbs leem o rótulo do tenant
-- [ ] Tela de edição junto da marca (011)
+- [x] Catálogo de chaves de módulo com o nome neutro padrão
+- [x] Armazenar sobrescritas por tenant
+- [x] Menu, títulos de página e breadcrumbs leem o rótulo do tenant
+- [x] Tela de edição junto da marca (011)
 
 ## Critérios de aceite
 
@@ -33,4 +33,7 @@ mesmo mecanismo de sobrescrita por tenant e a mesma tela de edição.
 
 ## Notas de execução
 
-_Preencher durante a execução._
+- Chaves fechadas (`ModuleKey`) com nome neutro padrão em `BrandingCatalog`; sobrescritas em
+  `tenant_branding.module_labels`. Rótulo vazio ou igual ao padrão volta ao padrão.
+- O menu da moldura (026) e os títulos de página leem `branding.moduleLabels`. Tela junto da marca (`/branding`).
+- Acrescentado o módulo Integrações à lista.

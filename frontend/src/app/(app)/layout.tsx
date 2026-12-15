@@ -1,0 +1,33 @@
+import { Suspense } from "react"
+import { AppShell } from "@/components/shell/app-shell"
+import { BlockedScreen } from "@/components/shell/blocked-screen"
+import { getActiveSchool, getMySchools } from "@/lib/access"
+import { requireCurrentUser } from "@/lib/user"
+
+/** Frame of every signed-in page (task 026), with the access gates of task 025. */
+export default function AppLayout({ children }: LayoutProps<"/">) {
+  return (
+    <Suspense fallback={<div className="min-h-svh" aria-busy="true" />}>
+      <Gate>{children}</Gate>
+    </Suspense>
+  )
+}
+
+async function Gate({ children }: { children: React.ReactNode }) {
+  const [user, mine, active] = await Promise.all([
+    requireCurrentUser(),
+    getMySchools(),
+    getActiveSchool(),
+  ])
+  const isAdmin = mine.isTenantAdmin || mine.isPlatformAdmin
+
+  // Admins keep the frame even without schools (a new client starts by creating them).
+  if (!active && !isAdmin)
+    return <BlockedScreen kind={mine.hasPausedSchools ? "paused" : "noAccess"} />
+
+  return (
+    <AppShell user={user} mine={mine} activeSchool={active}>
+      {children}
+    </AppShell>
+  )
+}

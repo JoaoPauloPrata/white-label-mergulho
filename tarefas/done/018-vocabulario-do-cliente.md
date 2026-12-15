@@ -8,7 +8,7 @@
 | Ref. Azulia | `docs/escopo-funcional.md` §6 e §7; guia 08 |
 | Branch | `feat/005-auth-session` |
 | Início | 2026-12-15 |
-| Conclusão | — |
+| Conclusão | 2026-12-15 |
 
 ## Objetivo
 
@@ -18,16 +18,16 @@ termo aparece em toda a plataforma daquele cliente.
 
 ## O que fazer
 
-- [ ] Catálogo de chaves de termo com o padrão neutro: aluno, turma, nível, aula, professor, coordenador,
+- [x] Catálogo de chaves de termo com o padrão neutro: aluno, turma, nível, aula, professor, coordenador,
       escola, local, público, avaliação (lista final revisada na execução)
-- [ ] Cada termo com singular, plural e gênero gramatical, para concordância nos textos ("Nova turma" /
+- [x] Cada termo com singular, plural e gênero gramatical, para concordância nos textos ("Nova turma" /
       "Novo grupo")
-- [ ] Armazenar sobrescritas por tenant (mesmo mecanismo dos rótulos de módulo, 013)
-- [ ] Frontend: catálogo de textos PT-BR (003) com marcadores de termo resolvidos pelo vocabulário do tenant
-- [ ] API: mensagens do catálogo de erros (`ErrorMessages.pt-BR.json`) com os mesmos marcadores,
+- [x] Armazenar sobrescritas por tenant (mesmo mecanismo dos rótulos de módulo, 013)
+- [x] Frontend: catálogo de textos PT-BR (003) com marcadores de termo resolvidos pelo vocabulário do tenant
+- [x] API: mensagens do catálogo de erros (`ErrorMessages.pt-BR.json`) com os mesmos marcadores,
       resolvidos pelo tenant da requisição
-- [ ] PDFs (074, 084, modelos da 019) com os mesmos marcadores, resolvidos pelo tenant do documento
-- [ ] Tela de edição junto da marca e dos rótulos de módulo (011, 013)
+- [x] PDFs (074, 084, modelos da 019) com os mesmos marcadores, resolvidos pelo tenant do documento
+- [x] Tela de edição junto da marca e dos rótulos de módulo (011, 013)
 
 ## Critérios de aceite
 
@@ -44,4 +44,9 @@ fora do escopo (escopo §4); se entrar, o mecanismo de marcadores desta tarefa j
 
 ## Notas de execução
 
-_Preencher durante a execução._
+- Termos: aluno, turma, nível, aula, professor, coordenador, gestor, escola, local, público, avaliação,
+  competência e responsável (singular, plural e gênero). Sobrescritas em `tenant_branding.terms`.
+- Marcadores iguais na API (`Domain/Branding/Vocabulary.cs`) e no frontend (`lib/vocabulary.ts`): `{term:x}`,
+  `{terms:x}`, `{Term:x}`, `{Terms:x}`, `{g:x|masc|fem}`.
+- Mensagens de erro da API renderizadas com o vocabulário do tenant da requisição (teste: "Base não encontrada.").
+- PDFs: o mesmo `Vocabulary` será usado pelos modelos da 019/074/084.

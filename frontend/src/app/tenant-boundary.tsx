@@ -1,9 +1,15 @@
+import { Toaster } from "@/components/ui/sonner"
+import { BrandingProvider } from "@/components/branding-provider"
+import { themeCss } from "@/lib/branding"
 import { getCurrentTenant, type TenantResolution } from "@/lib/tenant"
 import { messages } from "@/messages/pt-BR"
 
 type BlockedStatus = Exclude<TenantResolution["status"], "ok">
 
-/** Renders the app only when the request host belongs to an active tenant. */
+/**
+ * Renders the app only when the request host belongs to an active tenant, with the tenant theme applied in
+ * the same HTML chunk (no flash of the wrong brand) and the branding available to Client Components.
+ */
 export async function TenantBoundary({
   children,
 }: {
@@ -14,7 +20,20 @@ export async function TenantBoundary({
   if (resolution.status !== "ok")
     return <TenantBlocked status={resolution.status} />
 
-  return children
+  const { branding } = resolution.tenant
+  return (
+    <>
+      {/* Built from a fixed token map with validated hex values only (lib/branding.ts). */}
+      <style
+        id="tenant-theme"
+        dangerouslySetInnerHTML={{ __html: themeCss(branding.theme) }}
+      />
+      <BrandingProvider branding={branding}>
+        {children}
+        <Toaster position="top-center" richColors closeButton />
+      </BrandingProvider>
+    </>
+  )
 }
 
 function TenantBlocked({ status }: { status: BlockedStatus }) {
