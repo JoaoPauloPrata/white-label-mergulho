@@ -63,9 +63,15 @@ public sealed class AcademicTests(PostgresFixture postgres) : IAsyncLifetime
         var periods = (await manager.GetFromJsonAsync<List<EvaluationPeriodDto>>("/api/school/evaluation-periods"))!;
         Assert.Single(periods, p => p.IsActive);
 
-        await using var scope = _factory.Services.CreateAsyncScope();
-        var maintenance = scope.ServiceProvider.GetRequiredService<IEvaluationPeriodMaintenance>();
-        await maintenance.CloseExpiredAsync(new DateOnly(2026, 7, 1), DateTimeOffset.UtcNow, default);
+        // The job closes every period whose last day has passed (the ones above ended on 2026-06-30) and logs the run.
+        var summary = await _factory.Services.GetRequiredService<AzuliaWhiteLabel.Infrastructure.Jobs.IJobTrigger>()
+            .RunNowAsync("close-expired-evaluation-periods", default);
+        Assert.EndsWith("closed", summary);
+        await using var connection = new NpgsqlConnection(postgres.ConnectionString);
+        await connection.OpenAsync();
+        await using var count = new NpgsqlCommand(
+            "select count(*) from job_runs where job = 'close-expired-evaluation-periods' and status = 'succeeded'", connection);
+        Assert.True((long)(await count.ExecuteScalarAsync())! >= 1);
 
         periods = (await manager.GetFromJsonAsync<List<EvaluationPeriodDto>>("/api/school/evaluation-periods"))!;
         Assert.DoesNotContain(periods, p => p.IsActive);

@@ -33,8 +33,9 @@ export const NAV_ITEMS: NavItem[] = [
   { module: "settings", href: "/settings", icon: "settings", group: "school", permission: "manageSchoolSettings" },
   { module: "integrations", href: "/integrations", icon: "plug", group: "school", permission: "manageIntegrations" },
   { label: "schools", href: "/schools", icon: "building-2", group: "admin", adminOnly: true },
+  { label: "levels", href: "/levels", icon: "layers", group: "admin", adminOnly: true },
   { label: "branding", href: "/branding", icon: "palette", group: "admin", adminOnly: true },
 ]
 
 /** Modules with pages already built. The others stay out of the menu until they exist. */
-export const AVAILABLE_HREFS = new Set<string>(["/", "/team", "/schools", "/branding"])
+export const AVAILABLE_HREFS = new Set<string>(["/", "/students", "/team", "/settings", "/schools", "/levels", "/branding"])

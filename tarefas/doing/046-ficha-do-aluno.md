@@ -6,8 +6,8 @@
 | Escopo | Orçamento §2.6 (Alunos e turmas) |
 | Depende de | 043, 021 |
 | Ref. Azulia | `azulia:src/routes/_app.pequenos-azulianos.$alunoId.tsx`; guia 03 §3.3 |
-| Branch | — |
-| Início | — |
+| Branch | `feat/005-auth-session` |
+| Início | 2026-12-15 |
 | Conclusão | — |
 
 ## Objetivo

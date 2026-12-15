@@ -87,8 +87,10 @@ public static class DependencyInjection
         services.AddScoped<IEnrollmentRepository, EnrollmentRepository>();
         services.AddScoped<IStudentQueries, StudentQueries>();
 
-        if (configuration.GetValue("Jobs:Enabled", true))
-            services.AddHostedService<ScheduledJobs>();
+        // Routines (task 033): always runnable on demand; scheduled only with Jobs:Enabled=true (off by default).
+        services.AddSingleton<IJobTrigger, JobTrigger>();
+        if (configuration.GetValue("Jobs:Enabled", false))
+            services.AddHostedService<JobScheduler>();
 
         services.AddSingleton(TimeProvider.System);
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");

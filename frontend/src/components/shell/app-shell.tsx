@@ -6,6 +6,7 @@ import {
   ClipboardCheck,
   Contact,
   HeartHandshake,
+  Layers,
   LayoutDashboard,
   Library,
   Megaphone,
@@ -52,6 +53,7 @@ const ICONS: Record<string, LucideIcon> = {
   settings: Settings,
   plug: Plug,
   "building-2": Building2,
+  layers: Layers,
   palette: Palette,
 }
 

@@ -61,6 +61,7 @@ export const messages = {
     },
     adminItems: {
       schools: "{Terms:school}",
+      levels: "{Terms:level} e {terms:audience}",
       branding: "Marca e textos",
     },
     schoolSwitcher: "{Term:school} ativ{g:school|o|a}",

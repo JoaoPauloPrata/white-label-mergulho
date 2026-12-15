@@ -6,8 +6,8 @@
 | Escopo | Orçamento §2.6 (Configurações da escola) |
 | Depende de | 020, 021 |
 | Ref. Azulia | `azulia:src/routes/_app.nucleo-do-reino.tsx` (Núcleo do Reino); guia 03 §3.9 |
-| Branch | — |
-| Início | — |
+| Branch | `feat/005-auth-session` |
+| Início | 2026-12-15 |
 | Conclusão | — |
 
 ## Objetivo
