@@ -9,8 +9,8 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 |---|---|---|
 | P1 | Testar o login real com um usuário do Supabase (não digito credenciais na nuvem) | 005 |
 | P2 | Desligar o cadastro público (`disable_signup`) no dashboard do Supabase | 005 |
-| P3 | Rodar `get_advisors` (security) depois das migrations aplicadas | 020 em diante |
-| P4 | Aplicar no Supabase as migrations ainda não aplicadas (lista na seção "Migrations") | todas |
+| ~~P3~~ | Feito em 2026-12-15: `get_advisors` só aponta "RLS sem policy" (proposital: a API usa `azulia_api` com BYPASSRLS) e a função `public.rls_auto_enable()` (ver P14) | 020 em diante |
+| ~~P4~~ | Feito em 2026-12-15: migrations 0006–0021 aplicadas | todas |
 | P5 | Criar no Supabase Storage o bucket **privado** `tenant-files` e configurar na API de produção `Storage__Provider=Supabase`, `Storage__SupabaseUrl=https://fpptkkgnqfosfyjhxjdl.supabase.co`, `Storage__ServiceKey=<service_role>` | 011 |
 | P6 | Conferir no navegador, logado, a moldura (menu, seletor de escola, menu da conta) em desktop e 360 px | 026 |
 | P7 | Configurar CI (GitHub Actions ou outro) rodando `dotnet test` e `npm run lint/typecheck/build` | 021, 140 |
@@ -19,6 +19,7 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | P11 | Configurar `Files__SigningKey` (segredo longo, igual em todas as instâncias da API): assina os links temporários de imagens do mural e PDFs | 091, 074 |
 | P12 | Confirmar a licença do QuestPDF (Community, gratuita para receita anual abaixo de US$ 1 milhão; acima disso, licença paga) | 019 |
 | P13 | Cadastrar o primeiro administrador da plataforma: `insert into platform_admins (user_id, created_at) values ('<id do usuário no Supabase Auth>', now());` | 016, 017 |
+| P14 | Decidir sobre `public.rls_auto_enable()` (SECURITY DEFINER, dono `postgres`, não criada pelas nossas migrations; provavelmente da opção do Supabase de ligar RLS automaticamente): hoje `anon` e `authenticated` podem chamá-la via `/rest/v1/rpc`. Sugestão: `revoke execute on function public.rls_auto_enable() from anon, authenticated, public;` | advisors |
 | P10 | Testar no navegador os fluxos de convite (`/signup`), redefinição (`/reset-password`) e "Minha conta" com contas reais | 022–024 |
 
 ## Migrations
@@ -26,24 +27,24 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | Arquivo | Situação |
 |---|---|
 | `0005_create_schools_and_memberships` | Aplicada em 2026-12-15 |
-| `0006_create_tenant_branding` | **Pendente** |
-| `0007_create_invitations_and_password_resets` | **Pendente** |
-| `0008_create_academic_structure` | **Pendente** |
-| `0009_create_students_and_enrollments` | **Pendente** |
-| `0010_create_job_runs` | **Pendente** |
-| `0011_create_class_sessions_and_attendances` | **Pendente** |
-| `0012_create_evaluations` | **Pendente** |
-| `0013_create_notifications` | **Pendente** |
-| `0014_create_wall` | **Pendente** |
-| `0015_create_document_templates` | **Pendente** (alterada depois de criada: aceita também o tipo `report`) |
-| `0016_create_content_library` | **Pendente** |
-| `0017_create_certification` | **Pendente** |
-| `0018_create_student_notes` | **Pendente** |
-| `0019_add_member_audiences` | **Pendente** |
-| `0020_add_renewal_warning_days` | **Pendente** |
-| `0021_create_tenant_settings_and_student_retention` | **Pendente** |
+| `0006_create_tenant_branding` | Aplicada em 2026-12-15 |
+| `0007_create_invitations_and_password_resets` | Aplicada em 2026-12-15 |
+| `0008_create_academic_structure` | Aplicada em 2026-12-15 |
+| `0009_create_students_and_enrollments` | Aplicada em 2026-12-15 |
+| `0010_create_job_runs` | Aplicada em 2026-12-15 |
+| `0011_create_class_sessions_and_attendances` | Aplicada em 2026-12-15 |
+| `0012_create_evaluations` | Aplicada em 2026-12-15 |
+| `0013_create_notifications` | Aplicada em 2026-12-15 |
+| `0014_create_wall` | Aplicada em 2026-12-15 |
+| `0015_create_document_templates` | Aplicada em 2026-12-15 |
+| `0016_create_content_library` | Aplicada em 2026-12-15 |
+| `0017_create_certification` | Aplicada em 2026-12-15 |
+| `0018_create_student_notes` | Aplicada em 2026-12-15 |
+| `0019_add_member_audiences` | Aplicada em 2026-12-15 |
+| `0020_add_renewal_warning_days` | Aplicada em 2026-12-15 |
+| `0021_create_tenant_settings_and_student_retention` | Aplicada em 2026-12-15 |
 
-Ordem: aplicar em sequência numérica (0006 → 0021). Todas foram testadas no Postgres 17 dos testes de integração.
+Todas aplicadas em ordem (0006 → 0021) pelo MCP em 2026-12-15, com autorização do usuário. Conferido depois: RLS ligado nas 42 tabelas, `azulia_api` com acesso a todas, nenhuma exposta a `anon`/`authenticated`.
 
 ## Decisões tomadas por conta própria
 
