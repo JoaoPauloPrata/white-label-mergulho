@@ -109,5 +109,10 @@
   "Evaluation.NotAuthor": "Só quem fez {g:evaluation|o|a} {term:evaluation} pode alterá-l{g:evaluation|o|a}.",
   "Evaluation.NoPendingPromotion": "Não há promoção de {term:level} pendente.",
   "Notification.NotFound": "Notificação não encontrada.",
-  "Platform.SlugTaken": "Já existe um cliente com este identificador."
+  "Platform.SlugTaken": "Já existe um cliente com este identificador.",
+  "Wall.ContentInvalid": "Escreva a publicação (até 4000 caracteres).",
+  "Wall.CommentInvalid": "Escreva o comentário (até 1000 caracteres).",
+  "Wall.NotFound": "Publicação não encontrada.",
+  "Wall.NotAuthor": "Só quem publicou (ou a gestão) pode alterar esta publicação.",
+  "Wall.ImageInvalid": "Envie uma imagem PNG, JPEG ou WebP de até 5 MB."
 }

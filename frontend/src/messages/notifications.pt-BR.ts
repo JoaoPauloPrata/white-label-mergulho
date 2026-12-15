@@ -20,6 +20,9 @@ export const notificationMessages = {
     lowAttendance: "{name} está com frequência baixa ({rate}%).",
     studentsAwaitingAllocation: "{count} {terms:student} aguardando alocação.",
     evaluationsMissing: "{count} {terms:student} ainda sem {term:evaluation} no período.",
+    wallPost: "Nova publicação no mural.",
+    wallLike: "Alguém curtiu sua publicação.",
+    wallComment: "Novo comentário na sua publicação.",
   },
   typeNames: {
     memberJoined: "Membro entrou na equipe",
@@ -35,6 +38,9 @@ export const notificationMessages = {
     lowAttendance: "Frequência baixa",
     studentsAwaitingAllocation: "{Terms:student} aguardando alocação",
     evaluationsMissing: "{Terms:student} sem {term:evaluation}",
+    wallPost: "Publicação no mural",
+    wallLike: "Curtida no mural",
+    wallComment: "Comentário no mural",
   },
 } as const
 

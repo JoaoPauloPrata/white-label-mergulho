@@ -33,6 +33,7 @@ function hrefOf(n: Notification): string | null {
   if (n.data.evaluationId) return `/evaluations/${n.data.evaluationId}`
   if (n.data.studentId) return `/students/${n.data.studentId}`
   if (n.type === "memberJoined") return "/team"
+  if (n.data.postId) return "/wall"
   return null
 }
 

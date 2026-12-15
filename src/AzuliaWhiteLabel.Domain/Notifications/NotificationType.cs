@@ -18,5 +18,8 @@ public enum NotificationType
     ConsecutiveAbsences,
     LowAttendance,
     StudentsAwaitingAllocation,
-    EvaluationsMissing
+    EvaluationsMissing,
+    WallPost,
+    WallLike,
+    WallComment
 }

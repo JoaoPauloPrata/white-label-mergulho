@@ -75,6 +75,7 @@ public static class DependencyInjection
         services.AddSingleton<BrandingCache>();
         services.AddSingleton(CreateFileStorage(configuration));
         services.AddSingleton(CreateIdentityProvider(configuration));
+        services.AddSingleton<IFileLinks>(sp => new SignedFileLinks(FileSigningKey(configuration), sp.GetRequiredService<TimeProvider>()));
 
         services.AddScoped<IInvitationRepository, InvitationRepository>();
         services.AddScoped<IPasswordResetRepository, PasswordResetRepository>();
@@ -104,6 +105,7 @@ public static class DependencyInjection
         services.AddScoped<INotificationStore>(sp => sp.GetRequiredService<NotificationStore>());
         services.AddScoped<INotificationRecipients>(sp => sp.GetRequiredService<NotificationStore>());
         services.AddScoped<IAlertGenerator, AlertGenerator>();
+        services.AddScoped<AzuliaWhiteLabel.Application.Wall.IWallStore, Persistence.Wall.WallStore>();
         services.AddScoped<AzuliaWhiteLabel.Application.Dashboard.IDashboardQueries, Persistence.Dashboard.DashboardQueries>();
         services.AddScoped<PlatformQueries>();
         services.AddScoped<IPlatformQueries>(sp => sp.GetRequiredService<PlatformQueries>());
@@ -118,6 +120,16 @@ public static class DependencyInjection
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
         return services;
+    }
+
+    // Files:SigningKey signs the temporary file links; every API instance must share it. Without it (development),
+    // a random key per process: links stop working after a restart, which is fine locally.
+    private static byte[] FileSigningKey(IConfiguration configuration)
+    {
+        var key = configuration["Files:SigningKey"];
+        return string.IsNullOrWhiteSpace(key)
+            ? System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)
+            : System.Text.Encoding.UTF8.GetBytes(key);
     }
 
     // Auth:ServiceKey (service_role, server only) enables account creation and password changes.
