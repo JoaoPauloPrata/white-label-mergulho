@@ -15,18 +15,30 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ageFrom, dateFormat, formatDate, type ClassGroupItem, type Level, type StudentProfile } from "@/lib/academics"
 import { useAction } from "@/lib/use-action"
 import { academicMessages } from "@/messages/academics.pt-BR"
+import { evaluationMessages } from "@/messages/evaluations.pt-BR"
 import { StudentDialog } from "../student-dialog"
 
 const text = academicMessages.students
 const common = academicMessages.common
 
+export type EvaluationSummary = {
+  id: string
+  periodName: string
+  levelName: string | null
+  status: string
+  percent: number
+  phase: number
+  updatedAt: string
+}
+
 type ClassAction = { kind: "enroll" | "move" | "reactivate"; from?: string }
 
-export function StudentProfileView({ student, classes, levels, canManage }: {
+export function StudentProfileView({ student, classes, levels, canManage, evaluations }: {
   student: StudentProfile
   classes: ClassGroupItem[]
   levels: Level[]
   canManage: boolean
+  evaluations: EvaluationSummary[]
 }) {
   const t = useText()
   const api = useSchoolApi()
@@ -121,6 +133,24 @@ export function StudentProfileView({ student, classes, levels, canManage }: {
             </ul>
           </CardContent>
         </Card>
+
+        {evaluations.length > 0 && (
+          <Card className="lg:col-span-2">
+            <CardHeader><CardTitle><h2>{t("{Terms:evaluation}")}</h2></CardTitle></CardHeader>
+            <CardContent>
+              <ul className="flex flex-col gap-1 text-sm">
+                {evaluations.map((ev) => (
+                  <li key={ev.id}>
+                    <Link href={`/evaluations/${ev.id}`} className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b py-2 hover:bg-muted/50">
+                      <span>{ev.periodName}{ev.levelName ? ` · ${ev.levelName}` : ""}</span>
+                      <span className="tabular-nums text-muted-foreground">{ev.percent}% · {t(evaluationMessages.phase, { phase: String(ev.phase) })}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        )}
 
         {past.length > 0 && (
           <Card className="lg:col-span-2">
