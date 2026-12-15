@@ -16,6 +16,9 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | P7 | Configurar CI (GitHub Actions ou outro) rodando `dotnet test` e `npm run lint/typecheck/build` | 021, 140 |
 | P8 | Configurar na API de produção `Auth__ServiceKey` (service_role do Supabase): sem ela, convites e redefinição de senha respondem "indisponível" | 022, 023 |
 | P9 | Ligar as rotinas em uma instância de produção: `Jobs__Enabled=true` | 033 |
+| P11 | Configurar `Files__SigningKey` (segredo longo, igual em todas as instâncias da API): assina os links temporários de imagens do mural e PDFs | 091, 074 |
+| P12 | Confirmar a licença do QuestPDF (Community, gratuita para receita anual abaixo de US$ 1 milhão; acima disso, licença paga) | 019 |
+| P13 | Cadastrar o primeiro administrador da plataforma: `insert into platform_admins (user_id, created_at) values ('<id do usuário no Supabase Auth>', now());` | 016, 017 |
 | P10 | Testar no navegador os fluxos de convite (`/signup`), redefinição (`/reset-password`) e "Minha conta" com contas reais | 022–024 |
 
 ## Migrations
@@ -29,7 +32,10 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | `0009_create_students_and_enrollments` | **Pendente** |
 | `0010_create_job_runs` | **Pendente** |
 | `0011_create_class_sessions_and_attendances` | **Pendente** |
-| `0012_create_evaluations` | **Pendente** (avaliação ainda em construção) |
+| `0012_create_evaluations` | **Pendente** |
+| `0013_create_notifications` | **Pendente** |
+| `0014_create_wall` | **Pendente** |
+| `0015_create_document_templates` | **Pendente** |
 
 ## Decisões tomadas por conta própria
 
@@ -65,6 +71,16 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | 044 | Histórico de turmas = as próprias matrículas (início/fim), sem tabela extra | Uma fonte só |
 | 044 | Desmatricular da última turma leva para "Aguardando distribuição"; desativar leva para "Inativos" | Aluno ativo nunca fica sem turma |
 | 045 | Sem `pg_trgm` na busca por nome | Extensão em schema diferente no Supabase e no Postgres dos testes; volume por escola é pequeno |
+| 070 | Modelo de avaliação configurável por cliente, padrão = Azulia (ED 1/DB 2/DMB 4; frequência 0/10/15/20 em ≤50%, ≤70%, >70%; atitudes 1/5/10; fases ≥60% e ≥80%) | Ponto em aberto do escopo §6; números tirados do código do Azulia |
+| 072 | Fluxo com um status só para "enviada/aguardando aprovação"; autoaprovação do professor só com a configuração da escola (padrão desligado) | Simplifica o fluxo do Azulia; R4 |
+| 073 | Promoção ao atingir a fase máxima: imediata se a gestão aprova, pendente se o professor autoaprova | Guia 03 §3.5 |
+| 110 | Notificações por consulta a cada 30 s e ao focar a aba (sem SignalR/SSE) | Proxy do Next na Vercel corta conexões longas; ponto em aberto do escopo §6 |
+| 111 | Alertas diários em lote, para gestão e coordenação, com deduplicação diária | Critérios da 111 |
+| 062 | Semáforo: ≥80% boa, 60–79% atenção, <60% baixa; alerta com 3 faltas seguidas | Não havia faixa definida |
+| 091 | Mural por escola; imagens privadas por link assinado de 10 min, só no host do cliente | Ponto em aberto; SEG-01 do Azulia |
+| 019 | Cliente personaliza só blocos de texto do PDF (título, cabeçalho, rodapé, assinatura, logo), não o layout | Ponto em aberto da 019 |
+| 016 | Provisionar com identificador repetido é recusado (não duplica) | Idempotência pedida |
+| 100 | Painéis sem biblioteca de gráficos (barras em CSS com tabela ao lado) | Leve, acessível, segue a marca |
 | 033 | Rotinas desligadas por padrão, cron em horário de Brasília, trava por advisory lock e log em `job_runs` | Critérios da 033 |
 
 ## A decidir / revisar
@@ -78,7 +94,7 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | Formatos de planilha aceitos na importação além do modelo próprio | 000, 049 |
 | Modelo de pontuação da avaliação: fixo ou configurável por cliente | 000, 070 |
 
-## Onde parei (limite de uso em 2026-12-15)
+## Onde parei na primeira rodada (limite de uso em 2026-12-15, já superado)
 
 - Concluídas: 005, 011, 012, 013, 018, 020–026, 031, 033, 040–045, 048, 060, 061.
 - Em andamento (`tarefas/doing/`): 030 (falta ligar preferências de notificação à 110), 046 (falta histórico de
