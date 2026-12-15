@@ -21,5 +21,8 @@ public enum NotificationType
     EvaluationsMissing,
     WallPost,
     WallLike,
-    WallComment
+    WallComment,
+    CertificationModulePublished,
+    CertificationModuleCompleted,
+    CertificateIssued
 }

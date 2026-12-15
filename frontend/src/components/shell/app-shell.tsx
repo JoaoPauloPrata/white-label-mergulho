@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  Award,
   Building2,
   CalendarDays,
   ClipboardCheck,
@@ -45,6 +46,7 @@ import { UserMenu } from "./user-menu"
 
 const ICONS: Record<string, LucideIcon> = {
   "layout-dashboard": LayoutDashboard,
+  award: Award,
   users: Users,
   "calendar-days": CalendarDays,
   "clipboard-check": ClipboardCheck,

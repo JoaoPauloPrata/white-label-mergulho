@@ -107,6 +107,7 @@ public static class DependencyInjection
         services.AddScoped<IAlertGenerator, AlertGenerator>();
         services.AddScoped<AzuliaWhiteLabel.Application.Wall.IWallStore, Persistence.Wall.WallStore>();
         services.AddScoped<AzuliaWhiteLabel.Application.Content.IContentStore, Persistence.Content.ContentStore>();
+        services.AddScoped<AzuliaWhiteLabel.Application.Certification.ICertificationStore, Persistence.Certification.CertificationStore>();
         services.AddScoped<AzuliaWhiteLabel.Application.Documents.IDocumentTemplateStore, Persistence.Documents.DocumentTemplateStore>();
         services.AddSingleton<AzuliaWhiteLabel.Application.Documents.IPdfRenderer, Documents.QuestPdfRenderer>();
         services.AddScoped<AzuliaWhiteLabel.Application.Dashboard.IDashboardQueries, Persistence.Dashboard.DashboardQueries>();

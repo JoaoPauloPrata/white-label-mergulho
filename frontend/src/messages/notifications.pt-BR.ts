@@ -23,6 +23,9 @@ export const notificationMessages = {
     wallPost: "Nova publicação no mural.",
     wallLike: "Alguém curtiu sua publicação.",
     wallComment: "Novo comentário na sua publicação.",
+    certificationModulePublished: "Novo módulo na trilha de certificação: {module}.",
+    certificationModuleCompleted: "{member} concluiu o módulo {module} da trilha de certificação.",
+    certificateIssued: "{member} concluiu a trilha e emitiu o certificado.",
   },
   typeNames: {
     memberJoined: "Membro entrou na equipe",
@@ -41,6 +44,9 @@ export const notificationMessages = {
     wallPost: "Publicação no mural",
     wallLike: "Curtida no mural",
     wallComment: "Comentário no mural",
+    certificationModulePublished: "Módulo publicado na trilha",
+    certificationModuleCompleted: "Módulo da trilha concluído",
+    certificateIssued: "Certificado emitido",
   },
 } as const
 

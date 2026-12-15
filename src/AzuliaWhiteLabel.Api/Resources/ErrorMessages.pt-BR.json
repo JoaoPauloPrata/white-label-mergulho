@@ -123,5 +123,11 @@
   "Content.FolderInvalid": "Confira a pasta: título até 160 caracteres, descrição até 2000, mês de 1 a 12.",
   "Content.ItemInvalid": "Material inválido: informe o título e um link https ou um PDF de até 20 MB.",
   "Content.CategoryInvalid": "Categoria inválida ou repetida (até 60 caracteres).",
-  "Content.DownloadNotAllowed": "Este material não permite download."
+  "Content.DownloadNotAllowed": "Este material não permite download.",
+  "Certification.ModuleNotFound": "Módulo não encontrado.",
+  "Certification.ModuleInvalid": "Confira o módulo: título, carga horária, nota mínima de 1 a 100, aulas com link https e perguntas com 2 a 6 opções. Módulo publicado precisa de quiz.",
+  "Certification.ModuleLocked": "Conclua o módulo anterior para liberar este.",
+  "Certification.AnswersInvalid": "Responda todas as perguntas.",
+  "Certification.TrackNotCompleted": "Conclua todos os módulos da trilha para emitir o certificado.",
+  "Certification.ProfileIncomplete": "Cadastre seu CPF em Minha conta para emitir o certificado."
 }

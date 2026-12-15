@@ -42,7 +42,8 @@ public sealed record SchoolIndicatorDto(
     int EvaluationsExpected);
 
 public sealed record NetworkTotalsDto(
-    int ActiveSchools, int LicensedSchools, int ActiveStudents, int Classes, int EvaluationsDone, int EvaluationsExpected);
+    int ActiveSchools, int LicensedSchools, int ActiveStudents, int Classes, int EvaluationsDone, int EvaluationsExpected,
+    int CertifiedMembers = 0);
 
 public sealed record GetSchoolDashboardQuery(DateOnly From, DateOnly To) : IQuery<Result<SchoolDashboardDto>>;
 public sealed record GetNetworkDashboardQuery(DateOnly From, DateOnly To) : IQuery<Result<NetworkDashboardDto>>;
@@ -60,11 +61,14 @@ internal sealed class GetSchoolDashboardHandler(IDashboardQueries queries, Commo
     }
 }
 
-internal sealed class GetNetworkDashboardHandler(IDashboardQueries queries)
+internal sealed class GetNetworkDashboardHandler(IDashboardQueries queries, Certification.ICertificationStore certification)
     : IQueryHandler<GetNetworkDashboardQuery, Result<NetworkDashboardDto>>
 {
     public async ValueTask<Result<NetworkDashboardDto>> Handle(GetNetworkDashboardQuery query, CancellationToken ct)
-        => query.To < query.From
-            ? Result.Failure<NetworkDashboardDto>(AttendanceErrors.RangeInvalid)
-            : Result.Success(await queries.NetworkAsync(query.From, query.To, ct));
+    {
+        if (query.To < query.From) return Result.Failure<NetworkDashboardDto>(AttendanceErrors.RangeInvalid);
+        var dto = await queries.NetworkAsync(query.From, query.To, ct);
+        // Certified members of the track (task 084): total, not limited to the range.
+        return Result.Success(dto with { Totals = dto.Totals with { CertifiedMembers = await certification.CertifiedCountAsync(ct) } });
+    }
 }

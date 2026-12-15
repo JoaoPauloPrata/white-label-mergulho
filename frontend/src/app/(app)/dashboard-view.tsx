@@ -31,7 +31,7 @@ export type SchoolDashboard = {
 
 export type NetworkDashboard = {
   schools: { id: string; name: string; kind: string; status: string; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number }[]
-  totals: { activeSchools: number; licensedSchools: number; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number }
+  totals: { activeSchools: number; licensedSchools: number; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number; certifiedMembers: number }
   newStudents: Record<string, number>
 }
 
@@ -267,12 +267,13 @@ function NetworkBlock({ data }: { data: NetworkDashboard }) {
   return (
     <section className="flex min-w-0 flex-col gap-4" aria-label={text.network}>
       <h2 className="font-heading text-xl font-semibold">{text.network}</h2>
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-6">
         <Kpi label={t(text.kpis.activeSchools)} value={data.totals.activeSchools} />
         <Kpi label={t(text.kpis.licensed)} value={data.totals.licensedSchools} />
         <Kpi label={t(text.kpis.activeStudents)} value={data.totals.activeStudents} />
         <Kpi label={t(text.kpis.classes)} value={data.totals.classes} />
         <Kpi label={t(text.kpis.evaluationsOnTime)} value={done === null ? "—" : `${done}%`} />
+        <Kpi label={text.kpis.certified} value={data.totals.certifiedMembers} />
       </dl>
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Bars title={t("{Terms:student} por {term:school}")} empty={text.none}
