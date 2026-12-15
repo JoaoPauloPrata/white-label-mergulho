@@ -48,7 +48,8 @@ public sealed record StudentListItemDto(
     bool SpecialAttention, IReadOnlyList<StudentClassDto> Classes);
 
 /// <param name="Holding">camelCase holding kind, null for a regular class.</param>
-public sealed record StudentClassDto(Guid ClassGroupId, string Name, string? Holding);
+/// <param name="RenewalInDays">Days to the re-enrollment date, only inside the school warning window (task 047).</param>
+public sealed record StudentClassDto(Guid ClassGroupId, string Name, string? Holding, int? RenewalInDays = null);
 
 /// <param name="Guardian">Null for teachers (SEG-04).</param>
 public sealed record StudentProfileDto(

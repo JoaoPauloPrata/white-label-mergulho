@@ -115,6 +115,12 @@ export function StudentsView({ page, classes, levels, canManage }: {
                   </span>
                 </Link>
                 <LevelBadge name={student.levelName} />
+                {(() => {
+                  const days = Math.min(...student.classes.map((c) => c.renewalInDays ?? Infinity))
+                  return Number.isFinite(days) ? (
+                    <Badge variant="outline">{days === 0 ? "Rematrícula hoje" : `Rematrícula em ${days} ${days === 1 ? "dia" : "dias"}`}</Badge>
+                  ) : null
+                })()}
                 {!student.isActive && <Badge variant="secondary">{text.statusInactive}</Badge>}
               </CardContent>
             </Card>

@@ -33,6 +33,23 @@ public static class StudentNoteErrors
 }
 
 public sealed record GetStudentHistoryQuery(Guid StudentId) : IQuery<Result<StudentHistoryDto>>;
+
+/// <summary>Sets or clears the re-enrollment date of an active enrollment (task 047).</summary>
+public sealed record SetRenewalDateCommand(Guid StudentId, Guid EnrollmentId, DateOnly? Date) : ICommand<Result>;
+
+internal sealed class SetRenewalDateHandler(IStudentQueries students, IEnrollmentRepository enrollments)
+    : ICommandHandler<SetRenewalDateCommand, Result>
+{
+    public async ValueTask<Result> Handle(SetRenewalDateCommand command, CancellationToken ct)
+    {
+        if (!await students.CanSeeAsync(command.StudentId, ct)) return Result.Failure(StudentErrors.NotFound);
+        var enrollment = (await enrollments.GetActiveAsync(command.StudentId, ct)).FirstOrDefault(e => e.Id == command.EnrollmentId);
+        if (enrollment is null) return Result.Failure(StudentErrors.NotFound);
+        enrollment.SetRenewalDate(command.Date);
+        await enrollments.UpdateAsync(enrollment, ct);
+        return Result.Success();
+    }
+}
 public sealed record ListStudentNotesQuery(Guid StudentId) : IQuery<Result<IReadOnlyList<StudentNoteDto>>>;
 public sealed record AddStudentNoteCommand(Guid StudentId, string Body) : ICommand<Result<Guid>>;
 public sealed record DeleteStudentNoteCommand(Guid StudentId, Guid NoteId) : ICommand<Result>;

@@ -150,6 +150,25 @@ public sealed class EvaluationFlowTests(PostgresFixture postgres) : IAsyncLifeti
         Assert.Equal(HttpStatusCode.NoContent, (await w.Client(w.Manager).DeleteAsync($"/api/students/{w.Student}/notes/{note}")).StatusCode);
     }
 
+    [Fact]
+    public async Task Renewal_inside_the_warning_window_shows_the_badge_in_the_list()
+    {
+        var w = await WorldAsync();
+        var manager = w.Client(w.Manager);
+        var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-3));
+        var enrollment = (await manager.GetFromJsonAsync<StudentProfileDto>($"/api/students/{w.Student}"))!.Enrollments[0].Id;
+
+        await manager.PutAsJsonAsync($"/api/students/{w.Student}/enrollments/{enrollment}/renewal", new { date = today.AddDays(30) });
+        var far = await manager.GetFromJsonAsync<JsonElement>("/api/students");
+        Assert.Equal(JsonValueKind.Null, far.GetProperty("items")[0].GetProperty("classes")[0].GetProperty("renewalInDays").ValueKind);
+
+        await manager.PutAsJsonAsync($"/api/students/{w.Student}/enrollments/{enrollment}/renewal", new { date = today.AddDays(5) });
+        var near = await manager.GetFromJsonAsync<JsonElement>("/api/students");
+        Assert.Equal(5, near.GetProperty("items")[0].GetProperty("classes")[0].GetProperty("renewalInDays").GetInt32());
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Client(w.Teacher).PutAsJsonAsync(
+            $"/api/students/{w.Student}/enrollments/{enrollment}/renewal", new { date = today })).StatusCode);
+    }
+
     private async Task RecordLessonsAsync(World w)
     {
         foreach (var monday in new[] { new DateOnly(2026, 11, 30), new DateOnly(2026, 11, 23) })

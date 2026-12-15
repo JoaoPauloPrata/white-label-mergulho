@@ -56,6 +56,15 @@ internal sealed class AlertGenerator(DbSession session) : IAlertGenerator
             where e.status = 'active' and cg.holding_kind = 'pending_distribution'
             group by cg.tenant_id, cg.school_id
             """),
+        ("renewalDue", """
+            select e.tenant_id, e.school_id,
+                   jsonb_build_object('studentId', st.id::text, 'name', st.full_name, 'days', (e.renewal_date - @Today)::text) as data,
+                   'renewal:' || e.id || ':' || e.renewal_date as dedup
+            from enrollments e
+            join students st on st.tenant_id = e.tenant_id and st.id = e.student_id and st.is_active
+            left join school_settings ss on ss.tenant_id = e.tenant_id and ss.school_id = e.school_id
+            where e.status = 'active' and e.renewal_date between @Today and @Today + coalesce(ss.renewal_warning_days, 10)
+            """),
         ("evaluationPeriodStarting", """
             select tenant_id, school_id, jsonb_build_object('name', name) as data, 'period-start:' || id as dedup
             from evaluation_periods where is_active and start_date between @Today - 1 and @Today

@@ -111,6 +111,9 @@ internal sealed class ClassAndStudentEndpoints : IEndpointGroup
             .RequireSchool(Permission.ManageStudents);
         students.MapGet("/{id:guid}/history", async (Guid id, ISender s, CancellationToken ct) =>
             (await s.Send(new GetStudentHistoryQuery(id), ct)).ToHttpResult()).RequireSchool(Permission.ViewStudents);
+        students.MapPut("/{id:guid}/enrollments/{enrollmentId:guid}/renewal", async (Guid id, Guid enrollmentId, RenewalBody b,
+                ISender s, CancellationToken ct) => (await s.Send(new SetRenewalDateCommand(id, enrollmentId, b.Date), ct)).ToHttpResult())
+            .RequireSchool(Permission.ManageStudents);
         students.MapGet("/{id:guid}/notes", async (Guid id, ISender s, CancellationToken ct) =>
             (await s.Send(new ListStudentNotesQuery(id), ct)).ToHttpResult()).RequireSchool(Permission.ViewStudents);
         students.MapPost("/{id:guid}/notes", async (Guid id, NoteBody b, ISender s, CancellationToken ct) =>
@@ -128,6 +131,8 @@ internal sealed class ClassAndStudentEndpoints : IEndpointGroup
     private sealed record NameBody(string Name);
 
     private sealed record NoteBody(string Body);
+
+    private sealed record RenewalBody(DateOnly? Date);
 
     private sealed record EnrollBody(Guid ClassGroupId, Guid? LevelId);
 

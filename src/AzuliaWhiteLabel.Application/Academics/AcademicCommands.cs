@@ -197,7 +197,8 @@ internal sealed class CloseEvaluationPeriodHandler(IEvaluationPeriodRepository p
 
 public sealed record GetSchoolSettingsQuery : IQuery<Result<SchoolSettingsDto>>;
 
-public sealed record UpdateSchoolSettingsCommand(bool TeacherCanApproveEvaluations, IReadOnlyDictionary<string, bool>? Notifications)
+public sealed record UpdateSchoolSettingsCommand(
+    bool TeacherCanApproveEvaluations, IReadOnlyDictionary<string, bool>? Notifications, int? RenewalWarningDays = null)
     : ICommand<Result>;
 
 internal sealed class GetSchoolSettingsHandler(ISchoolSettingsRepository settings, ISchoolScope scope)
@@ -207,7 +208,7 @@ internal sealed class GetSchoolSettingsHandler(ISchoolSettingsRepository setting
     {
         var current = await settings.GetAsync(scope.SchoolId, ct);
         return Result.Success(new SchoolSettingsDto(current.TeacherCanApproveEvaluations,
-            current.Notifications.ToDictionary(p => p.Key, p => p.Value)));
+            current.Notifications.ToDictionary(p => p.Key, p => p.Value), current.RenewalWarningDays));
     }
 }
 
@@ -219,7 +220,9 @@ internal sealed class UpdateSchoolSettingsHandler(ISchoolSettingsRepository sett
         var current = await settings.GetAsync(scope.SchoolId, ct);
         var notifications = command.Notifications ?? new Dictionary<string, bool>();
         if (notifications.Keys.Any(k => k.Length is 0 or > 60)) return Result.Failure(GeneralErrors.ValidationFailed);
-        current.Update(command.TeacherCanApproveEvaluations, notifications, clock.GetUtcNow());
+        var updated = current.Update(command.TeacherCanApproveEvaluations, notifications,
+            command.RenewalWarningDays ?? current.RenewalWarningDays, clock.GetUtcNow());
+        if (updated.IsFailure) return updated;
         await settings.SaveAsync(current, ct);
         return Result.Success();
     }

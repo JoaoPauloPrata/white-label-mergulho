@@ -65,4 +65,4 @@ public sealed record LevelDto(
 public sealed record EvaluationPeriodDto(
     Guid Id, string Name, DateOnly StartDate, DateOnly EndDate, bool IsActive, DateTimeOffset? ClosedAt);
 
-public sealed record SchoolSettingsDto(bool TeacherCanApproveEvaluations, IReadOnlyDictionary<string, bool> Notifications);
+public sealed record SchoolSettingsDto(bool TeacherCanApproveEvaluations, IReadOnlyDictionary<string, bool> Notifications, int RenewalWarningDays);

@@ -14,7 +14,7 @@ import { academicMessages } from "@/messages/academics.pt-BR"
 import { notificationMessages, type NotificationType } from "@/messages/notifications.pt-BR"
 
 export type SchoolDetails = { id: string; name: string; city: string | null; state: string | null; zipCode: string | null }
-export type SchoolSettings = { teacherCanApproveEvaluations: boolean; notifications: Record<string, boolean> }
+export type SchoolSettings = { teacherCanApproveEvaluations: boolean; notifications: Record<string, boolean>; renewalWarningDays: number }
 
 const text = academicMessages.settings
 const common = academicMessages.common
@@ -43,6 +43,7 @@ export function SettingsForms({ details, settings, periods }: {
     const form = new FormData(event.currentTarget)
     await rulesAction.run(() => api.put("/api/school/settings", {
       teacherCanApproveEvaluations: form.get("teacherCanApprove") === "on",
+      renewalWarningDays: Number(form.get("renewalWarningDays")),
       notifications: Object.fromEntries(
         (Object.keys(notificationMessages.types) as NotificationType[]).map((type) => [type, form.get(`n-${type}`) === "on"]),
       ),
@@ -98,6 +99,11 @@ export function SettingsForms({ details, settings, periods }: {
                 <span className="text-sm text-muted-foreground">{t(text.teacherCanApproveHelp)}</span>
               </span>
             </label>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="renewal-days" className="text-sm font-medium">Avisar a rematrícula com quantos dias de antecedência</label>
+              <Input id="renewal-days" name="renewalWarningDays" type="number" min={1} max={90} required
+                defaultValue={settings.renewalWarningDays} className="h-11 w-32 text-base" />
+            </div>
             <fieldset className="flex flex-col gap-1">
               <legend className="mb-1 text-sm font-medium">{t(notificationMessages.preferences)}</legend>
               <p className="mb-2 text-sm text-muted-foreground">{t(notificationMessages.preferencesHelp)}</p>

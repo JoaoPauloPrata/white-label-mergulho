@@ -169,8 +169,12 @@ internal sealed class StudentQueries(DbSession session, ITenantContext tenant, I
         var rows = (await connection.QueryAsync<ListRow>(new CommandDefinition(sql, parameters, session.Transaction,
             cancellationToken: ct))).ToList();
         var classes = (await connection.QueryAsync<ClassRow>(new CommandDefinition("""
-            select e.student_id, cg.id as class_group_id, cg.name, cg.holding_kind
+            select e.student_id, cg.id as class_group_id, cg.name, cg.holding_kind,
+                   case when e.renewal_date between today.d and today.d + coalesce(ss.renewal_warning_days, 10)
+                        then e.renewal_date - today.d end as renewal_in_days
             from enrollments e join class_groups cg on cg.tenant_id = e.tenant_id and cg.id = e.class_group_id
+            cross join (select (now() at time zone 'America/Sao_Paulo')::date as d) today
+            left join school_settings ss on ss.tenant_id = e.tenant_id and ss.school_id = e.school_id
             where e.tenant_id = @TenantId and e.student_id = any(@Ids) and e.status = 'active'
             order by cg.name;
             """, new { tenant.TenantId, Ids = rows.Select(r => r.Id).ToArray() }, session.Transaction,
@@ -178,7 +182,7 @@ internal sealed class StudentQueries(DbSession session, ITenantContext tenant, I
 
         return new StudentPageDto(rows.Select(r => new StudentListItemDto(r.Id, r.FullName, r.BirthDate, r.LevelId, r.LevelName,
                 r.IsActive, r.SpecialAttention, classes[r.Id].Select(c => new StudentClassDto(c.ClassGroupId, c.Name,
-                    c.HoldingKind is null ? null : DbEnum.Camel(c.HoldingKind))).ToList())).ToList(),
+                    c.HoldingKind is null ? null : DbEnum.Camel(c.HoldingKind), c.RenewalInDays)).ToList())).ToList(),
             (int)(rows.FirstOrDefault()?.Total ?? 0), filter.Page, filter.PageSize);
     }
 
@@ -221,7 +225,7 @@ internal sealed class StudentQueries(DbSession session, ITenantContext tenant, I
     private sealed record ListRow(Guid Id, string FullName, DateOnly? BirthDate, Guid? LevelId, string? LevelName, bool IsActive,
         bool SpecialAttention, long Total);
 
-    private sealed record ClassRow(Guid StudentId, Guid ClassGroupId, string Name, string? HoldingKind);
+    private sealed record ClassRow(Guid StudentId, Guid ClassGroupId, string Name, string? HoldingKind, int? RenewalInDays);
 
     private sealed record ProfileRow(Guid Id, string FullName, DateOnly? BirthDate, string? Gender, Guid? LevelId,
         string? LevelName, bool IsActive, DateTimeOffset? InactiveSince, bool SpecialAttention, string GuardianName,

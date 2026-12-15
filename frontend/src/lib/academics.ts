@@ -59,7 +59,7 @@ export type ClassGroupDetail = {
 
 export type StaffOption = { userId: string; fullName: string; role: string }
 
-export type StudentClass = { classGroupId: string; name: string; holding: HoldingKind | null }
+export type StudentClass = { classGroupId: string; name: string; holding: HoldingKind | null; renewalInDays: number | null }
 
 export type StudentListItem = {
   id: string

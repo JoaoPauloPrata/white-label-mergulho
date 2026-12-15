@@ -186,29 +186,31 @@ internal sealed class SchoolSettingsRepository(DbSession session, ITenantContext
     public async Task<SchoolSettings> GetAsync(Guid schoolId, CancellationToken ct)
     {
         var row = await (await session.GetConnectionAsync(ct)).QuerySingleOrDefaultAsync<SettingsRow>(new CommandDefinition("""
-            select teacher_can_approve_evaluations, notification_preferences::text as notification_preferences, updated_at
+            select teacher_can_approve_evaluations, notification_preferences::text as notification_preferences, updated_at, renewal_warning_days
             from school_settings where tenant_id = @TenantId and school_id = @SchoolId;
             """, new { tenant.TenantId, SchoolId = schoolId }, session.Transaction, cancellationToken: ct));
         return row is null
             ? SchoolSettings.Default(tenant.TenantId, schoolId, clock.GetUtcNow())
             : SchoolSettings.Restore(tenant.TenantId, schoolId, row.TeacherCanApproveEvaluations,
-                JsonSerializer.Deserialize<Dictionary<string, bool>>(row.NotificationPreferences)!, row.UpdatedAt);
+                JsonSerializer.Deserialize<Dictionary<string, bool>>(row.NotificationPreferences)!, row.UpdatedAt, row.RenewalWarningDays);
     }
 
     public async Task SaveAsync(SchoolSettings settings, CancellationToken ct)
         => await (await session.GetConnectionAsync(ct)).ExecuteAsync(new CommandDefinition("""
-            insert into school_settings (tenant_id, school_id, teacher_can_approve_evaluations, notification_preferences, updated_at)
-            values (@TenantId, @SchoolId, @TeacherCanApproveEvaluations, cast(@Notifications as jsonb), @UpdatedAt)
+            insert into school_settings (tenant_id, school_id, teacher_can_approve_evaluations, notification_preferences, updated_at,
+                                         renewal_warning_days)
+            values (@TenantId, @SchoolId, @TeacherCanApproveEvaluations, cast(@Notifications as jsonb), @UpdatedAt, @RenewalWarningDays)
             on conflict (tenant_id, school_id) do update set
                 teacher_can_approve_evaluations = excluded.teacher_can_approve_evaluations,
+                renewal_warning_days = excluded.renewal_warning_days,
                 notification_preferences = excluded.notification_preferences, updated_at = excluded.updated_at;
             """, new
             {
                 settings.TenantId, settings.SchoolId, settings.TeacherCanApproveEvaluations,
-                Notifications = JsonSerializer.Serialize(settings.Notifications), settings.UpdatedAt
+                Notifications = JsonSerializer.Serialize(settings.Notifications), settings.UpdatedAt, settings.RenewalWarningDays
             }, session.Transaction, cancellationToken: ct));
 
-    private sealed record SettingsRow(bool TeacherCanApproveEvaluations, string NotificationPreferences, DateTimeOffset UpdatedAt);
+    private sealed record SettingsRow(bool TeacherCanApproveEvaluations, string NotificationPreferences, DateTimeOffset UpdatedAt, int RenewalWarningDays);
 }
 
 internal sealed class AcademicQueries(DbSession session, ITenantContext tenant) : IAcademicQueries

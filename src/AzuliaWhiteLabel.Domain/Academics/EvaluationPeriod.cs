@@ -72,6 +72,11 @@ public sealed class SchoolSettings
     /// <summary>Teachers may approve evaluations (Azulia: teacher_can_approve_progression).</summary>
     public bool TeacherCanApproveEvaluations { get; private set; }
 
+    /// <summary>Days before the re-enrollment date that the school is warned (task 047).</summary>
+    public int RenewalWarningDays { get; private set; } = DefaultRenewalWarningDays;
+
+    public const int DefaultRenewalWarningDays = 10;
+
     public DateTimeOffset UpdatedAt { get; private set; }
 
     /// <summary>Notification type → enabled. Types not listed are enabled (task 110 reads this).</summary>
@@ -83,11 +88,12 @@ public sealed class SchoolSettings
     };
 
     public static SchoolSettings Restore(Guid tenantId, Guid schoolId, bool teacherCanApprove,
-        IReadOnlyDictionary<string, bool> notifications, DateTimeOffset updatedAt)
+        IReadOnlyDictionary<string, bool> notifications, DateTimeOffset updatedAt, int renewalWarningDays = DefaultRenewalWarningDays)
     {
         var settings = new SchoolSettings
         {
-            TenantId = tenantId, SchoolId = schoolId, TeacherCanApproveEvaluations = teacherCanApprove, UpdatedAt = updatedAt
+            TenantId = tenantId, SchoolId = schoolId, TeacherCanApproveEvaluations = teacherCanApprove, UpdatedAt = updatedAt,
+            RenewalWarningDays = renewalWarningDays
         };
         foreach (var (key, value) in notifications) settings._notifications[key] = value;
         return settings;
@@ -95,11 +101,14 @@ public sealed class SchoolSettings
 
     public bool IsNotificationEnabled(string type) => !_notifications.TryGetValue(type, out var enabled) || enabled;
 
-    public void Update(bool teacherCanApprove, IReadOnlyDictionary<string, bool> notifications, DateTimeOffset now)
+    public Result Update(bool teacherCanApprove, IReadOnlyDictionary<string, bool> notifications, int renewalWarningDays, DateTimeOffset now)
     {
+        if (renewalWarningDays is < 1 or > 90) return Result.Failure(GeneralErrors.ValidationFailed);
         TeacherCanApproveEvaluations = teacherCanApprove;
+        RenewalWarningDays = renewalWarningDays;
         _notifications.Clear();
         foreach (var (key, value) in notifications) _notifications[key] = value;
         UpdatedAt = now;
+        return Result.Success();
     }
 }

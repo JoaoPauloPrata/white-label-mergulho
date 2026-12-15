@@ -35,7 +35,7 @@ select (select count(*) from vs)::int as active_students,
                    (select count(*) from enrollments e where e.tenant_id = @TenantId and e.status = 'active'
                       and e.class_group_id in (select id from vc))::int as occupied,
                    (select count(*) from enrollments e where e.tenant_id = @TenantId and e.status = 'active'
-                      and e.class_group_id in (select id from vc) and e.renewal_date between @Today and @Today + 10)::int as renewals_soon;
+                      and e.class_group_id in (select id from vc) and e.renewal_date between @Today and @Today + coalesce((select renewal_warning_days from school_settings where tenant_id = @TenantId and school_id = @SchoolId), 10))::int as renewals_soon;
 
 {Scope}
 select id, name, start_date, end_date from evaluation_periods

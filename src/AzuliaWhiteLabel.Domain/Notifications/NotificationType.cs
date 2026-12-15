@@ -24,5 +24,6 @@ public enum NotificationType
     WallComment,
     CertificationModulePublished,
     CertificationModuleCompleted,
-    CertificateIssued
+    CertificateIssued,
+    RenewalDue
 }

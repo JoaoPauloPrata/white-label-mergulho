@@ -57,6 +57,10 @@ public sealed class AlertJobTests(PostgresFixture postgres) : IAsyncLifetime
         await C(manager).PostAsJsonAsync("/api/school/evaluation-periods", new { name = "Semestre", startDate = "2026-07-01", endDate = "2026-12-20" });
         await C(manager).PutAsJsonAsync("/api/school/settings",
             new { teacherCanApproveEvaluations = false, notifications = new Dictionary<string, bool> { ["evaluationPeriodEnding"] = false } });
+        var enrollment = (await C(manager).GetFromJsonAsync<JsonElement>($"/api/students/{absent}"))
+            .GetProperty("enrollments")[0].GetProperty("id").GetGuid();
+        Assert.Equal(System.Net.HttpStatusCode.NoContent, (await C(manager).PutAsJsonAsync(
+            $"/api/students/{absent}/enrollments/{enrollment}/renewal", new { date = Today.AddDays(5) })).StatusCode);
         // Clear the event notifications of the setup.
         await C(coordinator).PostAsync("/api/notifications/read-all", null);
 
@@ -68,7 +72,8 @@ public sealed class AlertJobTests(PostgresFixture postgres) : IAsyncLifetime
 
         var unread = (await C(coordinator).GetFromJsonAsync<List<NotificationDto>>("/api/notifications?unreadOnly=true&limit=100"))!;
         var types = unread.Select(n => n.Type).OrderBy(t => t).ToList();
-        Assert.Equal(["consecutiveAbsences", "evaluationsMissing", "lowAttendance", "studentsAwaitingAllocation"], types);
+        Assert.Equal(["consecutiveAbsences", "evaluationsMissing", "lowAttendance", "renewalDue", "studentsAwaitingAllocation"], types);
+        Assert.Equal("5", unread.Single(n => n.Type == "renewalDue").Data["days"]);
         Assert.Equal("Faltosa", unread.Single(n => n.Type == "consecutiveAbsences").Data["name"]);
         Assert.Empty(await C(teacher).GetFromJsonAsync<List<NotificationDto>>("/api/notifications?unreadOnly=true") ?? []);
     }

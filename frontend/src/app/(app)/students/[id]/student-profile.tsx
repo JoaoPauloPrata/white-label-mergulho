@@ -115,6 +115,17 @@ export function StudentProfileView({ student, classes, levels, canManage, evalua
                 <li key={e.id} className="flex min-h-11 flex-wrap items-center gap-2">
                   <span className="min-w-0 flex-1 truncate font-medium">{e.className}</span>
                   <span className="text-sm text-muted-foreground">{t(text.since, { date: dateFormat.format(new Date(e.startedAt)) })}</span>
+                  {canManage && !e.holding ? (
+                    <label className="flex items-center gap-2 text-sm">
+                      Rematrícula
+                      <input type="date" defaultValue={e.renewalDate ?? ""} aria-label={`Rematrícula: ${e.className}`}
+                        className="h-11 rounded-md border border-input bg-background px-2 text-base"
+                        onChange={(ev) => run(() => api.put(`/api/students/${student.id}/enrollments/${e.id}/renewal`,
+                          { date: ev.target.value || null }), text.done)} />
+                    </label>
+                  ) : e.renewalDate ? (
+                    <span className="text-sm text-muted-foreground">Rematrícula {dateFormat.format(new Date(`${e.renewalDate}T12:00:00`))}</span>
+                  ) : null}
                   {canManage && (
                     <span className="flex gap-1">
                       <Button variant="outline" className="h-11" onClick={() => setClassAction({ kind: "move", from: e.classGroupId })}>
