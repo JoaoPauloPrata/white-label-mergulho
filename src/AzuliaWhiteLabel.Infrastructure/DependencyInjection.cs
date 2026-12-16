@@ -77,10 +77,21 @@ public static class DependencyInjection
         services.AddSingleton<BrandingCache>();
         services.AddSingleton(CreateFileStorage(configuration));
         services.AddSingleton(CreateIdentityProvider(configuration));
-        // Integrations (tasks 120, 121): credentials encrypted with Integrations:CredentialKey; connectors in 122–125.
+        // Integrations (tasks 120–125): credentials encrypted with Integrations:CredentialKey.
         services.AddSingleton<AzuliaWhiteLabel.Application.Integrations.ICredentialProtector>(
             new Integrations.CredentialProtector(configuration["Integrations:CredentialKey"]));
         services.AddScoped<AzuliaWhiteLabel.Application.Integrations.IVendorConnectors, Integrations.VendorConnectors>();
+        // Vendor connectors (tasks 122–125). Tecnofit's limit is per IP, so its limiter is shared by every school.
+        foreach (var name in new[] { Integrations.Pacto.PactoConnector.HttpClientName, Integrations.Evo.EvoConnector.HttpClientName,
+                     Integrations.Tecnofit.TecnofitConnector.HttpClientName, Integrations.NextFit.NextFitConnector.HttpClientName })
+            services.AddHttpClient(name, client => client.Timeout = TimeSpan.FromSeconds(60));
+        services.AddSingleton<Integrations.Tecnofit.TecnofitRateLimiter>(sp =>
+            new Integrations.Tecnofit.TecnofitRateLimiter(sp.GetRequiredService<TimeProvider>()));
+        services.AddSingleton<Integrations.Tecnofit.TecnofitTokenCache>();
+        services.AddSingleton<AzuliaWhiteLabel.Application.Integrations.IVendorConnector, Integrations.Pacto.PactoConnector>();
+        services.AddSingleton<AzuliaWhiteLabel.Application.Integrations.IVendorConnector, Integrations.Evo.EvoConnector>();
+        services.AddSingleton<AzuliaWhiteLabel.Application.Integrations.IVendorConnector, Integrations.Tecnofit.TecnofitConnector>();
+        services.AddSingleton<AzuliaWhiteLabel.Application.Integrations.IVendorConnector, Integrations.NextFit.NextFitConnector>();
         services.AddScoped<AzuliaWhiteLabel.Application.Integrations.ISchoolIntegrationRepository, Persistence.Integrations.SchoolIntegrationRepository>();
         services.AddScoped<AzuliaWhiteLabel.Application.Integrations.IReconciliationStore, Persistence.Integrations.ReconciliationStore>();
         services.AddScoped<AzuliaWhiteLabel.Application.Integrations.IReconciliationSchedule, Persistence.Integrations.ReconciliationSchedule>();

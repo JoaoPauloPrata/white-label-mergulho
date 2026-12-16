@@ -31,10 +31,20 @@ public sealed class IntegrationTests(PostgresFixture postgres) : IAsyncLifetime
     {
         var (client, schoolId, teacher) = await SchoolAsync();
 
-        // Catalog: EVO has a connector (the fake), the others not yet.
+        // Catalog: the four vendors have connectors (EVO is the fake here).
         var vendors = await client.GetFromJsonAsync<JsonElement>("/api/school/integration/vendors");
-        Assert.Contains(vendors.EnumerateArray(), v => v.GetProperty("code").GetString() == "evo" && v.GetProperty("connectorAvailable").GetBoolean());
-        Assert.Contains(vendors.EnumerateArray(), v => v.GetProperty("code").GetString() == "pacto" && !v.GetProperty("connectorAvailable").GetBoolean());
+        Assert.Equal(["pacto", "evo", "tecnofit", "nextFit"], vendors.EnumerateArray().Select(v => v.GetProperty("code").GetString()));
+        Assert.All(vendors.EnumerateArray(), v => Assert.True(v.GetProperty("connectorAvailable").GetBoolean()));
+
+        // Next Fit's address is editable, but only within nextfit.com.br: the key never goes anywhere else.
+        await OkAsync(client.PutAsJsonAsync("/api/school/integration/vendor", new { vendor = "nextFit" }));
+        await CodeAsync(client.PutAsJsonAsync("/api/school/integration/credential",
+            new { fields = new { apiKey = "k", baseUrl = "https://api.nextfit.com.br.evil.com" } }), HttpStatusCode.BadRequest,
+            "Integration.HostNotAllowed");
+        await OkAsync(client.PutAsJsonAsync("/api/school/integration/credential",
+            new { fields = new { apiKey = "k", baseUrl = "https://API.nextfit.com.br/" } }));
+        Assert.Equal("https://api.nextfit.com.br", (await client.GetFromJsonAsync<JsonElement>("/api/school/integration"))
+            .GetProperty("publicFields").GetProperty("baseUrl").GetString());
 
         await OkAsync(client.PutAsJsonAsync("/api/school/integration/vendor", new { vendor = "evo" }));
         await CodeAsync(client.PutAsJsonAsync("/api/school/integration/credential", new { fields = new { dns = "escola" } }),
@@ -52,6 +62,14 @@ public sealed class IntegrationTests(PostgresFixture postgres) : IAsyncLifetime
         await using (var db = new NpgsqlConnection(postgres.ConnectionString))
             Assert.DoesNotContain("s3cr3t-key", System.Text.Encoding.UTF8.GetString(
                 await db.QuerySingleAsync<byte[]>("select credential from school_integrations where school_id = @schoolId", new { schoolId })));
+
+        // Nothing runs before the school says which modalities are swimming.
+        await CodeAsync(client.PostAsJsonAsync("/api/school/integration/runs", new { apply = false }), HttpStatusCode.UnprocessableEntity,
+            "Integration.CategoriesRequired");
+        var categories = await client.GetFromJsonAsync<JsonElement>("/api/school/integration/categories");
+        Assert.Equal("natacao", categories[0].GetProperty("code").GetString());
+        await OkAsync(client.PutAsJsonAsync("/api/school/integration/settings",
+            new { reconciliationEnabled = false, maxAge = (int?)null, deactivationLimitPct = 10, categories = new[] { "natacao" } }));
 
         // Preview writes nothing but the log.
         _vendor.Students = [Person("101"), Person("102"), Person("103", active: false), Person("104")];
@@ -72,11 +90,20 @@ public sealed class IntegrationTests(PostgresFixture postgres) : IAsyncLifetime
         // Running again changes nothing.
         Assert.Equal(0, (await RunAsync(client, apply: true)).GetProperty("create").GetArrayLength());
 
-        // Lock A: a vendor failure is a failed run, never "everybody left".
+        // Lock A: a vendor failure is a failed run, never "everybody left"; and neither is an empty list.
         _vendor.Fail = true;
-        Assert.Equal("failed", (await RunAsync(client, apply: true)).GetProperty("status").GetString());
+        var failed = await RunAsync(client, apply: true);
+        Assert.Equal(("failed", "Integration.VendorRateLimited"),
+            (failed.GetProperty("status").GetString(), failed.GetProperty("errorCode").GetString()));
         Assert.Equal(3, await CountAsync("select count(*) from students where school_id = @schoolId and is_active", schoolId));
         _vendor.Fail = false;
+        var students = _vendor.Students;
+        _vendor.Students = [];
+        Assert.Equal("Integration.EmptyScope", (await RunAsync(client, apply: true)).GetProperty("errorCode").GetString());
+        Assert.Equal(3, await CountAsync("select count(*) from students where school_id = @schoolId and is_active", schoolId));
+        _vendor.Students = students;
+        var logged = (await client.GetFromJsonAsync<JsonElement>("/api/school/integration")).GetProperty("runs");
+        Assert.Equal("Integration.EmptyScope", logged[0].GetProperty("message").GetString());
 
         // Lock B: 2 of 3 leaving is above the 10% limit: blocked and paused, nothing applied.
         _vendor.Students = [Person("101")];
@@ -86,6 +113,14 @@ public sealed class IntegrationTests(PostgresFixture postgres) : IAsyncLifetime
             "Integration.Paused");
         var paused = await client.GetFromJsonAsync<JsonElement>("/api/school/integration");
         Assert.Equal(("paused", "deactivationLimit"), (paused.GetProperty("status").GetString(), paused.GetProperty("pausedReason").GetString()));
+
+        // One run at a time per school.
+        _vendor.Delay = TimeSpan.FromSeconds(2);
+        var running = await client.PostAsJsonAsync("/api/school/integration/runs", new { apply = false });
+        await CodeAsync(client.PostAsJsonAsync("/api/school/integration/runs", new { apply = false }), HttpStatusCode.Conflict,
+            "Integration.RunInProgress");
+        await WaitAsync(client, (await running.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid());
+        _vendor.Delay = TimeSpan.Zero;
 
         // Resuming means "I looked at it": the next run applies above the limit, once.
         await OkAsync(client.PostAsync("/api/school/integration/resume", null));
@@ -117,7 +152,7 @@ public sealed class IntegrationTests(PostgresFixture postgres) : IAsyncLifetime
 
         Assert.Equal(2, await CountAsync("select count(*) from students where school_id = @schoolId", schoolId));
         Assert.Equal(0, await CountAsync("select count(*) from students where school_id = @schoolId", otherSchoolId));
-        Assert.Equal(["natacao"], _vendor.LastCategories);
+        Assert.Equal(["natacao"], _vendor.LastRequest?.Categories);
         var runs = (await client.GetFromJsonAsync<JsonElement>("/api/school/integration")).GetProperty("runs");
         Assert.Equal(("scheduled", "applied"), (runs[0].GetProperty("trigger").GetString(), runs[0].GetProperty("status").GetString()));
     }
@@ -141,11 +176,24 @@ public sealed class IntegrationTests(PostgresFixture postgres) : IAsyncLifetime
     private static VendorStudent Person(string id, bool active = true)
         => new(id, $"Aluno {id}", new DateOnly(2015, 5, 1), active, null, "11999998888", "familia@exemplo.com", "female", null);
 
+    /// <summary>Starts a run and follows it to the end, as the screen does.</summary>
     private static async Task<JsonElement> RunAsync(HttpClient client, bool apply)
     {
         var response = await client.PostAsJsonAsync("/api/school/integration/runs", new { apply });
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
-        return await response.Content.ReadFromJsonAsync<JsonElement>();
+        var state = await WaitAsync(client, (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid());
+        return state.GetProperty("result");
+    }
+
+    private static async Task<JsonElement> WaitAsync(HttpClient client, Guid runId)
+    {
+        for (var i = 0; i < 300; i++)
+        {
+            var state = await client.GetFromJsonAsync<JsonElement>($"/api/school/integration/runs/{runId}");
+            if (state.GetProperty("status").GetString() != "running") return state;
+            await Task.Delay(50);
+        }
+        throw new TimeoutException("The integration run did not finish.");
     }
 
     private async Task<int> CountAsync(string sql, Guid schoolId)
@@ -175,25 +223,30 @@ public sealed class IntegrationTests(PostgresFixture postgres) : IAsyncLifetime
     {
         public IReadOnlyList<VendorStudent> Students { get; set; } = [];
         public bool Fail { get; set; }
+        public TimeSpan Delay { get; set; }
         public VendorCredential? LastCredential { get; private set; }
-        public IReadOnlyList<string> LastCategories { get; private set; } = [];
+        public VendorListRequest? LastRequest { get; private set; }
 
         public IntegrationVendor Vendor => IntegrationVendor.Evo;
 
-        public Task<Result> TestAsync(VendorCredential credential, CancellationToken ct)
+        public Task<Result<VendorAccountInfo>> TestAsync(VendorCredential credential, CancellationToken ct)
         {
             LastCredential = credential;
-            return Task.FromResult(Result.Success());
+            return Task.FromResult(Result.Success(new VendorAccountInfo(Students.Count, false, null)));
         }
 
-        public Task<Result<IReadOnlyList<VendorStudent>>> ListStudentsAsync(VendorCredential credential, IReadOnlyList<string> categories,
+        public Task<Result<IReadOnlyList<VendorCategory>>> ListCategoriesAsync(VendorCredential credential, CancellationToken ct)
+            => Task.FromResult(Result.Success<IReadOnlyList<VendorCategory>>([new VendorCategory("natacao", "Natação", false)]));
+
+        public async Task<Result<IReadOnlyList<VendorStudent>>> ListStudentsAsync(VendorCredential credential, VendorListRequest request,
             CancellationToken ct)
         {
             LastCredential = credential;
-            LastCategories = categories;
-            return Task.FromResult(Fail
-                ? Result.Failure<IReadOnlyList<VendorStudent>>(IntegrationErrors.VendorUnavailable)
-                : Result.Success(Students));
+            LastRequest = request;
+            await Task.Delay(Delay, ct);
+            return Fail
+                ? Result.Failure<IReadOnlyList<VendorStudent>>(IntegrationErrors.VendorRateLimited)
+                : Result.Success(Students);
         }
     }
 }
