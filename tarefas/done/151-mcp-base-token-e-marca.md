@@ -8,7 +8,7 @@
 | Ref. Azulia | — |
 | Branch | `feat/151-mcp` |
 | Início | 2026-12-16 |
-| Conclusão | — |
+| Conclusão | 2026-12-16 |
 
 ## Objetivo
 
@@ -63,6 +63,7 @@ personalizações da marca.
   descartado); com mais testes de API o Postgres de teste estourava o limite de conexões.
 - Testado: suíte completa (245 testes; 9 novos de MCP/token) e ponta a ponta local (Next → `/api/mcp` → loopback
   no Kestrel → Postgres) com cada tool, inclusive o bloqueio de SSRF e de `/api/me/tokens`.
-- Falta: aplicar a migration 0024 no Supabase, deploy, e o critério "conectado no Claude Code, mudar a marca da
-  Escola Demo".
+- Migration 0024 aplicada no Supabase em 2026-12-16 (tabela com acesso da API, RLS e FK para `auth.users`).
+- Em produção (merge `31391c6`): `/api/mcp` recusa sem token ou com token inválido (401). Testado pelo usuário no
+  Claude Code, mudando a marca da Escola Demo pelo chat.
 
