@@ -1,3 +1,5 @@
+using AzuliaWhiteLabel.Application.AccessTokens;
+using AzuliaWhiteLabel.Infrastructure.Persistence.AccessTokens;
 using AzuliaWhiteLabel.Application.Academics;
 using AzuliaWhiteLabel.Application.Access;
 using AzuliaWhiteLabel.Application.Attendance;
@@ -52,7 +54,8 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException(
                 "Connection string 'Database' is not configured (env var ConnectionStrings__Database).");
 
-        services.AddSingleton(NpgsqlDataSource.Create(connectionString));
+        // Created by the container (not passed as an instance) so it is disposed with the host, closing the pool.
+        services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
         services.AddScoped<DbSession>();
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<DbSession>());
 
@@ -71,6 +74,10 @@ public static class DependencyInjection
         services.AddScoped<IAccessCacheInvalidator, AccessCacheInvalidator>();
         services.AddScoped<ITenantMemberRepository, TenantMemberRepository>();
         services.AddScoped<IProfileRepository, ProfileRepository>();
+
+        services.AddScoped<IPersonalAccessTokenRepository, PersonalAccessTokenRepository>();
+        services.AddScoped<IPersonalAccessTokenQueries, PersonalAccessTokenQueries>();
+        services.AddScoped<IPersonalAccessTokenAuthenticator, PersonalAccessTokenAuthenticator>();
 
         services.AddScoped<ITenantBrandingRepository, TenantBrandingRepository>();
         services.AddScoped<IBrandingQueries, BrandingQueries>();

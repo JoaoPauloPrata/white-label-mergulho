@@ -17,6 +17,14 @@ internal sealed class TenantMemberHandler(
         if (!currentUser.IsAuthenticated || !tenantContext.HasTenant)
             return;
 
+        // A personal token works only on the tenant it was issued on.
+        var tokenTenant = context.User.FindFirst(PersonalAccessTokenHandler.TenantClaim)?.Value;
+        if (tokenTenant is not null && tokenTenant != tenantContext.TenantId.ToString())
+        {
+            context.Fail(new AuthorizationFailureReason(this, AuthErrorsReason.NotTenantMember));
+            return;
+        }
+
         var ct = (context.Resource as HttpContext)?.RequestAborted ?? CancellationToken.None;
         if (await membership.IsMemberAsync(tenantContext.TenantId, currentUser.UserId, ct))
             context.Succeed(requirement);
