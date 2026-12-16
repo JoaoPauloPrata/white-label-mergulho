@@ -11,12 +11,12 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | P2 | Desligar o cadastro público (`disable_signup`) no dashboard do Supabase | 005 |
 | ~~P3~~ | Feito em 2026-12-15: `get_advisors` só aponta "RLS sem policy" (proposital: a API usa `azulia_api` com BYPASSRLS) e a função `public.rls_auto_enable()` (ver P14) | 020 em diante |
 | ~~P4~~ | Feito em 2026-12-15: migrations 0006–0021 aplicadas | todas |
-| P5 | Storage agora é o **Cloudflare R2** (tarefa 132). R2 ativado na conta pessoal joao@prata.dev, bucket privado `azulia-whitelabel-files` criado e conferido com o token no `.env` local. Falta só configurar no ambiente de produção da API: `Storage__Provider=R2`, `Storage__AccountId=ffaaa7c6dbfd6555acf43b060ba75d98`, `Storage__Bucket=azulia-whitelabel-files`, `Storage__AccessKeyId`, `Storage__SecretAccessKey` | 011, 132 |
+| ~~P5~~ | Feito em 2026-12-15: R2 na conta pessoal joao@prata.dev, bucket `azulia-whitelabel-files`, chaves no Fly (tarefas 132, 133) | 011, 132 |
 | P6 | Conferir no navegador, logado, a moldura (menu, seletor de escola, menu da conta) em desktop e 360 px | 026 |
-| P7 | Configurar CI (GitHub Actions ou outro) rodando `dotnet test` e `npm run lint/typecheck/build` | 021, 140 |
-| P8 | Configurar na API de produção `Auth__ServiceKey` (service_role do Supabase): sem ela, convites e redefinição de senha respondem "indisponível" | 022, 023 |
-| P9 | Ligar as rotinas em uma instância de produção: `Jobs__Enabled=true` | 033 |
-| P11 | Configurar `Files__SigningKey` (segredo longo, igual em todas as instâncias da API): assina os links temporários de imagens do mural e PDFs | 091, 074 |
+| P7 | CI nos PRs: rodar `dotnet test` e `npm run lint/typecheck/build` a cada PR. Já existe o deploy da API (`.github/workflows/deploy-api.yml`), que roda `dotnet test` só no push na `main` | 021, 140 |
+| ~~P8~~ | Feito em 2026-12-15: `Auth__ServiceKey` nos segredos do Fly | 022, 023 |
+| ~~P9~~ | Feito em 2026-12-15: `Jobs__Enabled=true` no `fly.toml` (máquina única, sempre ligada) | 033 |
+| ~~P11~~ | Feito em 2026-12-15: `Files__SigningKey` nos segredos do Fly | 091, 074 |
 | P12 | Confirmar a licença do QuestPDF (Community, gratuita para receita anual abaixo de US$ 1 milhão; acima disso, licença paga) | 019 |
 | P13 | Cadastrar o primeiro administrador da plataforma: `insert into platform_admins (user_id, created_at) values ('<id do usuário no Supabase Auth>', now());` | 016, 017 |
 | P14 | Decidir sobre `public.rls_auto_enable()` (SECURITY DEFINER, dono `postgres`, não criada pelas nossas migrations; provavelmente da opção do Supabase de ligar RLS automaticamente): hoje `anon` e `authenticated` podem chamá-la via `/rest/v1/rpc`. Sugestão: `revoke execute on function public.rls_auto_enable() from anon, authenticated, public;` | advisors |
