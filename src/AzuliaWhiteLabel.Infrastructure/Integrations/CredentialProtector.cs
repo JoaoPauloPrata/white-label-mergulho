@@ -54,10 +54,11 @@ internal sealed class CredentialProtector : ICredentialProtector
         => Encoding.UTF8.GetBytes($"{tenantId:N}|{schoolId:N}|{vendor}");
 }
 
-/// <summary>Connectors registered in the container (one per vendor, tasks 122–125).</summary>
+/// <summary>Connectors registered in the container (one per vendor, tasks 122–125); the last registration wins (test fakes).</summary>
 internal sealed class VendorConnectors(IEnumerable<IVendorConnector> connectors) : IVendorConnectors
 {
-    private readonly Dictionary<IntegrationVendor, IVendorConnector> _byVendor = connectors.ToDictionary(c => c.Vendor);
+    private readonly Dictionary<IntegrationVendor, IVendorConnector> _byVendor =
+        connectors.GroupBy(c => c.Vendor).ToDictionary(g => g.Key, g => g.Last());
 
     public IVendorConnector? Find(IntegrationVendor vendor) => _byVendor.GetValueOrDefault(vendor);
 }

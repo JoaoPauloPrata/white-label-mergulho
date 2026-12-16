@@ -22,6 +22,9 @@ Passagem na catraca do ERP vira presença na aula, quando a escola liga a opçã
 - [ ] Gravar sessão + presença na mesma transação, com origem "catraca"
 - [ ] Allowlist de situações liberadas; log com motivo (sem turma, turma sem aula, fora da janela)
 - [ ] A catraca nunca cria aluno
+- [ ] Webhook da Pacto (`operacao = ACESSO`), vindo da 122: só passagem; nenhuma operação cria aluno
+- [ ] Cota da EVO persistida por escola (dia e mês do plano Plus), vinda da 123: o polling consome a mesma cota da
+  conciliação, que hoje só tem um teto por rodada
 
 ## Critérios de aceite
 

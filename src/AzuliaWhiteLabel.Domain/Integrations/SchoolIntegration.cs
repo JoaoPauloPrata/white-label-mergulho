@@ -32,8 +32,26 @@ public static class IntegrationErrors
     public static readonly Error Paused = Error.BusinessRule("Integration.Paused");
     public static readonly Error NotPaused = Error.BusinessRule("Integration.NotPaused");
 
-    /// <summary>The vendor could not be read completely (network, quota, credential): nothing was applied.</summary>
+    /// <summary>The vendor could not be read completely (network, timeout, outage): nothing was applied.</summary>
     public static readonly Error VendorUnavailable = Error.BusinessRule("Integration.VendorUnavailable");
+
+    // Why a vendor call failed (tasks 122–125). Each one is also the message of a failed run.
+    public static readonly Error VendorRejected = Error.BusinessRule("Integration.VendorRejected");
+    public static readonly Error VendorForbidden = Error.BusinessRule("Integration.VendorForbidden");
+    public static readonly Error VendorRateLimited = Error.BusinessRule("Integration.VendorRateLimited");
+    public static readonly Error VendorNotFound = Error.BusinessRule("Integration.VendorNotFound");
+    public static readonly Error VendorRequestRejected = Error.BusinessRule("Integration.VendorRequestRejected");
+    public static readonly Error VendorBadResponse = Error.BusinessRule("Integration.VendorBadResponse");
+    public static readonly Error VendorTooLarge = Error.BusinessRule("Integration.VendorTooLarge");
+    public static readonly Error HostNotAllowed = Error.Validation("Integration.HostNotAllowed");
+    public static readonly Error CategoriesRequired = Error.BusinessRule("Integration.CategoriesRequired");
+    public static readonly Error CategoryNotFound = Error.BusinessRule("Integration.CategoryNotFound");
+
+    /// <summary>Nobody in the selected categories: read as a misconfiguration, never as "everybody left".</summary>
+    public static readonly Error EmptyScope = Error.BusinessRule("Integration.EmptyScope");
+
+    public static readonly Error RunInProgress = Error.Conflict("Integration.RunInProgress");
+    public static readonly Error RunNotFound = Error.NotFound("Integration.RunNotFound");
 }
 
 /// <summary>

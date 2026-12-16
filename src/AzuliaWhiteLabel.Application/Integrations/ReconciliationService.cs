@@ -6,7 +6,6 @@ using AzuliaWhiteLabel.Domain.Common;
 using AzuliaWhiteLabel.Domain.Integrations;
 using AzuliaWhiteLabel.Domain.Notifications;
 using AzuliaWhiteLabel.Domain.Students;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace AzuliaWhiteLabel.Application.Integrations;
 
@@ -27,25 +26,28 @@ public static class RunStatuses
 
 /// <summary>
 /// One reconciliation run of a school (task 121): read the vendor completely or not at all (Lock A), plan, stop above
-/// the deactivation limit (Lock B), write in bulk and log the run. Used by the screen (preview and apply) and by the
-/// daily job. Vendor failures are runs too: they return success with status "failed" so the log survives the
-/// transaction; only problems of configuration are errors.
+/// the deactivation limit (Lock B), write in bulk and log the run. Used by the background runs of the screen (preview
+/// and apply) and by the daily job. The vendor is read <b>outside</b> any transaction (a Tecnofit listing takes
+/// minutes); the plan is applied and logged in one transaction of its own. Vendor failures are runs too: they return
+/// success with status "failed" and the reason, so the log is written; only problems of configuration are errors.
 /// </summary>
 internal sealed class ReconciliationService(
     ISchoolIntegrationRepository integrations, IReconciliationStore store, IVendorConnectors connectors,
     ICredentialProtector protector, ITenantContext tenant, INotifier notifier, INotificationRecipients recipients,
-    TimeProvider clock)
+    IUnitOfWork unitOfWork, TimeProvider clock)
 {
     public const string LimitPauseReason = "deactivationLimit";
     private const string GuardianUnknown = "Responsável não informado";
     private static readonly TimeSpan Brazil = TimeSpan.FromHours(-3);
 
-    public async Task<Result<ReconciliationResultDto>> RunAsync(Guid schoolId, string trigger, CancellationToken ct)
+    public async Task<Result<ReconciliationResultDto>> RunAsync(
+        Guid runId, Guid schoolId, string trigger, IProgress<VendorProgress>? progress, CancellationToken ct)
     {
         var apply = trigger != RunTriggers.Preview;
         var integration = await integrations.GetAsync(schoolId, ct);
         if (integration is null) return Result.Failure<ReconciliationResultDto>(IntegrationErrors.NotConfigured);
         if (apply && integration.Status == IntegrationStatus.Paused) return Result.Failure<ReconciliationResultDto>(IntegrationErrors.Paused);
+        if (integration.Categories.Count == 0) return Result.Failure<ReconciliationResultDto>(IntegrationErrors.CategoriesRequired);
 
         var credential = await LoadCredentialAsync(integration, ct);
         if (credential.IsFailure) return Result.Failure<ReconciliationResultDto>(credential.Error);
@@ -53,21 +55,49 @@ internal sealed class ReconciliationService(
         if (connector is null) return Result.Failure<ReconciliationResultDto>(IntegrationErrors.ConnectorUnavailable);
 
         var started = clock.GetUtcNow();
-        var listed = await connector.ListStudentsAsync(credential.Value, integration.Categories, ct);
-        if (listed.IsFailure)
-        {
-            // Lock A: nothing is planned from a partial list.
-            await LogAsync(integration, trigger, RunStatuses.Failed, null, listed.Error.Code, started, ct);
-            return Result.Success(Empty(RunStatuses.Failed, integration.DeactivationLimitPct));
-        }
+        var links = await store.LinksAsync(schoolId, integration.Vendor, ct);
+        var listed = await connector.ListStudentsAsync(credential.Value,
+            new VendorListRequest(integration.Categories, links.Keys.ToHashSet(), progress), ct);
+        // Lock A: nothing is planned from a partial list. And nobody in the categories reads as a misconfiguration,
+        // never as "everybody left" (an empty list would deactivate the whole school).
+        var failure = listed.IsFailure ? listed.Error : listed.Value.Count == 0 ? IntegrationErrors.EmptyScope : null;
 
+        await unitOfWork.BeginAsync(ct);
+        try
+        {
+            var result = failure is not null
+                ? await FailAsync(runId, integration, trigger, failure, started, ct)
+                : await ApplyAsync(runId, integration, trigger, apply, listed.Value, links, started, ct);
+            if (result.IsFailure) await unitOfWork.RollbackAsync(ct);
+            else await unitOfWork.CommitAsync(ct);
+            return result;
+        }
+        catch
+        {
+            await unitOfWork.RollbackAsync(CancellationToken.None);
+            throw;
+        }
+    }
+
+    private async Task<Result<ReconciliationResultDto>> FailAsync(Guid runId, SchoolIntegration integration, string trigger,
+        Error error, DateTimeOffset started, CancellationToken ct)
+    {
+        await LogAsync(runId, integration, trigger, RunStatuses.Failed, null, error.Code, started, ct);
+        return Result.Success(Empty(RunStatuses.Failed, integration.DeactivationLimitPct) with { ErrorCode = error.Code });
+    }
+
+    private async Task<Result<ReconciliationResultDto>> ApplyAsync(Guid runId, SchoolIntegration integration, string trigger,
+        bool apply, IReadOnlyList<VendorStudent> fromVendor, IReadOnlyDictionary<string, Guid> links, DateTimeOffset started,
+        CancellationToken ct)
+    {
+        var schoolId = integration.SchoolId;
         var today = DateOnly.FromDateTime(started.ToOffset(Brazil).DateTime);
-        var plan = ReconciliationPlanner.Plan(listed.Value, await store.StudentsAsync(schoolId, ct),
-            await store.LinksAsync(schoolId, integration.Vendor, ct), integration.MaxAge, today, fullScan: true);
+        var plan = ReconciliationPlanner.Plan(fromVendor, await store.StudentsAsync(schoolId, ct), links, integration.MaxAge,
+            today, fullScan: true);
 
         if (!apply)
         {
-            await LogAsync(integration, trigger, RunStatuses.Previewed, plan, null, started, ct);
+            await LogAsync(runId, integration, trigger, RunStatuses.Previewed, plan, null, started, ct);
             return Result.Success(ToDto(RunStatuses.Previewed, plan, integration.DeactivationLimitPct));
         }
 
@@ -76,7 +106,7 @@ internal sealed class ReconciliationService(
             // Lock B: nothing is applied and the scheduled runs stop until a person looks at it.
             integration.Pause(LimitPauseReason, clock.GetUtcNow());
             await integrations.SaveAsync(integration, ct);
-            await LogAsync(integration, trigger, RunStatuses.Blocked, plan,
+            await LogAsync(runId, integration, trigger, RunStatuses.Blocked, plan,
                 ReconciliationPlanner.Describe(plan, integration.DeactivationLimitPct), started, ct);
             return Result.Success(ToDto(RunStatuses.Blocked, plan, integration.DeactivationLimitPct));
         }
@@ -94,7 +124,7 @@ internal sealed class ReconciliationService(
             integration.LimitOverrideUsed(now);
             await integrations.SaveAsync(integration, ct);
         }
-        await LogAsync(integration, trigger, RunStatuses.Applied, plan, null, started, ct);
+        await LogAsync(runId, integration, trigger, RunStatuses.Applied, plan, null, started, ct);
 
         if (plan.Create.Count > 0)
             await notifier.NotifyAsync(schoolId, await recipients.ManagementAsync(schoolId, ct), NotificationType.StudentsImported,
@@ -147,9 +177,9 @@ internal sealed class ReconciliationService(
         _ => null
     };
 
-    private Task LogAsync(SchoolIntegration integration, string trigger, string status, ReconciliationPlan? plan,
+    private Task LogAsync(Guid runId, SchoolIntegration integration, string trigger, string status, ReconciliationPlan? plan,
         string? message, DateTimeOffset started, CancellationToken ct)
-        => store.AddRunAsync(new IntegrationRun(Guid.CreateVersion7(), integration.SchoolId, integration.Vendor, trigger, status,
+        => store.AddRunAsync(new IntegrationRun(runId, integration.SchoolId, integration.Vendor, trigger, status,
             plan?.Listed ?? 0, plan?.Create.Count ?? 0, plan?.Deactivate.Count ?? 0, plan?.Links.Count ?? 0,
             plan?.Unchanged.Count ?? 0, plan?.Ignored.Count ?? 0, message, started, clock.GetUtcNow()), ct);
 
@@ -165,9 +195,9 @@ internal sealed class ReconciliationService(
 
 /// <summary>
 /// Daily reconciliation of every school with it turned on (task 121), at 04:00 BRT. Each school runs in its own scope,
-/// tenant and transaction: one school failing never stops or undoes the others.
+/// tenant and transaction (<see cref="IIntegrationRuns.RunAsync"/>): one school failing never stops or undoes the others.
 /// </summary>
-internal sealed class ReconciliationJob(IReconciliationSchedule schedule, IServiceScopeFactory scopes) : IScheduledJob
+internal sealed class ReconciliationJob(IReconciliationSchedule schedule, IIntegrationRuns runs) : IScheduledJob
 {
     public string Name => "integration-reconciliation";
 
@@ -178,23 +208,7 @@ internal sealed class ReconciliationJob(IReconciliationSchedule schedule, IServi
         var counts = new Dictionary<string, int>();
         foreach (var (tenantId, schoolId) in await schedule.DueAsync(ct))
         {
-            await using var scope = scopes.CreateAsyncScope();
-            scope.ServiceProvider.GetRequiredService<ITenantContextSetter>().Use(tenantId);
-            var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-            string status;
-            await unitOfWork.BeginAsync(ct);
-            try
-            {
-                var result = await scope.ServiceProvider.GetRequiredService<ReconciliationService>()
-                    .RunAsync(schoolId, RunTriggers.Scheduled, ct);
-                status = result.IsSuccess ? result.Value.Status : result.Error.Code;
-                await unitOfWork.CommitAsync(ct);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                await unitOfWork.RollbackAsync(CancellationToken.None);
-                status = "error";
-            }
+            var status = await runs.RunAsync(tenantId, schoolId, RunTriggers.Scheduled, ct);
             counts[status] = counts.GetValueOrDefault(status) + 1;
         }
         return counts.Count == 0 ? "no school" : string.Join(", ", counts.Select(p => $"{p.Key}={p.Value}"));

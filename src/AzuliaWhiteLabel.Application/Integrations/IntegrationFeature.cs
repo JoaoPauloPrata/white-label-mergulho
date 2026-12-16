@@ -16,13 +16,22 @@ public sealed record SelectVendorCommand(string Vendor) : ICommand<Result>;
 /// <summary>Secret fields sent empty keep the stored value (the screen never has it to send back).</summary>
 public sealed record SaveCredentialCommand(IReadOnlyDictionary<string, string?> Fields) : ICommand<Result>;
 
-public sealed record TestConnectionCommand : ICommand<Result>;
+public sealed record TestConnectionCommand : ICommand<Result<VendorAccountInfo>>;
+
+/// <summary>Modalities/plans of the connected vendor, for the school to pick who is a student (tasks 122–125).</summary>
+public sealed record ListVendorCategoriesQuery : IQuery<Result<IReadOnlyList<VendorCategory>>>;
 
 public sealed record UpdateIntegrationSettingsCommand(
     bool ReconciliationEnabled, int? MaxAge, int DeactivationLimitPct, IReadOnlyList<string>? Categories) : ICommand<Result>;
 
-/// <summary>Without <paramref name="Apply"/> only the preview: what the run would do, nothing written but the log.</summary>
-public sealed record RunReconciliationCommand(bool Apply) : ICommand<Result<ReconciliationResultDto>>;
+/// <summary>
+/// Starts a run in the background and returns its id. Without <paramref name="Apply"/> only the preview: what the run
+/// would do, nothing written but the log.
+/// </summary>
+public sealed record RunReconciliationCommand(bool Apply) : ICommand<Result<Guid>>;
+
+/// <summary>Where a background run is: progress while it goes, the result when it ends.</summary>
+public sealed record GetIntegrationRunQuery(Guid RunId) : IQuery<Result<IntegrationRunStateDto>>;
 
 /// <summary>After a blocked run: the school agrees, and the next run applies even above the limit.</summary>
 public sealed record ResumeIntegrationCommand : ICommand<Result>;
@@ -58,7 +67,7 @@ internal sealed class GetSchoolIntegrationHandler(
                 integration.Categories),
             connectors.Find(integration.Vendor) is not null,
             runs.Select(r => new IntegrationRunDto(r.Id, r.Trigger, r.Status, r.Listed, r.Created, r.Deactivated, r.Linked,
-                r.Unchanged, r.Ignored, r.StartedAt)).ToList()));
+                r.Unchanged, r.Ignored, r.Message, r.StartedAt)).ToList()));
     }
 }
 
@@ -110,8 +119,9 @@ internal sealed class SaveCredentialHandler(
                 if (field.Required) return Result.Failure(IntegrationErrors.CredentialFieldMissing);
                 continue;
             }
-            if (field.Kind == "number" && !long.TryParse(value, out _)) return Result.Failure(IntegrationErrors.CredentialFieldMissing);
-            fields[field.Key] = value;
+            if (!field.Accepts(value))
+                return Result.Failure(field.Kind == "url" ? IntegrationErrors.HostNotAllowed : IntegrationErrors.CredentialFieldMissing);
+            fields[field.Key] = field.Kind == "url" ? new Uri(value).GetLeftPart(UriPartial.Authority).ToLowerInvariant() : value;
         }
 
         var credential = new VendorCredential(fields);
@@ -127,16 +137,42 @@ internal sealed class SaveCredentialHandler(
 
 internal sealed class TestConnectionHandler(
     ISchoolIntegrationRepository integrations, ReconciliationService service, IVendorConnectors connectors, ISchoolScope scope)
-    : ICommandHandler<TestConnectionCommand, Result>
+    : ICommandHandler<TestConnectionCommand, Result<VendorAccountInfo>>
 {
-    public async ValueTask<Result> Handle(TestConnectionCommand command, CancellationToken ct)
+    public async ValueTask<Result<VendorAccountInfo>> Handle(TestConnectionCommand command, CancellationToken ct)
     {
-        var integration = await integrations.GetAsync(scope.SchoolId, ct);
-        if (integration is null) return Result.Failure(IntegrationErrors.NotConfigured);
+        var connected = await ConnectedVendor.LoadAsync(integrations, service, connectors, scope.SchoolId, ct);
+        if (connected.IsFailure) return Result.Failure<VendorAccountInfo>(connected.Error);
+        return await connected.Value.Connector.TestAsync(connected.Value.Credential, ct);
+    }
+}
+
+internal sealed class ListVendorCategoriesHandler(
+    ISchoolIntegrationRepository integrations, ReconciliationService service, IVendorConnectors connectors, ISchoolScope scope)
+    : IQueryHandler<ListVendorCategoriesQuery, Result<IReadOnlyList<VendorCategory>>>
+{
+    public async ValueTask<Result<IReadOnlyList<VendorCategory>>> Handle(ListVendorCategoriesQuery query, CancellationToken ct)
+    {
+        var connected = await ConnectedVendor.LoadAsync(integrations, service, connectors, scope.SchoolId, ct);
+        if (connected.IsFailure) return Result.Failure<IReadOnlyList<VendorCategory>>(connected.Error);
+        return await connected.Value.Connector.ListCategoriesAsync(connected.Value.Credential, ct);
+    }
+}
+
+/// <summary>The connector and the decrypted credential of the school's vendor, for a call made right now.</summary>
+internal static class ConnectedVendor
+{
+    public static async Task<Result<(IVendorConnector Connector, VendorCredential Credential)>> LoadAsync(
+        ISchoolIntegrationRepository integrations, ReconciliationService service, IVendorConnectors connectors, Guid schoolId,
+        CancellationToken ct)
+    {
+        var integration = await integrations.GetAsync(schoolId, ct);
+        if (integration is null) return Result.Failure<(IVendorConnector, VendorCredential)>(IntegrationErrors.NotConfigured);
         var credential = await service.LoadCredentialAsync(integration, ct);
-        if (credential.IsFailure) return credential;
-        if (connectors.Find(integration.Vendor) is not { } connector) return Result.Failure(IntegrationErrors.ConnectorUnavailable);
-        return await connector.TestAsync(credential.Value, ct) is { IsFailure: true } ? Result.Failure(IntegrationErrors.VendorUnavailable) : Result.Success();
+        if (credential.IsFailure) return Result.Failure<(IVendorConnector, VendorCredential)>(credential.Error);
+        if (connectors.Find(integration.Vendor) is not { } connector)
+            return Result.Failure<(IVendorConnector, VendorCredential)>(IntegrationErrors.ConnectorUnavailable);
+        return Result.Success((connector, credential.Value));
     }
 }
 
@@ -155,11 +191,30 @@ internal sealed class UpdateIntegrationSettingsHandler(ISchoolIntegrationReposit
     }
 }
 
-internal sealed class RunReconciliationHandler(ReconciliationService service, ISchoolScope scope)
-    : ICommandHandler<RunReconciliationCommand, Result<ReconciliationResultDto>>
+internal sealed class RunReconciliationHandler(
+    ISchoolIntegrationRepository integrations, IVendorConnectors connectors, IIntegrationRuns runs, ISchoolScope scope,
+    ITenantContext tenant) : ICommandHandler<RunReconciliationCommand, Result<Guid>>
 {
-    public async ValueTask<Result<ReconciliationResultDto>> Handle(RunReconciliationCommand command, CancellationToken ct)
-        => await service.RunAsync(scope.SchoolId, command.Apply ? RunTriggers.Manual : RunTriggers.Preview, ct);
+    public async ValueTask<Result<Guid>> Handle(RunReconciliationCommand command, CancellationToken ct)
+    {
+        // What can be told right away is told right away; the rest is the outcome of the run.
+        var integration = await integrations.GetAsync(scope.SchoolId, ct);
+        if (integration is null) return Result.Failure<Guid>(IntegrationErrors.NotConfigured);
+        if (command.Apply && integration.Status == IntegrationStatus.Paused) return Result.Failure<Guid>(IntegrationErrors.Paused);
+        if (!integration.HasCredential) return Result.Failure<Guid>(IntegrationErrors.CredentialMissing);
+        if (integration.Categories.Count == 0) return Result.Failure<Guid>(IntegrationErrors.CategoriesRequired);
+        if (connectors.Find(integration.Vendor) is null) return Result.Failure<Guid>(IntegrationErrors.ConnectorUnavailable);
+        return runs.Start(tenant.TenantId, scope.SchoolId, command.Apply ? RunTriggers.Manual : RunTriggers.Preview);
+    }
+}
+
+internal sealed class GetIntegrationRunHandler(IIntegrationRuns runs, ISchoolScope scope, ITenantContext tenant)
+    : IQueryHandler<GetIntegrationRunQuery, Result<IntegrationRunStateDto>>
+{
+    public ValueTask<Result<IntegrationRunStateDto>> Handle(GetIntegrationRunQuery query, CancellationToken ct)
+        => ValueTask.FromResult(runs.Find(tenant.TenantId, scope.SchoolId, query.RunId) is { } run
+            ? Result.Success(run)
+            : Result.Failure<IntegrationRunStateDto>(IntegrationErrors.RunNotFound));
 }
 
 internal sealed class ResumeIntegrationHandler(ISchoolIntegrationRepository integrations, ISchoolScope scope, TimeProvider clock)

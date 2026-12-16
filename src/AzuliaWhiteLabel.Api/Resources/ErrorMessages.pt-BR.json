@@ -148,5 +148,18 @@
   "Integration.CategoriesInvalid": "Revise as modalidades: até 100, com até 120 caracteres cada.",
   "Integration.Paused": "A integração está pausada. Revise a última rodada e retome a integração.",
   "Integration.NotPaused": "A integração não está pausada.",
-  "Integration.VendorUnavailable": "Não foi possível falar com o sistema. Confira a credencial e tente novamente."
+  "Integration.VendorUnavailable": "O sistema não respondeu agora (fora do ar ou lento). Nada foi aplicado; tente de novo mais tarde.",
+  "Integration.VendorRejected": "O sistema recusou a credencial. Confira os dados copiados do painel e se a chave está ativa.",
+  "Integration.VendorForbidden": "A credencial não tem permissão para uma das consultas. Libere as permissões de leitura de clientes, contratos e modalidades no painel do sistema.",
+  "Integration.VendorRateLimited": "O sistema recusou por limite de requisições. Tente de novo em alguns minutos; se persistir, confira a cota do plano.",
+  "Integration.VendorNotFound": "O sistema não reconheceu um dos endereços consultados. O recurso pode não estar liberado no plano da academia.",
+  "Integration.VendorRequestRejected": "O sistema recusou os parâmetros da consulta. Nada foi aplicado; avise o suporte.",
+  "Integration.VendorBadResponse": "O sistema respondeu num formato inesperado. Nada foi aplicado; avise o suporte.",
+  "Integration.VendorTooLarge": "A listagem do sistema passou do tamanho máximo e foi interrompida. Nada foi aplicado; avise o suporte.",
+  "Integration.HostNotAllowed": "O endereço da API precisa ser um endereço oficial do sistema (https).",
+  "Integration.CategoriesRequired": "Escolha ao menos uma modalidade ou plano antes de trazer os alunos.",
+  "Integration.CategoryNotFound": "Uma modalidade escolhida não existe mais no sistema. Atualize a lista e salve a seleção de novo.",
+  "Integration.EmptyScope": "Ninguém foi encontrado nas modalidades escolhidas. Confira a seleção: nada foi aplicado.",
+  "Integration.RunInProgress": "Já existe uma rodada em andamento para esta escola. Aguarde ela terminar.",
+  "Integration.RunNotFound": "Rodada não encontrada. Ela pode ter sido interrompida por uma atualização do servidor; rode de novo."
 }
