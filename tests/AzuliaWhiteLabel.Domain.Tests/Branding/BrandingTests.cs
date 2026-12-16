@@ -52,6 +52,25 @@ public class BrandingTests
         Assert.Equal(BrandingErrors.PrimaryContrastTooLow, result.Error);
     }
 
+    [Fact]
+    public void Sidebar_text_is_derived_from_the_background_when_not_chosen()
+    {
+        var branding = NewBranding();
+
+        var result = branding.UpdateSidebar(Color("#0b3d91"), null, Now);
+
+        Assert.True(result.IsSuccess);
+        Assert.Null(branding.SidebarForeground);
+        Assert.Equal("#ffffff", branding.EffectiveSidebarForeground!.Value);
+    }
+
+    [Theory]
+    [InlineData("#0b3d91", "#1e3a8a")]
+    [InlineData(null, "#eeeeee")]
+    public void Sidebar_text_without_contrast_over_the_background_is_refused(string? background, string text)
+        => Assert.Equal(BrandingErrors.SidebarContrastTooLow,
+            NewBranding().UpdateSidebar(background is null ? null : Color(background), Color(text), Now).Error);
+
     [Theory]
     [InlineData("<b>Pro</b>")]
     [InlineData("{term:student}")]

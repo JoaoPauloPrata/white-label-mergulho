@@ -23,15 +23,17 @@ internal sealed class TenantBrandingRepository(DbSession session, ITenantContext
         const string sql = """
             insert into tenant_branding
                 (tenant_id, product_name, primary_color, primary_foreground, accent_color, accent_foreground, radius,
-                 font, logo_path, favicon_path, login_image_path, module_labels, terms, version, updated_at)
+                 font, sidebar_color, sidebar_foreground, logo_path, favicon_path, login_image_path, module_labels,
+                 terms, version, updated_at)
             values
                 (@TenantId, @ProductName, @PrimaryColor, @PrimaryForeground, @AccentColor, @AccentForeground, @Radius,
-                 @Font, @LogoPath, @FaviconPath, @LoginImagePath, cast(@ModuleLabels as jsonb), cast(@Terms as jsonb),
+                 @Font, @SidebarColor, @SidebarForeground, @LogoPath, @FaviconPath, @LoginImagePath, cast(@ModuleLabels as jsonb), cast(@Terms as jsonb),
                  @Version, @UpdatedAt)
             on conflict (tenant_id) do update set
                 product_name = excluded.product_name, primary_color = excluded.primary_color,
                 primary_foreground = excluded.primary_foreground, accent_color = excluded.accent_color,
                 accent_foreground = excluded.accent_foreground, radius = excluded.radius, font = excluded.font,
+                sidebar_color = excluded.sidebar_color, sidebar_foreground = excluded.sidebar_foreground,
                 logo_path = excluded.logo_path, favicon_path = excluded.favicon_path,
                 login_image_path = excluded.login_image_path, module_labels = excluded.module_labels,
                 terms = excluded.terms, version = excluded.version, updated_at = excluded.updated_at;
@@ -49,7 +51,8 @@ internal static class BrandingRows
     {
         const string sql = """
             select tenant_id, product_name, primary_color, primary_foreground, accent_color, accent_foreground, radius,
-                   font, logo_path, favicon_path, login_image_path, module_labels::text as module_labels,
+                   font, sidebar_color, sidebar_foreground, logo_path, favicon_path, login_image_path,
+                   module_labels::text as module_labels,
                    terms::text as terms, version, updated_at
             from tenant_branding where tenant_id = @TenantId;
             """;
@@ -72,6 +75,8 @@ internal sealed class BrandingRow
     public string? AccentForeground { get; init; }
     public string Radius { get; init; } = "medium";
     public string Font { get; init; } = "system";
+    public string? SidebarColor { get; init; }
+    public string? SidebarForeground { get; init; }
     public string? LogoPath { get; init; }
     public string? FaviconPath { get; init; }
     public string? LoginImagePath { get; init; }
@@ -101,7 +106,10 @@ internal sealed class BrandingRow
             PrimaryForeground is null ? null : HexColor.Restore(PrimaryForeground),
             AccentColor is null ? null : HexColor.Restore(AccentColor),
             AccentForeground is null ? null : HexColor.Restore(AccentForeground),
-            DbEnum.Parse<RadiusPreset>(Radius), Font, Version, UpdatedAt, labels, terms, assets);
+            DbEnum.Parse<RadiusPreset>(Radius), Font,
+            SidebarColor is null ? null : HexColor.Restore(SidebarColor),
+            SidebarForeground is null ? null : HexColor.Restore(SidebarForeground),
+            Version, UpdatedAt, labels, terms, assets);
     }
 
     public static BrandingRow FromDomain(TenantBranding b) => new()
@@ -114,6 +122,8 @@ internal sealed class BrandingRow
         AccentForeground = b.AccentForeground?.Value,
         Radius = DbEnum.Format(b.Radius),
         Font = b.Font,
+        SidebarColor = b.SidebarColor?.Value,
+        SidebarForeground = b.SidebarForeground?.Value,
         LogoPath = b.Assets.GetValueOrDefault(BrandAsset.Logo),
         FaviconPath = b.Assets.GetValueOrDefault(BrandAsset.Favicon),
         LoginImagePath = b.Assets.GetValueOrDefault(BrandAsset.LoginImage),

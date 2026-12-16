@@ -18,6 +18,8 @@ public sealed record UpdateBrandingCommand(
     string? AccentColor,
     string? Radius,
     string? Font,
+    string? SidebarColor,
+    string? SidebarForeground,
     IReadOnlyDictionary<string, string?>? ModuleLabels,
     IReadOnlyDictionary<string, TermDto?>? Terms) : ICommand<Result>;
 
@@ -31,6 +33,10 @@ internal sealed class UpdateBrandingHandler(
         if (primary.IsFailure) return primary;
         var accent = OptionalColor(command.AccentColor);
         if (accent.IsFailure) return accent;
+        var sidebar = OptionalColor(command.SidebarColor);
+        if (sidebar.IsFailure) return sidebar;
+        var sidebarForeground = OptionalColor(command.SidebarForeground);
+        if (sidebarForeground.IsFailure) return sidebarForeground;
 
         if (!TryParseEnum<RadiusPreset>(command.Radius ?? "medium", out var radius))
             return Result.Failure(GeneralErrors.ValidationFailed);
@@ -55,6 +61,8 @@ internal sealed class UpdateBrandingHandler(
         var branding = await repository.GetAsync(ct);
 
         var result = branding.UpdateIdentity(command.ProductName, primary.Value, accent.Value, radius, command.Font, now);
+        if (result.IsFailure) return result;
+        result = branding.UpdateSidebar(sidebar.Value, sidebarForeground.Value, now);
         if (result.IsFailure) return result;
         result = branding.SetModuleLabels(labels, now);
         if (result.IsFailure) return result;

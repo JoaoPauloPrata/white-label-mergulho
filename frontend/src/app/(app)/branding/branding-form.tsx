@@ -8,13 +8,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { createBrowserApiClient } from "@/lib/api/browser"
-import type { Branding, Gender, ModuleKey, Term, TermKey, Theme } from "@/lib/branding"
+import { sidebarVars, type Branding, type Gender, type ModuleKey, type Term, type TermKey, type Theme } from "@/lib/branding"
 import { renderTerms } from "@/lib/vocabulary"
 import { messages } from "@/messages/pt-BR"
 import { AssetField } from "./asset-field"
 
 const text = messages.branding
 const HEX = /^#[0-9a-fA-F]{6}$/
+// Same values as the API domain (TenantBranding): default sidebar background and the AA minimum.
+const DEFAULT_SIDEBAR = "#fafafa"
+const MIN_TEXT_CONTRAST = 4.5
 const MODULE_KEYS: ModuleKey[] = [
   "dashboard",
   "students",
@@ -40,6 +43,8 @@ export function BrandingForm({ branding }: { branding: Branding }) {
   const [productName, setProductName] = useState(overrides.productName ?? "")
   const [primary, setPrimary] = useState(branding.theme.primary ?? "")
   const [accent, setAccent] = useState(branding.theme.accent ?? "")
+  const [sidebar, setSidebar] = useState(branding.theme.sidebar ?? "")
+  const [sidebarForeground, setSidebarForeground] = useState(overrides.sidebarForeground ?? "")
   const [radius, setRadius] = useState<Theme["radius"]>(branding.theme.radius)
   const [labels, setLabels] = useState<Record<string, string>>(() =>
     Object.fromEntries(MODULE_KEYS.map((k) => [k, overrides.moduleLabels[k] ?? ""])),
@@ -55,6 +60,13 @@ export function BrandingForm({ branding }: { branding: Branding }) {
     TERM_KEYS.map((k) => [k, terms[k].singular.trim() && terms[k].plural.trim() ? terms[k] : overrides.defaultTerms[k]]),
   ) as Record<TermKey, Term>
 
+  const validSidebar = HEX.test(sidebar) ? sidebar.toLowerCase() : null
+  const validSidebarForeground = HEX.test(sidebarForeground) ? sidebarForeground.toLowerCase() : null
+  // Same rule the API applies on save; shown early so the admin does not wait for the error.
+  const sidebarContrastTooLow =
+    !!validSidebarForeground &&
+    contrast(validSidebarForeground, validSidebar ?? DEFAULT_SIDEBAR) < MIN_TEXT_CONTRAST
+
   async function submit(event: FormEvent) {
     event.preventDefault()
     setSaving(true)
@@ -64,6 +76,8 @@ export function BrandingForm({ branding }: { branding: Branding }) {
       productName: productName.trim() || null,
       primaryColor: primary || null,
       accentColor: accent || null,
+      sidebarColor: sidebar || null,
+      sidebarForeground: sidebarForeground || null,
       radius,
       font: branding.theme.font,
       moduleLabels: labels,
@@ -104,6 +118,15 @@ export function BrandingForm({ branding }: { branding: Branding }) {
             </Field>
             <ColorField id="primary" label={text.primaryColor} help={text.primaryColorHelp} value={primary} onChange={setPrimary} />
             <ColorField id="accent" label={text.accentColor} help={text.accentColorHelp} value={accent} onChange={setAccent} />
+            <ColorField id="sidebar" label={text.sidebarColor} help={text.sidebarColorHelp} value={sidebar} onChange={setSidebar} />
+            <ColorField
+              id="sidebarForeground"
+              label={text.sidebarForeground}
+              help={text.sidebarForegroundHelp}
+              value={sidebarForeground}
+              onChange={setSidebarForeground}
+              error={sidebarContrastTooLow ? text.sidebarContrastTooLow : undefined}
+            />
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 text-sm font-medium">{text.radius}</legend>
               <div className="flex flex-wrap gap-2">
@@ -206,6 +229,9 @@ export function BrandingForm({ branding }: { branding: Branding }) {
           primary={HEX.test(primary) ? primary.toLowerCase() : null}
           accent={HEX.test(accent) ? accent.toLowerCase() : null}
           radius={radius}
+          sidebar={validSidebar}
+          sidebarForeground={validSidebarForeground ?? (validSidebar ? readableOn(validSidebar) : null)}
+          logo={branding.assets.logo}
           example={renderTerms(text.previewExample, previewTerms)}
         />
         <Card>
@@ -234,12 +260,13 @@ function Field({ id, label, help, children }: { id: string; label: string; help?
   )
 }
 
-function ColorField({ id, label, help, value, onChange }: {
+function ColorField({ id, label, help, value, onChange, error }: {
   id: string
   label: string
   help: string
   value: string
   onChange: (value: string) => void
+  error?: string
 }) {
   return (
     <Field id={id} label={label} help={help}>
@@ -259,8 +286,8 @@ function ColorField({ id, label, help, value, onChange }: {
           maxLength={7}
           spellCheck={false}
           aria-label={messages.branding.colorHex.replace("{field}", label)}
-          aria-describedby={`${id}-help`}
-          aria-invalid={value !== "" && !HEX.test(value)}
+          aria-describedby={error ? `${id}-help ${id}-error` : `${id}-help`}
+          aria-invalid={(value !== "" && !HEX.test(value)) || !!error}
           className="h-11 w-32 font-mono text-base"
         />
         {value && (
@@ -269,16 +296,24 @@ function ColorField({ id, label, help, value, onChange }: {
           </Button>
         )}
       </div>
+      {error && (
+        <p id={`${id}-error`} role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </Field>
   )
 }
 
 /** Scoped preview: the CSS variables are set only on this box, with validated hex values. */
-function Preview({ productName, primary, accent, radius, example }: {
+function Preview({ productName, primary, accent, radius, sidebar, sidebarForeground, logo, example }: {
   productName: string
   primary: string | null
   accent: string | null
   radius: Theme["radius"]
+  sidebar: string | null
+  sidebarForeground: string | null
+  logo: string | null
   example: string
 }) {
   const style: Record<string, string> = {
@@ -292,6 +327,7 @@ function Preview({ productName, primary, accent, radius, example }: {
     style["--secondary"] = accent
     style["--secondary-foreground"] = readableOn(accent)
   }
+  Object.assign(style, sidebarVars(sidebar, sidebarForeground))
 
   return (
     <Card style={style as React.CSSProperties}>
@@ -305,17 +341,43 @@ function Preview({ productName, primary, accent, radius, example }: {
           <Button type="button" className="h-11">{messages.branding.previewButton}</Button>
           <Button type="button" variant="secondary" className="h-11">{messages.branding.previewSecondary}</Button>
         </div>
+        <div aria-hidden className="overflow-hidden rounded-md border bg-sidebar text-sidebar-foreground">
+          <div className="flex h-20 items-center justify-center border-b border-sidebar-border px-3">
+            {logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logo} alt="" className="max-h-14 w-auto max-w-full object-contain" />
+            ) : (
+              <span className="line-clamp-2 text-center font-heading text-lg leading-tight font-semibold">
+                {productName}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-col gap-1 p-2 text-sm">
+            <span className="rounded-md bg-sidebar-accent px-2 py-2 font-medium text-sidebar-accent-foreground">
+              {messages.branding.previewSidebarActive}
+            </span>
+            <span className="px-2 py-2">{messages.branding.previewSidebarItem}</span>
+          </div>
+        </div>
       </CardContent>
     </Card>
   )
 }
 
-// Same rule as the API (TenantBranding.ReadableTextOn): the API recomputes and validates on save.
-function readableOn(hex: string): string {
+// Same rules as the API (HexColor / TenantBranding.ReadableTextOn): the API recomputes and validates on save.
+function luminance(hex: string): number {
   const channel = (i: number) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
   }
-  const l = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
-  return (1.05) / (l + 0.05) >= (l + 0.05) / 0.05 ? "#ffffff" : "#000000"
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+}
+
+function contrast(a: string, b: string): number {
+  const [x, y] = [luminance(a), luminance(b)]
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}
+
+function readableOn(hex: string): string {
+  return contrast(hex, "#ffffff") >= contrast(hex, "#000000") ? "#ffffff" : "#000000"
 }

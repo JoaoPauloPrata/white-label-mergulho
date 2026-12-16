@@ -26,6 +26,9 @@ public sealed class TenantBranding
     /// </summary>
     public const double MinimumPrimaryOnBackground = 3.0;
 
+    /// <summary>Background of the neutral sidebar (globals.css <c>--sidebar</c>), used when only the text color is set.</summary>
+    public static readonly HexColor DefaultSidebarBackground = HexColor.Restore("#fafafa");
+
     private readonly Dictionary<ModuleKey, string> _moduleLabels = [];
     private readonly Dictionary<TermKey, Term> _terms = [];
     private readonly Dictionary<BrandAsset, string> _assets = [];
@@ -43,6 +46,16 @@ public sealed class TenantBranding
     public HexColor? AccentForeground { get; private set; }
     public RadiusPreset Radius { get; private set; } = RadiusPreset.Medium;
     public string Font { get; private set; } = BrandingCatalog.AllowedFonts[0];
+
+    /// <summary>Sidebar background. Null: the neutral default.</summary>
+    public HexColor? SidebarColor { get; private set; }
+
+    /// <summary>Sidebar text color chosen by the tenant. Null: derived from the background.</summary>
+    public HexColor? SidebarForeground { get; private set; }
+
+    /// <summary>The text color the sidebar uses: the chosen one, or white/black over the chosen background.</summary>
+    public HexColor? EffectiveSidebarForeground
+        => SidebarForeground ?? (SidebarColor is null ? null : ReadableTextOn(SidebarColor));
 
     /// <summary>Incremented on every change; caches key on it.</summary>
     public int Version { get; private set; }
@@ -67,7 +80,8 @@ public sealed class TenantBranding
 
     // Persistence only: rebuilds the aggregate from stored state without re-running invariants.
     public static TenantBranding Restore(Guid tenantId, string? productName, HexColor? primary, HexColor? primaryForeground,
-        HexColor? accent, HexColor? accentForeground, RadiusPreset radius, string font, int version, DateTimeOffset updatedAt,
+        HexColor? accent, HexColor? accentForeground, RadiusPreset radius, string font, HexColor? sidebar,
+        HexColor? sidebarForeground, int version, DateTimeOffset updatedAt,
         IReadOnlyDictionary<ModuleKey, string> moduleLabels, IReadOnlyDictionary<TermKey, Term> terms,
         IReadOnlyDictionary<BrandAsset, string> assets)
     {
@@ -81,6 +95,8 @@ public sealed class TenantBranding
             AccentForeground = accentForeground,
             Radius = radius,
             Font = font,
+            SidebarColor = sidebar,
+            SidebarForeground = sidebarForeground,
             Version = version,
             UpdatedAt = updatedAt
         };
@@ -117,6 +133,24 @@ public sealed class TenantBranding
         AccentForeground = accentForeground;
         Radius = radius;
         Font = chosenFont;
+        Touch(now);
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// Sidebar colors. The text must reach AA over the background (the chosen one or the neutral default); without
+    /// a chosen text color, white or black is picked over the background.
+    /// </summary>
+    public Result UpdateSidebar(HexColor? background, HexColor? foreground, DateTimeOffset now)
+    {
+        var text = foreground ?? (background is null ? null : ReadableTextOn(background));
+        if (background is not null && text is null)
+            return Result.Failure(BrandingErrors.SidebarContrastTooLow);
+        if (text is not null && text.ContrastWith(background ?? DefaultSidebarBackground) < MinimumTextContrast)
+            return Result.Failure(BrandingErrors.SidebarContrastTooLow);
+
+        SidebarColor = background;
+        SidebarForeground = foreground;
         Touch(now);
         return Result.Success();
     }
