@@ -39,16 +39,20 @@ public sealed record BrandingDto(
     IReadOnlyDictionary<string, TermDto> Terms,
     BrandingOverridesDto Overrides);
 
+/// <param name="SidebarForeground">Text color the sidebar uses (chosen or derived from <paramref name="Sidebar"/>).</param>
 public sealed record ThemeDto(
-    string? Primary, string? PrimaryForeground, string? Accent, string? AccentForeground, string Radius, string Font);
+    string? Primary, string? PrimaryForeground, string? Accent, string? AccentForeground, string Radius, string Font,
+    string? Sidebar, string? SidebarForeground);
 
 public sealed record BrandAssetsDto(string? Logo, string? Favicon, string? LoginImage);
 
 /// <param name="Gender">"masculine" or "feminine".</param>
 public sealed record TermDto(string Singular, string Plural, string Gender);
 
+/// <param name="SidebarForeground">Sidebar text color chosen by the tenant; null when derived from the background.</param>
 public sealed record BrandingOverridesDto(
     string? ProductName,
+    string? SidebarForeground,
     IReadOnlyDictionary<string, string> ModuleLabels,
     IReadOnlyDictionary<string, TermDto> Terms,
     IReadOnlyList<string> AllowedFonts,

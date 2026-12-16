@@ -77,6 +77,24 @@ public sealed class BrandingTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Sidebar_colors_are_saved_and_the_text_is_derived_when_not_chosen()
+    {
+        var (host, admin) = await TenantWithAdminAsync("Rede Azul");
+        var client = _factory.ClientFor(host, admin);
+
+        var response = await client.PutAsJsonAsync("/api/tenant/branding", new { sidebarColor = "#0B3D91" });
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        var branding = (await GetTenantAsync(host)).Branding;
+        Assert.Equal(("#0b3d91", "#ffffff", null), (branding.Theme.Sidebar, branding.Theme.SidebarForeground,
+            branding.Overrides.SidebarForeground));
+
+        await AssertCodeAsync(
+            await client.PutAsJsonAsync("/api/tenant/branding", new { sidebarColor = "#0b3d91", sidebarForeground = "#1e3a8a" }),
+            HttpStatusCode.BadRequest, "Branding.SidebarContrastTooLow");
+    }
+
+    [Fact]
     public async Task Error_messages_use_the_vocabulary_of_the_tenant()
     {
         var (host, admin) = await TenantWithAdminAsync("Rede Azul");

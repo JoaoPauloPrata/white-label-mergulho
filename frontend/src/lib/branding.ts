@@ -7,6 +7,9 @@ export type Theme = {
   accentForeground: string | null
   radius: "square" | "medium" | "rounded"
   font: string
+  sidebar: string | null
+  /** Text color the sidebar uses: chosen by the tenant or derived from `sidebar`. */
+  sidebarForeground: string | null
 }
 
 export type Gender = "masculine" | "feminine"
@@ -53,6 +56,8 @@ export type Branding = {
   terms: Record<TermKey, Term>
   overrides: {
     productName: string | null
+    /** Sidebar text color chosen by the tenant; null when derived from the background. */
+    sidebarForeground: string | null
     moduleLabels: Partial<Record<ModuleKey, string>>
     terms: Partial<Record<TermKey, Term>>
     allowedFonts: string[]
@@ -88,10 +93,33 @@ export function themeCss(theme: Theme): string {
   )
   color(theme.accent, "--secondary")
   color(theme.accentForeground, "--secondary-foreground")
+  Object.assign(vars, sidebarVars(theme.sidebar, theme.sidebarForeground))
   vars["--radius"] = RADIUS[theme.radius] ?? RADIUS.medium
 
   const body = Object.entries(vars)
     .map(([key, value]) => `${key}:${value}`)
     .join(";")
   return `:root{${body}}`
+}
+
+/**
+ * Sidebar tokens from its two colors. Hover/active backgrounds and borders are the text color mixed into the
+ * background, so they follow any pair the tenant picks. The focus ring uses the text color: the primary may
+ * vanish over a colored sidebar.
+ */
+export function sidebarVars(background: string | null, foreground: string | null): Record<string, string> {
+  const bg = background && HEX.test(background) ? background : null
+  const fg = foreground && HEX.test(foreground) ? foreground : null
+  const vars: Record<string, string> = {}
+  if (fg) {
+    vars["--sidebar-foreground"] = fg
+    vars["--sidebar-accent-foreground"] = fg
+  }
+  if (bg && fg) {
+    vars["--sidebar"] = bg
+    vars["--sidebar-accent"] = `color-mix(in oklab, ${fg} 16%, ${bg})`
+    vars["--sidebar-border"] = `color-mix(in oklab, ${fg} 18%, ${bg})`
+    vars["--sidebar-ring"] = fg
+  }
+  return vars
 }
