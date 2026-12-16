@@ -31,4 +31,5 @@ Nenhum.
 
 ## Notas de execução
 
-_Preencher durante a execução._
+- 2026-12-15 (decisão do usuário): a credencial é individual por escola; cada cliente gera a sua no painel do
+  sistema (Pacto, EVO, Tecnofit, Next Fit) e cadastra aqui. Não haverá credencial central da plataforma.

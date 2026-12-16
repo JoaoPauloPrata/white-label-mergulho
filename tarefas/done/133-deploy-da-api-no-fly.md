@@ -6,9 +6,9 @@
 | Escopo | Técnica (pedido do usuário 2026-12-15: API no Fly com custo mínimo e deploy a cada push na `main`); parte da 140 |
 | Depende de | 132 |
 | Ref. Azulia | `reference/azulia-integracao-evo/fly.toml` e `Dockerfile` |
-| Branch | `feat/005-auth-session` |
+| Branch | `feat/005-auth-session`, `fix/fly-forwarded-headers` |
 | Início | 2026-12-15 |
-| Conclusão | — |
+| Conclusão | 2026-12-15 |
 
 ## Objetivo
 
@@ -46,19 +46,22 @@ A API roda no Fly.io pelo menor custo que funciona, e todo push na `main` testa 
 - Workflow: job `test` (suíte inteira, com Testcontainers no runner) e job `deploy` (`flyctl deploy --remote-only
   --ha=false`), só para mudanças em `src/`, `Dockerfile`, `fly.toml` e afins. Só passa a valer quando o arquivo
   chegar à `main`.
-- Pendente para quando o frontend for publicado (140): `Cors__AllowedOrigins__N` e `ReverseProxy:KnownProxies`
-  (o proxy do Fly chega por IP privado; sem confiar nele, o `X-Forwarded-Host` do Next.js é ignorado e o tenant não
-  é resolvido pelo host do cliente).
 - 2026-12-15: primeiro deploy feito daqui (`flyctl deploy --remote-only --ha=false`) com os 5 segredos que o usuário
   definiu (`ConnectionStrings__Database`, `Auth__ServiceKey`, `Files__SigningKey`, `Storage__AccessKeyId`,
   `Storage__SecretAccessKey`). A alocação automática de IPs falhou no primeiro deploy; IPv6 e IPv4 compartilhado
   (grátis) alocados com `flyctl ips`. `https://azulia-whitelabel-api.fly.dev/health` responde `Healthy`.
   Máquina movida para `sjc` com `flyctl machine clone` + `destroy`.
-- Parado aqui: falta ver a action rodar de verdade (teste + deploy) no primeiro push na `main`, depois do merge desta
-  branch. Então a tarefa vai para `done`.
+- 2026-12-15: merge da `feat/005-auth-session` na `main`; a action rodou sozinha no push: testes (2 min) e deploy
+  (1 min) verdes (run 49701357105). Actions `checkout` e `setup-dotnet` atualizadas para v5 (Node 24; a v4 dava aviso
+  de Node 20 descontinuado).
+- 2026-12-15: o proxy do Fly chega à máquina por `172.16.x.x` (visto em `/proc/net/tcp` da máquina) e a API só
+  confiava em IPs exatos: o `X-Forwarded-Host` do Next.js era ignorado e todo host respondia "cliente não
+  encontrado". A API passou a aceitar faixas em `ReverseProxy:KnownNetworks` e o `fly.toml` confia em
+  `172.16.0.0/16`.
 
 ## Resumo
 
 API em produção no Fly.io (`azulia-whitelabel-api`, uma `shared-cpu-1x` de 256 MB sempre ligada, região `sjc`),
 com imagem Docker e deploy pelo GitHub Actions a cada push na `main` que mexe na API, depois da suíte de testes.
-CORS e proxy confiável ficam para a publicação do frontend (140).
+O proxy do Fly é confiável para o `X-Forwarded-Host`; CORS não é usado (o navegador chama a API pelo próprio host,
+via rewrite do Next.js).

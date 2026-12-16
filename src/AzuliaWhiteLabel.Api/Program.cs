@@ -28,12 +28,15 @@ builder.Services.AddScoped<RequestSchoolScope>();
 builder.Services.AddScoped<ISchoolScope>(sp => sp.GetRequiredService<RequestSchoolScope>());
 
 // The frontend (Next.js) proxies /api on each client's host and sends that host in X-Forwarded-Host.
-// Forwarded headers are honored only from trusted proxies: loopback by default, plus ReverseProxy:KnownProxies.
+// Forwarded headers are honored only from trusted proxies: loopback by default, plus ReverseProxy:KnownProxies (single
+// addresses) and ReverseProxy:KnownNetworks (CIDR ranges, e.g. the Fly.io proxy, which connects from its private network).
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
     foreach (var proxy in builder.Configuration.GetSection("ReverseProxy:KnownProxies").Get<string[]>() ?? [])
         options.KnownProxies.Add(IPAddress.Parse(proxy));
+    foreach (var network in builder.Configuration.GetSection("ReverseProxy:KnownNetworks").Get<string[]>() ?? [])
+        options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
 });
 
 var errorMessages = ErrorMessageCatalog.Load();
