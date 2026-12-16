@@ -49,3 +49,8 @@ Nenhum.
 - Parado aqui: (1) revisão responsiva de todas as telas, que precisa navegar logado (não foi feita); (2) critérios de
   aceite — instalar no Android (Chrome) e no desktop e rodar o Lighthouse — só depois do deploy. O Lighthouse 12
   tirou a categoria PWA; a checagem vira o painel Application do Chrome (manifest e instalabilidade).
+- 2026-12-16 (revisão responsiva, parcial; branch `fix/schedule-sidebar-overlap`): na agenda, arrastar a grade para o
+  lado rolava a página toda e a coluna de horários (sticky, `z-10`) passava por cima da barra lateral (também `z-10`).
+  `SidebarInset` ganhou `min-w-0` (só o contêiner com `overflow-x-auto` rola; vale para painéis, relatório de
+  frequência e integrações) e a grade da agenda ganhou `isolate` (o `z-index` da coluna fica preso a ela).
+  Typecheck e lint verdes; não conferido no navegador logado.

@@ -191,7 +191,7 @@ export function AppShell({
             })}
           </SidebarContent>
         </Sidebar>
-        <SidebarInset>
+        <SidebarInset className="min-w-0">
           <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background px-2 sm:px-4">
             <SidebarTrigger className="size-11" aria-label={messages.shell.openMenu} />
             <div className="min-w-0 flex-1">
