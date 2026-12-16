@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Área | Implantação |
-| Escopo | Técnica (decisão do usuário 2026-12-15: storage na Cloudflare, conta Reino de Azulia) |
+| Escopo | Técnica (decisão do usuário 2026-12-15: storage na Cloudflare; conta pessoal joao@prata.dev, sem acesso à conta Reino de Azulia) |
 | Depende de | 011 |
 | Ref. Azulia | — |
 | Branch | `feat/005-auth-session` |
@@ -20,8 +20,8 @@ bucket privado do Cloudflare R2, no lugar do Supabase Storage.
 - [x] Provedor `R2FileStorage` (API S3 do R2, `AWSSDK.S3`) implementando `IFileStorage`
 - [x] Configuração `Storage__Provider=R2` com conta, chave de acesso e bucket; remover o provedor do Supabase
 - [x] Teste de integração do provedor contra um servidor S3 em container
-- [ ] Ativar o R2 na conta Reino de Azulia (painel da Cloudflare; a API recusa com "Please enable R2")
-- [ ] Criar o bucket privado pelo MCP da Cloudflare
+- [x] Ativar o R2 na conta (painel da Cloudflare)
+- [x] Criar o bucket privado pelo MCP da Cloudflare
 - [ ] Gerar o token de API do R2 (leitura e escrita só nesse bucket) e configurar a API de produção
 - [ ] Conferir upload e leitura com o bucket real
 
@@ -41,6 +41,10 @@ bucket privado do Cloudflare R2, no lugar do Supabase Storage.
 - Teste: `tests/AzuliaWhiteLabel.Api.Tests/Storage/R2StorageTests.cs`, com Adobe S3Mock (a MinIO deixou de publicar
   imagens no Docker Hub). Sobe a API com o provedor R2 e faz upload, leitura e exclusão do logo. Por ser HTTP, o
   caminho sem hash do corpo (só HTTPS) fica para a conferência com o bucket real.
-- Parado aqui: o R2 não está ativado na conta Reino de Azulia (`358d67ee3dfd206f22324938aac7bda0`). Ativar exige
-  aceitar o plano no painel, o que a API não faz. Nome previsto do bucket: `azulia-whitelabel-files`, com location
-  hint `enam` (não há hint para a América do Sul; a leste dos EUA é a mais próxima do Brasil).
+- A conta prevista era a Reino de Azulia (`358d67ee3dfd206f22324938aac7bda0`), mas o usuário não tem acesso a ela
+  para ativar o R2. Decisão do usuário (2026-12-15): usar a conta pessoal `joao@prata.dev`
+  (`ffaaa7c6dbfd6555acf43b060ba75d98`).
+- 2026-12-15: bucket `azulia-whitelabel-files` criado pelo MCP, location hint `enam` (não há hint para a América do
+  Sul; a leste dos EUA é a mais próxima do Brasil), classe Standard. Privado: subdomínio `r2.dev` desligado e sem
+  domínio próprio.
+- Parado aqui: falta o token de API do R2 e a configuração da API; a chave secreta não passa pela conversa.
