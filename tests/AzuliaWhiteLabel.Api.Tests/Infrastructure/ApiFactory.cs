@@ -22,6 +22,9 @@ public sealed class ApiFactory(PostgresFixture postgres) : WebApplicationFactory
         // local .env from pointing the tests at a real database (DotEnv never overrides).
         Environment.SetEnvironmentVariable("ConnectionStrings__Database", postgres.ConnectionString);
         Environment.SetEnvironmentVariable("RateLimits__CodeAttempts", "100000"); // every test request shares one client
+        // Local disk unless the test chose a provider (R2StorageTests), so a local .env never reaches the real bucket.
+        if (Environment.GetEnvironmentVariable("Storage__Provider") is null)
+            Environment.SetEnvironmentVariable("Storage__Provider", "Local");
         builder.UseEnvironment("Development");
 
         // Trust the test signing key instead of the Supabase project's keys (no network in tests).

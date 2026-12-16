@@ -11,7 +11,7 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | P2 | Desligar o cadastro público (`disable_signup`) no dashboard do Supabase | 005 |
 | ~~P3~~ | Feito em 2026-12-15: `get_advisors` só aponta "RLS sem policy" (proposital: a API usa `azulia_api` com BYPASSRLS) e a função `public.rls_auto_enable()` (ver P14) | 020 em diante |
 | ~~P4~~ | Feito em 2026-12-15: migrations 0006–0021 aplicadas | todas |
-| P5 | Storage agora é o **Cloudflare R2** (tarefa 132). R2 ativado na conta pessoal joao@prata.dev e bucket privado `azulia-whitelabel-files` criado pelo MCP. Falta gerar um token de API do R2 com leitura e escrita só nesse bucket e configurar na API: `Storage__Provider=R2`, `Storage__AccountId=ffaaa7c6dbfd6555acf43b060ba75d98`, `Storage__Bucket=azulia-whitelabel-files`, `Storage__AccessKeyId`, `Storage__SecretAccessKey` | 011, 132 |
+| P5 | Storage agora é o **Cloudflare R2** (tarefa 132). R2 ativado na conta pessoal joao@prata.dev, bucket privado `azulia-whitelabel-files` criado e conferido com o token no `.env` local. Falta só configurar no ambiente de produção da API: `Storage__Provider=R2`, `Storage__AccountId=ffaaa7c6dbfd6555acf43b060ba75d98`, `Storage__Bucket=azulia-whitelabel-files`, `Storage__AccessKeyId`, `Storage__SecretAccessKey` | 011, 132 |
 | P6 | Conferir no navegador, logado, a moldura (menu, seletor de escola, menu da conta) em desktop e 360 px | 026 |
 | P7 | Configurar CI (GitHub Actions ou outro) rodando `dotnet test` e `npm run lint/typecheck/build` | 021, 140 |
 | P8 | Configurar na API de produção `Auth__ServiceKey` (service_role do Supabase): sem ela, convites e redefinição de senha respondem "indisponível" | 022, 023 |

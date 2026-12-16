@@ -8,7 +8,7 @@
 | Ref. Azulia | — |
 | Branch | `feat/005-auth-session` |
 | Início | 2026-12-15 |
-| Conclusão | — |
+| Conclusão | 2026-12-15 |
 
 ## Objetivo
 
@@ -22,8 +22,8 @@ bucket privado do Cloudflare R2, no lugar do Supabase Storage.
 - [x] Teste de integração do provedor contra um servidor S3 em container
 - [x] Ativar o R2 na conta (painel da Cloudflare)
 - [x] Criar o bucket privado pelo MCP da Cloudflare
-- [ ] Gerar o token de API do R2 (leitura e escrita só nesse bucket) e configurar a API de produção
-- [ ] Conferir upload e leitura com o bucket real
+- [x] Gerar o token de API do R2 (leitura e escrita só nesse bucket); configurar no ambiente de produção fica na pendência P5
+- [x] Conferir upload e leitura com o bucket real
 
 ## Critérios de aceite
 
@@ -47,4 +47,15 @@ bucket privado do Cloudflare R2, no lugar do Supabase Storage.
 - 2026-12-15: bucket `azulia-whitelabel-files` criado pelo MCP, location hint `enam` (não há hint para a América do
   Sul; a leste dos EUA é a mais próxima do Brasil), classe Standard. Privado: subdomínio `r2.dev` desligado e sem
   domínio próprio.
-- Parado aqui: falta o token de API do R2 e a configuração da API; a chave secreta não passa pela conversa.
+- 2026-12-15: token do R2 gerado pelo usuário e posto no `.env` local (fora do git); `.env.example` lista as chaves
+  `Storage__*` comentadas. Conferência no bucket real por HTTPS, com a mesma configuração do `R2FileStorage` (corpo sem
+  hash): PUT, GET com os mesmos bytes e content-type, DELETE, e objeto ausente responde 404. O token não lista os
+  buckets da conta (403): o escopo é só esse bucket.
+- O `ApiFactory` dos testes fixa `Storage__Provider=Local` quando o teste não escolhe outro, para que o `.env` local
+  nunca leve a suíte ao bucket real. Suíte da API: 98 testes verdes, bucket continuou vazio.
+
+## Resumo
+
+Arquivos privados da plataforma no Cloudflare R2 (bucket `azulia-whitelabel-files`, conta pessoal joao@prata.dev),
+pela API S3 com `AWSSDK.S3`. Desenvolvimento e testes seguem em disco local. Falta só configurar as variáveis
+`Storage__*` no ambiente de produção (pendência P5).
