@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { Suspense } from "react"
+import { ServiceWorker } from "@/components/service-worker"
 import { getCurrentTenant } from "@/lib/tenant"
 import { messages } from "@/messages/pt-BR"
 import { TenantBoundary } from "./tenant-boundary"
@@ -15,7 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: branding.productName, template: `%s · ${branding.productName}` },
     applicationName: branding.productName,
-    icons: branding.assets.favicon ? { icon: branding.assets.favicon } : undefined,
+    icons: {
+      ...(branding.assets.favicon ? { icon: branding.assets.favicon } : {}),
+      apple: `/pwa-icon/apple?v=${branding.version}`,
+    },
+    // Installed app (task 015): iOS reads these instead of the manifest.
+    appleWebApp: { capable: true, title: branding.productName, statusBarStyle: "default" },
   }
 }
 
@@ -33,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense>
           <TenantBoundary>{children}</TenantBoundary>
         </Suspense>
+        <ServiceWorker />
       </body>
     </html>
   )
