@@ -22,6 +22,9 @@ swap_size_mb = 512
   ASPNETCORE_ENVIRONMENT = "Production"
   Auth__Authority = "https://fpptkkgnqfosfyjhxjdl.supabase.co/auth/v1"
   Jobs__Enabled = "true"
+  # The Fly proxy reaches the machine from its private network (seen as 172.16.x.x): trust it, so the API reads the
+  # client host that Next.js sends in X-Forwarded-Host and resolves the tenant from it.
+  ReverseProxy__KnownNetworks__0 = "172.16.0.0/16"
   Storage__Provider = "R2"
   Storage__AccountId = "ffaaa7c6dbfd6555acf43b060ba75d98"
   Storage__Bucket = "azulia-whitelabel-files"
