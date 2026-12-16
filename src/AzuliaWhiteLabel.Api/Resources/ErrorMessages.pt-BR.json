@@ -135,5 +135,18 @@
   "StudentNote.NotAuthor": "Só quem escreveu a observação ou a gestão pode removê-la.",
   "Import.FileInvalid": "Envie uma planilha .xlsx ou .csv (até 5 MB). Arquivos .xls antigos: salve como .xlsx antes.",
   "Import.TooManyRows": "A planilha passa de 5.000 linhas. Divida em arquivos menores.",
-  "Import.ColumnsMissing": "Faltam colunas obrigatórias. Baixe o modelo e use os mesmos títulos de coluna."
+  "Import.ColumnsMissing": "Faltam colunas obrigatórias. Baixe o modelo e use os mesmos títulos de coluna.",
+  "Integration.NotConfigured": "Esta escola ainda não tem integração configurada.",
+  "Integration.VendorInvalid": "Escolha um dos sistemas da lista.",
+  "Integration.VendorChangeBlocked": "Há alunos ligados ao sistema atual. Desconecte a integração antes de trocar de sistema.",
+  "Integration.CredentialFieldMissing": "Preencha todos os campos da credencial com valores válidos.",
+  "Integration.CredentialMissing": "Cadastre a credencial do sistema antes de continuar.",
+  "Integration.CredentialKeyMissing": "O cofre de credenciais não está configurado no servidor. Fale com o suporte.",
+  "Integration.ConnectorUnavailable": "A conexão com este sistema ainda está em desenvolvimento.",
+  "Integration.MaxAgeInvalid": "A idade máxima deve estar entre 1 e 120 anos.",
+  "Integration.LimitInvalid": "O limite de desativação deve estar entre 1% e 100%.",
+  "Integration.CategoriesInvalid": "Revise as modalidades: até 100, com até 120 caracteres cada.",
+  "Integration.Paused": "A integração está pausada. Revise a última rodada e retome a integração.",
+  "Integration.NotPaused": "A integração não está pausada.",
+  "Integration.VendorUnavailable": "Não foi possível falar com o sistema. Confira a credencial e tente novamente."
 }
