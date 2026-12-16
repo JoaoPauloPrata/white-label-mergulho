@@ -1,10 +1,14 @@
 using AzuliaWhiteLabel.Application.Common.Interfaces;
+using AzuliaWhiteLabel.Application.Platform;
 
 namespace AzuliaWhiteLabel.Api.Tenancy;
 
 /// <summary>Tenant of the current request, set once by <see cref="TenantResolutionMiddleware"/>.</summary>
-internal sealed class RequestTenantContext : ITenantContext
+internal sealed class RequestTenantContext : ITenantContext, ITenantContextSetter
 {
+    /// <summary>Platform commands only: works inside a tenant on a request that had none.</summary>
+    public void Use(Guid tenantId) => Set(tenantId);
+
     private Guid? _tenantId;
 
     public bool HasTenant => _tenantId is not null;

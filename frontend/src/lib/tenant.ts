@@ -1,8 +1,10 @@
 import "server-only"
 import { cache } from "react"
 import { createServerApiClient } from "./api/server"
+import type { Branding } from "./branding"
+import { renderTerms } from "./vocabulary"
 
-export type CurrentTenant = { slug: string; name: string }
+export type CurrentTenant = { slug: string; name: string; branding: Branding }
 
 export type TenantResolution =
   | { status: "ok"; tenant: CurrentTenant }
@@ -10,7 +12,7 @@ export type TenantResolution =
 
 /**
  * Tenant of the request host, as resolved by the API (the source of truth; it also caches the
- * host → tenant lookup). Deduplicated per request, so any Server Component can call it.
+ * host → tenant lookup and the branding). Deduplicated per request, so any Server Component can call it.
  */
 export const getCurrentTenant = cache(async (): Promise<TenantResolution> => {
   const result = await createServerApiClient().get<CurrentTenant>("/api/tenant")
@@ -20,3 +22,15 @@ export const getCurrentTenant = cache(async (): Promise<TenantResolution> => {
   if (result.error.status === 403) return { status: "suspended" }
   return { status: "unavailable" }
 })
+
+/** Text renderer with the tenant terms and product name, for Server Components. */
+export async function getText(): Promise<(template: string) => string> {
+  const resolution = await getCurrentTenant()
+  if (resolution.status !== "ok") return (template) => template
+  const { branding } = resolution.tenant
+  return (template) =>
+    renderTerms(template, branding.terms).replaceAll(
+      "{productName}",
+      branding.productName,
+    )
+}

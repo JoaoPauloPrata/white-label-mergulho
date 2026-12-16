@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AzuliaWhiteLabel.Api.Tests.Infrastructure;
 using AzuliaWhiteLabel.Application.Tenants.Queries.GetCurrentTenant;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AzuliaWhiteLabel.Api.Tests.Tenants;
 
@@ -27,8 +26,8 @@ public sealed class TenantResolutionTests(PostgresFixture postgres) : IAsyncLife
         var fromBlue = await GetCurrentTenantAsync(blue.Hosts[0].Value);
         var fromRed = await GetCurrentTenantAsync(red.Hosts[0].Value);
 
-        Assert.Equal(new CurrentTenantDto(blue.Slug, "Escola Azul"), fromBlue);
-        Assert.Equal(new CurrentTenantDto(red.Slug, "Escola Vermelha"), fromRed);
+        Assert.Equal((blue.Slug, "Escola Azul", "Escola Azul"), (fromBlue.Slug, fromBlue.Name, fromBlue.Branding.ProductName));
+        Assert.Equal((red.Slug, "Escola Vermelha"), (fromRed.Slug, fromRed.Name));
     }
 
     [Fact]
@@ -81,8 +80,7 @@ public sealed class TenantResolutionTests(PostgresFixture postgres) : IAsyncLife
         Assert.Equal(blue.Slug, response!.Slug);
     }
 
-    private HttpClient ClientFor(string host)
-        => _factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri($"http://{host}") });
+    private HttpClient ClientFor(string host) => _factory.ClientFor(host);
 
     private async Task<CurrentTenantDto> GetCurrentTenantAsync(string host)
         => (await ClientFor(host).GetFromJsonAsync<CurrentTenantDto>("/api/tenant"))!;

@@ -1,4 +1,6 @@
 using System.Net;
+using AzuliaWhiteLabel.Api.Access;
+using AzuliaWhiteLabel.Api.Auth;
 using AzuliaWhiteLabel.Api.Configuration;
 using AzuliaWhiteLabel.Api.Endpoints;
 using AzuliaWhiteLabel.Api.Http;
@@ -7,6 +9,7 @@ using AzuliaWhiteLabel.Application;
 using AzuliaWhiteLabel.Application.Common.Interfaces;
 using AzuliaWhiteLabel.Domain.Common;
 using AzuliaWhiteLabel.Infrastructure;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
 
 DotEnv.Load();
@@ -16,8 +19,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+builder.Services.AddSupabaseAuthentication(builder.Configuration);
+
 builder.Services.AddScoped<RequestTenantContext>();
 builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<RequestTenantContext>());
+builder.Services.AddScoped<AzuliaWhiteLabel.Application.Platform.ITenantContextSetter>(sp => sp.GetRequiredService<RequestTenantContext>());
+builder.Services.AddScoped<RequestSchoolScope>();
+builder.Services.AddScoped<ISchoolScope>(sp => sp.GetRequiredService<RequestSchoolScope>());
 
 // The frontend (Next.js) proxies /api on each client's host and sends that host in X-Forwarded-Host.
 // Forwarded headers are honored only from trusted proxies: loopback by default, plus ReverseProxy:KnownProxies.
@@ -48,6 +56,16 @@ builder.Services.AddCors(options => options.AddPolicy(FrontendCorsPolicy, policy
     .AllowAnyMethod()
     .AllowCredentials()));
 
+// Anonymous endpoints that take a code (invitation, password reset): few attempts per client IP.
+var codeAttempts = builder.Configuration.GetValue("RateLimits:CodeAttempts", 10);
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(InvitationEndpoints.CodeAttemptsPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = codeAttempts, Window = TimeSpan.FromMinutes(5) }));
+});
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -57,12 +75,16 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseRouting();
 app.UseCors(FrontendCorsPolicy);
-app.UseMiddleware<TenantResolutionMiddleware>();
+app.UseAuthentication();
+app.UseMiddleware<TenantResolutionMiddleware>(); // before authorization: membership needs the tenant
+app.UseAuthorization();
+app.UseMiddleware<AccessMiddleware>(); // role, school and permission of the endpoint's access policy
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
-    app.MapOpenApi().AllowWithoutTenant();
+    app.MapOpenApi().AllowWithoutTenant().AllowAnonymous();
 
-app.MapHealthChecks("/health").AllowWithoutTenant();
+app.MapHealthChecks("/health").AllowWithoutTenant().AllowAnonymous();
 app.MapEndpoints();
 
 app.Run();

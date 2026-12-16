@@ -1,0 +1,14 @@
+# Only Directory.Build.props and src/ go into the image (see Dockerfile).
+**/bin/
+**/obj/
+.git/
+.github/
+.claude/
+.env
+.env.*
+frontend/
+reference/
+tests/
+docs/
+tarefas/
+db/

@@ -1,6 +1,6 @@
 # Banco e migrations
 
-Como o schema do PostgreSQL (Supabase, projeto `bztvhzayjsqqvedbtvly`) é versionado e revisado. A
+Como o schema do PostgreSQL (Supabase, projeto `fpptkkgnqfosfyjhxjdl`) é versionado e revisado. A
 skill `clean-architecture-dapper` (§Migrations e §Multi-tenancy) é a fonte das regras; este documento
 traz a convenção, o modelo de tabela e o checklist de revisão.
 
@@ -48,7 +48,7 @@ A API acessa o banco com o papel **`azulia_api`** (migration `0001`), nunca com 
 - `statement_timeout` de 30 s e `idle_in_transaction_session_timeout` de 60 s.
 - A senha não fica no repositório. Depois de aplicar a `0001`, definir uma vez no SQL editor do Supabase
   (`alter role azulia_api with password '...'`) e usar em `ConnectionStrings__Database`. Pelo pooler, o
-  usuário é `azulia_api.bztvhzayjsqqvedbtvly` (modo session, porta 5432).
+  usuário é `azulia_api.fpptkkgnqfosfyjhxjdl` (modo session, porta 5432).
 - Novas tabelas do `public` **não** são concedidas a `anon`/`authenticated` (default revogado na `0001`).
 
 ## Modelo de tabela de cliente

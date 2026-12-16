@@ -21,6 +21,16 @@ public static class DependencyInjection
         ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("pt-BR");
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
 
+        services.AddScoped<Invitations.Commands.InvitationGuard>();
+        services.AddScoped<Students.EnrollmentService>();
+        services.AddScoped<Evaluations.EvaluationAccess>();
+        services.AddScoped<Evaluations.LevelPromotion>();
+        services.AddScoped<Notifications.INotifier, Notifications.Notifier>();
+        services.AddScoped<Documents.DocumentService>();
+        services.AddScoped<Common.Interfaces.IScheduledJob, Notifications.NotificationAlertsJob>();
+        services.AddScoped<Common.Interfaces.IScheduledJob, Academics.CloseExpiredEvaluationPeriodsJob>();
+        services.AddScoped<Common.Interfaces.IScheduledJob, Students.PurgeInactiveStudentsJob>();
+
         return services;
     }
 }

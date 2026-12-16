@@ -8,7 +8,8 @@ namespace AzuliaWhiteLabel.Api.Tests.Tenants;
 
 /// <summary>
 /// The tenant comes only from the host. No endpoint may take it from the route, query or body,
-/// so no handler parameter (or property of a bound parameter) can be named like a tenant.
+/// so no handler parameter (or property of a bound parameter) can be named like a tenant. The only exception is the
+/// platform console: it runs without a request tenant and its subject is the tenant registry itself.
 /// </summary>
 [Collection(PostgresCollection.Name)]
 public sealed class EndpointTenantConventionTests(PostgresFixture postgres)
@@ -22,6 +23,7 @@ public sealed class EndpointTenantConventionTests(PostgresFixture postgres)
         Assert.NotEmpty(endpoints);
 
         var offenders = endpoints
+            .Where(e => e.Metadata.GetMetadata<AzuliaWhiteLabel.Api.Access.PlatformAdminPolicy>() is null)
             .SelectMany(e => BoundNames(e)
                 .Where(name => name.Contains("tenant", StringComparison.OrdinalIgnoreCase))
                 .Select(name => $"{e.DisplayName}: {name}"))

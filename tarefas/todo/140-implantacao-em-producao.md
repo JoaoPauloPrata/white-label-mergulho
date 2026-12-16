@@ -34,4 +34,4 @@ Nenhum.
 
 ## Notas de execução
 
-_Preencher durante a execução._
+- 2026-12-15: a API no Fly.io e o deploy pela `main` foram adiantados na tarefa 133.

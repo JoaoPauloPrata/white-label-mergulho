@@ -1,0 +1,55 @@
+# AzuliaWhiteLabel API on Fly.io, set for the lowest cost that works.
+#
+#   - One shared-cpu-1x machine with 256 MB. Workstation GC keeps the API near 60 MB (measured in the container with
+#     a 256 MB limit); 512 MB of swap absorb a peak (large spreadsheet or PDF) instead of an out-of-memory kill.
+#   - Always on, one machine: the daily routines (Jobs:Enabled, 00:05, 03:30 and 07:00 BRT) only run on a machine that
+#     is up, so no auto-stop. Deploy with --ha=false so Fly does not create a second machine.
+#   - Region sjc (San Jose): lowest price tier and next to the Supabase database (AWS us-west-2), which the API queries
+#     several times per request; R2 is called far less often.
+#   - Shared IPv4 (free) + IPv6; no dedicated IPv4.
+#
+# Secrets (connection string, Supabase service key, R2 access key, file signing key) go through `fly secrets set`,
+# never in this file. Deploys run from GitHub Actions on every push to main (.github/workflows/deploy-api.yml).
+
+app = "azulia-whitelabel-api"
+primary_region = "sjc"
+swap_size_mb = 512
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  ASPNETCORE_ENVIRONMENT = "Production"
+  Auth__Authority = "https://fpptkkgnqfosfyjhxjdl.supabase.co/auth/v1"
+  Jobs__Enabled = "true"
+  Storage__Provider = "R2"
+  Storage__AccountId = "ffaaa7c6dbfd6555acf43b060ba75d98"
+  Storage__Bucket = "azulia-whitelabel-files"
+  # Memory: workstation, conservative GC.
+  DOTNET_gcServer = "0"
+  DOTNET_GCConserveMemory = "5"
+  DOTNET_TieredPGO = "0"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 50
+    hard_limit = 100
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/health"
+    interval = "60s"
+    timeout = "5s"
+    grace_period = "30s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
+  cpus = 1
