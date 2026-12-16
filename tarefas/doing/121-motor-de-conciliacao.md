@@ -6,8 +6,8 @@
 | Escopo | A confirmar com o cliente (escopo §3) |
 | Depende de | 120, 033, 042 |
 | Ref. Azulia | `reference/azulia-integracao-evo/AGENTS.md` §3; `src/AzuliaEvo.Core/Conciliacao/` (Planejador, ServicoDeSincronizacao) |
-| Branch | — |
-| Início | — |
+| Branch | `feat/120-integrations` |
+| Início | 2026-12-16 |
 | Conclusão | — |
 
 ## Objetivo

@@ -15,6 +15,9 @@ public sealed class ApiFactory(PostgresFixture postgres) : WebApplicationFactory
     /// <summary>Accounts created by the API (invitations, password resets) during the test.</summary>
     public FakeIdentityProvider Identity { get; } = new();
 
+    /// <summary>Extra test services (e.g. a fake vendor connector), applied after the API's own.</summary>
+    public Action<IServiceCollection>? TestServices { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // Program reads the connection string while building services, before the factory's
@@ -25,12 +28,14 @@ public sealed class ApiFactory(PostgresFixture postgres) : WebApplicationFactory
         // Local disk unless the test chose a provider (R2StorageTests), so a local .env never reaches the real bucket.
         if (Environment.GetEnvironmentVariable("Storage__Provider") is null)
             Environment.SetEnvironmentVariable("Storage__Provider", "Local");
+        Environment.SetEnvironmentVariable("Integrations__CredentialKey", "integration-tests-credential-key");
         builder.UseEnvironment("Development");
 
         // Trust the test signing key instead of the Supabase project's keys (no network in tests).
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<AzuliaWhiteLabel.Application.Common.Interfaces.IIdentityProvider>(Identity);
+            TestServices?.Invoke(services);
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
             {
                 var configuration = new OpenIdConnectConfiguration { Issuer = TestAuth.Issuer };

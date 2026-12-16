@@ -77,6 +77,14 @@ public static class DependencyInjection
         services.AddSingleton<BrandingCache>();
         services.AddSingleton(CreateFileStorage(configuration));
         services.AddSingleton(CreateIdentityProvider(configuration));
+        // Integrations (tasks 120, 121): credentials encrypted with Integrations:CredentialKey; connectors in 122–125.
+        services.AddSingleton<AzuliaWhiteLabel.Application.Integrations.ICredentialProtector>(
+            new Integrations.CredentialProtector(configuration["Integrations:CredentialKey"]));
+        services.AddScoped<AzuliaWhiteLabel.Application.Integrations.IVendorConnectors, Integrations.VendorConnectors>();
+        services.AddScoped<AzuliaWhiteLabel.Application.Integrations.ISchoolIntegrationRepository, Persistence.Integrations.SchoolIntegrationRepository>();
+        services.AddScoped<AzuliaWhiteLabel.Application.Integrations.IReconciliationStore, Persistence.Integrations.ReconciliationStore>();
+        services.AddScoped<AzuliaWhiteLabel.Application.Integrations.IReconciliationSchedule, Persistence.Integrations.ReconciliationSchedule>();
+
         services.AddSingleton<IFileLinks>(sp => new SignedFileLinks(FileSigningKey(configuration), sp.GetRequiredService<TimeProvider>()));
 
         services.AddScoped<IInvitationRepository, InvitationRepository>();

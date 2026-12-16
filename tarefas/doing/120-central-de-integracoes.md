@@ -6,8 +6,8 @@
 | Escopo | A confirmar com o cliente (escopo §3) |
 | Depende de | 030, 004 |
 | Ref. Azulia | `reference/plataforma-azulia/src/lib/integracoes*.ts`, `src/routes/_app.integracoes.tsx`; guia 05 |
-| Branch | — |
-| Início | — |
+| Branch | `feat/120-integrations` |
+| Início | 2026-12-16 |
 | Conclusão | — |
 
 ## Objetivo
