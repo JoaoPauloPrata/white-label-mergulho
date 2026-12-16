@@ -43,4 +43,4 @@ export const NAV_ITEMS: NavItem[] = [
 ]
 
 /** Modules with pages already built. The others stay out of the menu until they exist. */
-export const AVAILABLE_HREFS = new Set<string>(["/", "/students", "/schedule", "/evaluations", "/wall", "/library", "/family-content", "/certification", "/reports", "/team", "/settings", "/schools", "/levels", "/branding", "/platform"])
+export const AVAILABLE_HREFS = new Set<string>(["/", "/students", "/schedule", "/evaluations", "/wall", "/library", "/family-content", "/certification", "/reports", "/team", "/settings", "/integrations", "/schools", "/levels", "/branding", "/platform"])

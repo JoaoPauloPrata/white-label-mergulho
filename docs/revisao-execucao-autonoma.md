@@ -21,6 +21,8 @@ própria e pontos a decidir. Base do artifact de revisão entregue ao final.
 | P13 | Cadastrar o primeiro administrador da plataforma: `insert into platform_admins (user_id, created_at) values ('<id do usuário no Supabase Auth>', now());` | 016, 017 |
 | P14 | Decidir sobre `public.rls_auto_enable()` (SECURITY DEFINER, dono `postgres`, não criada pelas nossas migrations; provavelmente da opção do Supabase de ligar RLS automaticamente): hoje `anon` e `authenticated` podem chamá-la via `/rest/v1/rpc`. Sugestão: `revoke execute on function public.rls_auto_enable() from anon, authenticated, public;` | advisors |
 | P10 | Testar no navegador os fluxos de convite (`/signup`), redefinição (`/reset-password`) e "Minha conta" com contas reais | 022–024 |
+| P15 | Autorizar a aplicação da migration `0022_create_school_integrations` no Supabase (integrações por escola). Sem ela, a tela de integrações dá erro em produção | 120, 121 |
+| P16 | Definir no Fly o segredo que cifra as credenciais das integrações: `flyctl secrets set -a azulia-whitelabel-api "Integrations__CredentialKey=<texto longo aleatório>"`. Sem ele, salvar credencial responde "cofre não configurado". Não trocar depois: as credenciais salvas deixam de abrir | 120 |
 
 ## Migrations
 

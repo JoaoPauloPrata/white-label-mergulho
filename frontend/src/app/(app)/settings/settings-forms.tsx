@@ -1,16 +1,19 @@
 "use client"
 
+import { Plug } from "lucide-react"
+import Link from "next/link"
 import { type FormEvent } from "react"
 import { useText } from "@/components/branding-provider"
 import { FormField } from "@/components/form-field"
-import { useSchoolApi } from "@/components/shell/school-context"
+import { useCan, useSchoolApi } from "@/components/shell/school-context"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { formatDate, type EvaluationPeriod } from "@/lib/academics"
 import { useAction } from "@/lib/use-action"
 import { academicMessages } from "@/messages/academics.pt-BR"
+import { integrationMessages } from "@/messages/integrations.pt-BR"
 import { notificationMessages, type NotificationType } from "@/messages/notifications.pt-BR"
 
 export type SchoolDetails = { id: string; name: string; city: string | null; state: string | null; zipCode: string | null }
@@ -25,6 +28,7 @@ export function SettingsForms({ details, settings, periods }: {
   periods: EvaluationPeriod[]
 }) {
   const t = useText()
+  const can = useCan()
   const api = useSchoolApi()
   const detailsAction = useAction()
   const rulesAction = useAction()
@@ -162,6 +166,19 @@ export function SettingsForms({ details, settings, periods }: {
           </ul>
         </CardContent>
       </Card>
+      {can("manageIntegrations") && (
+        <Card>
+          <CardHeader>
+            <CardTitle><h2>{integrationMessages.settingsCard}</h2></CardTitle>
+            <CardDescription>{t(integrationMessages.settingsCardBody)}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/integrations" className={buttonVariants({ variant: "outline", className: "h-11" })}>
+              <Plug aria-hidden />{integrationMessages.open}
+            </Link>
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }
