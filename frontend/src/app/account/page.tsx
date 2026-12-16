@@ -1,3 +1,4 @@
+import { headers } from "next/headers"
 import Link from "next/link"
 import { Suspense } from "react"
 import { createServerApiClient } from "@/lib/api/server"
@@ -5,6 +6,7 @@ import { getMySchools } from "@/lib/access"
 import { requireCurrentUser } from "@/lib/user"
 import { accessMessages } from "@/messages/access.pt-BR"
 import { AccountForms, type MyProfile } from "./account-forms"
+import { McpTokens, type AccessToken } from "./mcp-tokens"
 
 export const metadata = { title: accessMessages.account.title }
 
@@ -24,11 +26,19 @@ export default function AccountPage() {
 
 async function Account() {
   await requireCurrentUser()
-  const [mine, profile] = await Promise.all([
+  const api = createServerApiClient()
+  const [mine, profile, tokens, host] = await Promise.all([
     getMySchools(),
-    createServerApiClient().get<MyProfile>("/api/me/profile"),
+    api.get<MyProfile>("/api/me/profile"),
+    api.get<AccessToken[]>("/api/me/tokens"),
+    headers().then((h) => h.get("host") ?? ""),
   ])
   if (!profile.ok) throw new Error(`Could not load the profile: ${profile.error.code}`)
+
+  // The MCP server lives on this client's own host (task 151); local hosts are plain http.
+  const local = host.startsWith("localhost") || host.includes(".localhost")
+  const serverUrl = `${local ? "http" : "https"}://${host}/api/mcp`
+  const serverName = host.split(".")[0].replace(/[^a-z0-9-]/gi, "") || "plataforma"
 
   const forced = mine.mustChangePassword ? "password" : !mine.profileComplete ? "profile" : null
   const text = accessMessages.account
@@ -43,6 +53,7 @@ async function Account() {
         {forced === "password" && <p role="alert" className="text-base">{text.forcedPassword}</p>}
       </header>
       <AccountForms profile={profile.data} forced={forced} />
+      {!forced && tokens.ok && <McpTokens tokens={tokens.data} serverUrl={serverUrl} serverName={serverName} />}
       {!forced && (
         <Link href="/" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
           {text.backToApp}

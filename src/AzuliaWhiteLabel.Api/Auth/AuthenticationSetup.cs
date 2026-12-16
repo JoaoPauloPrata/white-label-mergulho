@@ -1,4 +1,6 @@
 using AzuliaWhiteLabel.Application.Common.Interfaces;
+using AzuliaWhiteLabel.Domain.AccessTokens;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 
@@ -19,8 +21,16 @@ internal static class AuthenticationSetup
         var authority = configuration["Auth:Authority"]
             ?? throw new InvalidOperationException("Auth:Authority is not configured (Supabase Auth URL, .../auth/v1).");
 
+        // One bearer header, two kinds of credential: personal tokens (azwl_...) go to their handler, anything else
+        // is a Supabase session JWT.
+        const string bearerSelector = "SessionOrToken";
         services
-            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddAuthentication(bearerSelector)
+            .AddPolicyScheme(bearerSelector, null, options => options.ForwardDefaultSelector = context =>
+                PersonalAccessToken.LooksLikeToken(PersonalAccessTokenHandler.BearerValue(context.Request))
+                    ? PersonalAccessTokenHandler.SchemeName
+                    : JwtBearerDefaults.AuthenticationScheme)
+            .AddScheme<AuthenticationSchemeOptions, PersonalAccessTokenHandler>(PersonalAccessTokenHandler.SchemeName, null)
             .AddJwtBearer(options =>
             {
                 options.Authority = authority;

@@ -35,6 +35,9 @@ public sealed class ApiFactory(PostgresFixture postgres) : WebApplicationFactory
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<AzuliaWhiteLabel.Application.Common.Interfaces.IIdentityProvider>(Identity);
+            // MCP tools call the API over loopback: in tests, straight into the in-memory server.
+            services.AddHttpClient(AzuliaWhiteLabel.Api.Mcp.ApiLoopback.ClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => Server.CreateHandler());
             TestServices?.Invoke(services);
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
             {

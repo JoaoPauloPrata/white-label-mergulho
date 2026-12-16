@@ -4,6 +4,7 @@ using AzuliaWhiteLabel.Api.Auth;
 using AzuliaWhiteLabel.Api.Configuration;
 using AzuliaWhiteLabel.Api.Endpoints;
 using AzuliaWhiteLabel.Api.Http;
+using AzuliaWhiteLabel.Api.Mcp;
 using AzuliaWhiteLabel.Api.Tenancy;
 using AzuliaWhiteLabel.Application;
 using AzuliaWhiteLabel.Application.Common.Interfaces;
@@ -70,6 +71,7 @@ builder.Services.AddRateLimiter(options =>
 });
 
 builder.Services.AddOpenApi();
+builder.Services.AddPlatformMcp();
 
 var app = builder.Build();
 
@@ -89,6 +91,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapHealthChecks("/health").AllowWithoutTenant().AllowAnonymous();
 app.MapEndpoints();
+app.MapPlatformMcp();
 
 app.Run();
 

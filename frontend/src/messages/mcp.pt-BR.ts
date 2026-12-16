@@ -1,0 +1,38 @@
+/** Texts of the personal access tokens / MCP section of "Minha conta" (task 151). */
+export const mcpMessages = {
+  title: "Assistentes de IA (MCP)",
+  description:
+    "Conecte um assistente, como o Claude, para fazer pela conversa o que você faz aqui: mudar a marca, consultar e cadastrar. Ele age com o seu usuário e as suas permissões.",
+  serverUrl: "Endereço do servidor MCP",
+  newToken: "Novo token",
+  name: "Nome",
+  namePlaceholder: "Ex.: Claude no meu computador",
+  validity: "Validade",
+  validityOptions: { 7: "7 dias", 30: "30 dias", 90: "90 dias", 365: "1 ano" } as Record<number, string>,
+  create: "Gerar token",
+  creating: "Gerando…",
+  createdTitle: "Token gerado",
+  createdWarning:
+    "Copie agora: por segurança, ele não aparece de novo. Quem tiver este token age como você nesta plataforma.",
+  copy: "Copiar",
+  copied: "Copiado",
+  claudeCode: "Claude Code: rode no terminal",
+  otherClients: "Outros clientes MCP (HTTP com cabeçalho)",
+  done: "Já copiei",
+  tokens: "Seus tokens",
+  empty: "Nenhum token ainda.",
+  endsWith: "termina em",
+  createdAt: "Criado em",
+  expiresAt: "Vence em",
+  lastUsed: "Último uso",
+  never: "nunca",
+  revoked: "Revogado",
+  expired: "Vencido",
+  active: "Ativo",
+  revoke: "Revogar",
+  revokeTitle: "Revogar token?",
+  revokeConfirm:
+    "O assistente que usa este token perde o acesso na hora. Essa ação não pode ser desfeita.",
+  cancel: "Cancelar",
+  revokedToast: "Token revogado.",
+}
