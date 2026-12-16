@@ -31,7 +31,7 @@ internal sealed class ApiTools(ApiLoopback api, IApiDescriptionGroupCollectionPr
         {
             ["user"] = await api.GetJsonAsync("/api/me", null, ct),
             ["schools"] = await api.GetJsonAsync("/api/me/schools", null, ct)
-        }.ToJsonString();
+        }.ToJsonString(ApiLoopback.OutputJson);
 
     [McpServerTool(Name = "list_api_operations", ReadOnly = true, Title = "Listar ações da plataforma")]
     [Description("Catalog of everything the platform can do (the same actions as the web interface). Without a tag: "
@@ -64,7 +64,7 @@ internal sealed class ApiTools(ApiLoopback api, IApiDescriptionGroupCollectionPr
             ["query"] = op.Query.Count == 0 ? null : new JsonObject(op.Query.Select(q =>
                 KeyValuePair.Create(q.Name, (JsonNode?)JsonValue.Create(q.Type)))),
             ["body"] = op.Body?.DeepClone()
-        }).ToArray()).ToJsonString();
+        }).ToArray()).ToJsonString(ApiLoopback.OutputJson);
     }
 
     [McpServerTool(Name = "call_api", Destructive = true, Title = "Executar ação da plataforma")]
@@ -93,7 +93,7 @@ internal sealed class ApiTools(ApiLoopback api, IApiDescriptionGroupCollectionPr
                 + "Arquivos (PDF, planilhas) são baixados pela interface web.";
         return string.IsNullOrEmpty(response.Body)
             ? $"HTTP {response.Status}: feito."
-            : $"HTTP {response.Status}: {ApiLoopback.Truncate(response.Body)}";
+            : $"HTTP {response.Status}: {ApiLoopback.Truncate(ApiLoopback.Readable(response.Body))}";
     }
 
     /// <summary>API paths only; never the MCP endpoint itself or token management (session only).</summary>

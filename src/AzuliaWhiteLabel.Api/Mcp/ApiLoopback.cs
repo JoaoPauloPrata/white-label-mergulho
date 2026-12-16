@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using AzuliaWhiteLabel.Api.Access;
@@ -65,6 +66,22 @@ internal sealed class ApiLoopback(IHttpClientFactory clients, IHttpContextAccess
         // Wildcard bindings (http://+:8080, http://[::]:8080, http://0.0.0.0:8080) are reached on 127.0.0.1.
         var port = new Uri(address.Replace("://+", "://localhost").Replace("://*", "://localhost")).Port;
         return new Uri($"http://127.0.0.1:{port}");
+    }
+
+    /// <summary>Tool output with accents as characters, so the assistant reads the texts as people see them.</summary>
+    public static readonly JsonSerializerOptions OutputJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    /// <summary>A JSON response body rewritten with <see cref="OutputJson"/>; other text as it is.</summary>
+    public static string Readable(string body)
+    {
+        try
+        {
+            return JsonNode.Parse(body)?.ToJsonString(OutputJson) ?? body;
+        }
+        catch (JsonException)
+        {
+            return body;
+        }
     }
 
     public static string Truncate(string text)

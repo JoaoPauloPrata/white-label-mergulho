@@ -21,7 +21,7 @@ internal sealed class BrandingTools(ApiLoopback api, SafeImageDownloader downloa
         + "corner radius, font and allowed fonts, image URLs, module labels and vocabulary terms (with the defaults and "
         + "what was overridden). Read this before changing the brand.")]
     public async Task<string> GetBranding(CancellationToken ct)
-        => (await api.GetJsonAsync("/api/tenant", null, ct))["branding"]!.ToJsonString();
+        => (await api.GetJsonAsync("/api/tenant", null, ct))["branding"]!.ToJsonString(ApiLoopback.OutputJson);
 
     [McpServerTool(Name = "update_brand_identity", Idempotent = true, Title = "Alterar identidade e cores")]
     [Description("Changes the visual identity. Omit a parameter to keep it; pass an empty string to go back to the "
@@ -170,11 +170,11 @@ internal sealed class BrandingTools(ApiLoopback api, SafeImageDownloader downloa
                 ["theme"] = saved["theme"]?.DeepClone(),
                 ["moduleLabels"] = saved["moduleLabels"]?.DeepClone(),
                 ["terms"] = saved["terms"]?.DeepClone()
-            }.ToJsonString();
+            }.ToJsonString(ApiLoopback.OutputJson);
     }
 
     private async Task<string> AssetsAsync(CancellationToken ct)
-        => "Imagens agora: " + (await api.GetJsonAsync("/api/tenant", null, ct))["branding"]!["assets"]!.ToJsonString();
+        => "Imagens agora: " + (await api.GetJsonAsync("/api/tenant", null, ct))["branding"]!["assets"]!.ToJsonString(ApiLoopback.OutputJson);
 
     /// <summary>Null keeps the stored value; empty goes back to the default.</summary>
     private static void Set(JsonObject body, string key, string? value)
