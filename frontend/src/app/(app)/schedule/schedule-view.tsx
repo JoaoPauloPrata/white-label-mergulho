@@ -162,7 +162,7 @@ export function ScheduleView({ classes, date, today, canTakeAttendance }: {
       {lessons.length === 0 ? (
         <p className="rounded-md border border-dashed p-6 text-center text-muted-foreground">{t(text.empty)}</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border">
+        <div className="isolate overflow-x-auto rounded-md border">
           <div className="grid" style={{ gridTemplateColumns: `3.5rem repeat(${days.length}, minmax(9rem, 1fr))` }}>
             <div className="sticky left-0 z-10 border-b bg-background" />
             {days.map((d) => (
