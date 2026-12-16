@@ -4,14 +4,15 @@
 #     a 256 MB limit); 512 MB of swap absorb a peak (large spreadsheet or PDF) instead of an out-of-memory kill.
 #   - Always on, one machine: the daily routines (Jobs:Enabled, 00:05, 03:30 and 07:00 BRT) only run on a machine that
 #     is up, so no auto-stop. Deploy with --ha=false so Fly does not create a second machine.
-#   - Region iad (Ashburn): lowest price tier and next to the R2 bucket (location hint ENAM).
+#   - Region sjc (San Jose): lowest price tier and next to the Supabase database (AWS us-west-2), which the API queries
+#     several times per request; R2 is called far less often.
 #   - Shared IPv4 (free) + IPv6; no dedicated IPv4.
 #
 # Secrets (connection string, Supabase service key, R2 access key, file signing key) go through `fly secrets set`,
 # never in this file. Deploys run from GitHub Actions on every push to main (.github/workflows/deploy-api.yml).
 
 app = "azulia-whitelabel-api"
-primary_region = "iad"
+primary_region = "sjc"
 swap_size_mb = 512
 
 [build]

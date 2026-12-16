@@ -21,8 +21,8 @@ A API roda no Fly.io pelo menor custo que funciona, e todo push na `main` testa 
 - [x] App `azulia-whitelabel-api` criado no Fly (org personal)
 - [x] GitHub Actions: testes e deploy a cada push na `main` (`.github/workflows/deploy-api.yml`)
 - [x] Token de deploy do Fly (só desse app) no segredo `FLY_API_TOKEN` do ambiente `production` do GitHub
-- [ ] Segredos da API no Fly (`fly secrets set`, feito pelo usuário)
-- [ ] Primeiro deploy e conferência do `/health`
+- [x] Segredos da API no Fly (`flyctl secrets set`, feito pelo usuário)
+- [x] Primeiro deploy e conferência do `/health`
 
 ## Critérios de aceite
 
@@ -36,10 +36,9 @@ A API roda no Fly.io pelo menor custo que funciona, e todo push na `main` testa 
   diárias (`Jobs:Enabled`, 00:05, 03:30 e 07:00 BRT) só rodam com a máquina de pé, então não há auto-stop; o
   agendador não recupera horário perdido. GC de estação de trabalho: no container com limite de 256 MB a API ficou
   em ~60 MB.
-- Região `iad` (Ashburn): faixa de preço mais baixa do Fly e ao lado do bucket do R2 (ENAM). O Fly não oferece mais
-  `gru` para apps novos (a lista de regiões tem só sin, nrt, fra, lhr, iad e sjc). A região do Supabase não foi
-  conferida (o MCP não tem permissão para ler o projeto); se o banco estiver em `sa-east-1`, cada consulta paga
-  ~120 ms de ida e volta.
+- Região: começou em `iad` (faixa de preço mais baixa, ao lado do bucket do R2) e foi movida para `sjc` no primeiro
+  deploy, quando o host do pooler mostrou o banco em AWS `us-west-2` (Oregon): mesma faixa de preço, e a API faz
+  várias consultas por requisição contra poucas chamadas ao R2. O Fly não oferece mais `gru` para apps novos.
 - Imagem: `aspnet:10.0` + `libgssapi-krb5-2` (o Npgsql procura GSSAPI ao conectar e registra erro sem ela). QuestPDF
   traz a fonte Lato e as bibliotecas nativas; nenhuma dependência nativa faltando (`ldd`).
 - Configuração não secreta no `[env]` do `fly.toml` (`Auth__Authority`, `Storage__Provider/AccountId/Bucket`,
@@ -50,3 +49,16 @@ A API roda no Fly.io pelo menor custo que funciona, e todo push na `main` testa 
 - Pendente para quando o frontend for publicado (140): `Cors__AllowedOrigins__N` e `ReverseProxy:KnownProxies`
   (o proxy do Fly chega por IP privado; sem confiar nele, o `X-Forwarded-Host` do Next.js é ignorado e o tenant não
   é resolvido pelo host do cliente).
+- 2026-12-15: primeiro deploy feito daqui (`flyctl deploy --remote-only --ha=false`) com os 5 segredos que o usuário
+  definiu (`ConnectionStrings__Database`, `Auth__ServiceKey`, `Files__SigningKey`, `Storage__AccessKeyId`,
+  `Storage__SecretAccessKey`). A alocação automática de IPs falhou no primeiro deploy; IPv6 e IPv4 compartilhado
+  (grátis) alocados com `flyctl ips`. `https://azulia-whitelabel-api.fly.dev/health` responde `Healthy`.
+  Máquina movida para `sjc` com `flyctl machine clone` + `destroy`.
+- Parado aqui: falta ver a action rodar de verdade (teste + deploy) no primeiro push na `main`, depois do merge desta
+  branch. Então a tarefa vai para `done`.
+
+## Resumo
+
+API em produção no Fly.io (`azulia-whitelabel-api`, uma `shared-cpu-1x` de 256 MB sempre ligada, região `sjc`),
+com imagem Docker e deploy pelo GitHub Actions a cada push na `main` que mexe na API, depois da suíte de testes.
+CORS e proxy confiável ficam para a publicação do frontend (140).
