@@ -119,9 +119,9 @@ Todas aplicadas em ordem (0006 → 0021) pelo MCP em 2026-12-15, com autorizaç�
 | "Sem download" no conteúdo para famílias só esconde o botão: PDF aberto no navegador sempre pode ser salvo | 085 |
 | Página pública para terceiros validarem o código do certificado (não feita) | 084 |
 | PDFs de avaliação/certificado no storage não são apagados quando o aluno é excluído pela retenção | 052 |
-| MFA para administradores: entra no contrato? (não está no orçamento; tarefa 027 não iniciada) | 027 |
+| ~~MFA para administradores~~ Decidido em 2026-12-15: fica de fora por ora (027 segue em `todo`, sem execução) | 027 |
 | Domínio próprio do cliente depende de acesso à Vercel e ao DNS de teste (tarefa 014 não iniciada) | 014 |
-| Integrações Pacto/EVO/Tecnofit/Next Fit (120–126) não iniciadas: precisam de credenciais de homologação dos clientes | 120–126 |
+| Integrações Pacto/EVO/Tecnofit/Next Fit (120–126): decidido em 2026-12-15 que cada escola gera a própria credencial no painel do sistema dela e a cadastra na central de integrações (120). Não há credencial central de homologação: a 120 e a 121 podem ser feitas com fornecedor simulado; cada integração real (122–126) só é testada com a credencial de uma escola piloto | 120–126 |
 | PWA por cliente (015) e mapa das escolas (105) não iniciados | 015, 105 |
 
 ## Situação ao final da execução autônoma
