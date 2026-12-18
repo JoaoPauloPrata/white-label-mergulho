@@ -16,7 +16,7 @@ namespace AzuliaWhiteLabel.Api.Mcp;
 
 /// <summary>
 /// Everything else the user can do (task 151): the catalog of API operations, read from the endpoints themselves, and
-/// a call to any of them as the user. Typed tools per module come in task 152; these keep the MCP complete meanwhile.
+/// a call to any of them as the user. Typed read tools per module are in AcademicTools, ScheduleTools and OverviewTools (task 152).
 /// </summary>
 [McpServerToolType]
 internal sealed class ApiTools(ApiLoopback api, IApiDescriptionGroupCollectionProvider explorer)

@@ -53,6 +53,48 @@ internal sealed class ApiLoopback(IHttpClientFactory clients, IHttpContextAccess
         return JsonNode.Parse(response.Body!)!;
     }
 
+    /// <summary>GET that must succeed, with the JSON body as the tool output (readable accents, truncated if huge).</summary>
+    public async Task<string> ReadAsync(string path, Guid? schoolId, CancellationToken ct)
+    {
+        var response = (await SendAsync(HttpMethod.Get, path, null, schoolId, ct)).EnsureSuccess();
+        return Truncate(Readable(response.Body ?? string.Empty));
+    }
+
+    /// <summary>
+    /// The school a school-scoped tool works on: the one given, or the user's only school. With several schools the
+    /// assistant must choose, so the error lists them.
+    /// </summary>
+    public async Task<Guid> SchoolAsync(Guid? schoolId, CancellationToken ct)
+    {
+        if (schoolId is { } id) return id;
+
+        var schools = (await GetJsonAsync("/api/me/schools", null, ct))["schools"]!.AsArray();
+        return schools.Count switch
+        {
+            1 => schools[0]!["id"]!.GetValue<Guid>(),
+            0 => throw new McpException("Você não tem acesso a nenhuma escola ativa neste cliente."),
+            _ => throw new McpException("Informe schoolId. Escolas disponíveis: "
+                + string.Join("; ", schools.Select(s => $"{s!["name"]} ({s["id"]})")))
+        };
+    }
+
+    /// <summary>Path with a query string of the given values; null values are left out.</summary>
+    public static string WithQuery(string path, params (string Name, object? Value)[] query)
+    {
+        var parts = query.Where(q => q.Value is not null).Select(q => $"{q.Name}={Uri.EscapeDataString(q.Value switch
+        {
+            DateOnly d => d.ToString("yyyy-MM-dd"),
+            TimeOnly t => t.ToString("HH:mm"),
+            bool b => b ? "true" : "false",
+            _ => Convert.ToString(q.Value, System.Globalization.CultureInfo.InvariantCulture)!
+        })}").ToList();
+        return parts.Count == 0 ? path : $"{path}?{string.Join('&', parts)}";
+    }
+
+    /// <summary>Today in Brazil (UTC−3), the calendar the schools live by.</summary>
+    public static DateOnly Today(TimeProvider clock)
+        => DateOnly.FromDateTime(clock.GetUtcNow().ToOffset(TimeSpan.FromHours(-3)).DateTime);
+
     /// <summary>Address of this process for loopback calls: configured, or the first HTTP address Kestrel listens on.</summary>
     public static Uri BaseAddress(IServiceProvider services)
     {

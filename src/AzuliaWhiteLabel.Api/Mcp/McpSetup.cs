@@ -17,6 +17,12 @@ internal static class McpSetup
         diving schools, with exactly that user's permissions. Texts shown to people are in Brazilian Portuguese.
         - Start with get_my_context: it tells who the user is and which schools (with ids, roles and permissions) they
           can work on. Operations marked "school" need one of those school ids.
+        - Questions about the schools (school-scoped tools take schoolId; omit it when the user has a single school):
+          get_school_dashboard (counts and indicators), get_network_dashboard (client admins), list_schools,
+          list_students (its 'total' answers "how many students"), get_student, list_classes, get_class, list_levels,
+          get_week_schedule, get_attendance_report (attendance by class and student), get_attendance_sheet,
+          list_evaluation_periods, list_evaluations, get_evaluation, list_team, list_wall_posts, list_library,
+          list_notifications. Prefer these over call_api for reading.
         - Brand customization (client admins): get_branding, update_brand_identity, set_module_labels, set_terms,
           upload_brand_asset, remove_brand_asset. Read get_branding before changing anything.
         - Everything else in the web interface: list_api_operations to find the operation, then call_api.
@@ -38,7 +44,10 @@ internal static class McpSetup
             })
             .WithHttpTransport(options => options.Stateless = true)
             .WithTools<ApiTools>()
-            .WithTools<BrandingTools>();
+            .WithTools<BrandingTools>()
+            .WithTools<AcademicTools>()
+            .WithTools<ScheduleTools>()
+            .WithTools<OverviewTools>();
 
         return services;
     }
