@@ -2,7 +2,6 @@
 
 import {
   Award,
-  BadgeCheck,
   Building2,
   CalendarDays,
   ClipboardCheck,
@@ -41,8 +40,8 @@ export type SchoolDashboard = {
 }
 
 export type NetworkDashboard = {
-  schools: { id: string; name: string; kind: string; status: string; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number }[]
-  totals: { activeSchools: number; licensedSchools: number; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number; certifiedMembers: number }
+  schools: { id: string; name: string; status: string; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number }[]
+  totals: { activeSchools: number; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number; certifiedMembers: number }
   newStudents: Record<string, number>
 }
 
@@ -291,9 +290,8 @@ function NetworkBlock({ data }: { data: NetworkDashboard }) {
   return (
     <section className="flex min-w-0 flex-col gap-4" aria-label={text.network}>
       <h2 className="font-heading text-xl font-semibold">{text.network}</h2>
-      <dl className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <dl className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         <Kpi featured icon={Building2} label={t(text.kpis.activeSchools)} value={data.totals.activeSchools} />
-        <Kpi icon={BadgeCheck} label={t(text.kpis.licensed)} value={data.totals.licensedSchools} />
         <Kpi icon={Users} label={t(text.kpis.activeStudents)} value={data.totals.activeStudents} />
         <Kpi icon={CalendarDays} label={t(text.kpis.classes)} value={data.totals.classes} />
         <Kpi icon={ClipboardCheck} label={t(text.kpis.evaluationsOnTime)} value={done === null ? "—" : `${done}%`} />

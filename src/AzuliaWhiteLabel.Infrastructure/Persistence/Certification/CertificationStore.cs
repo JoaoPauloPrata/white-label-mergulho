@@ -90,7 +90,7 @@ internal sealed class CertificationStore(DbSession session, ITenantContext tenan
 
     public async Task<IReadOnlyList<Guid>> StaffAsync(CancellationToken ct)
         => (await (await session.GetConnectionAsync(ct)).QueryAsync<Guid>(new CommandDefinition(
-            "select distinct user_id from school_members where tenant_id = @TenantId and role <> 'licensee';",
+            "select distinct user_id from school_members where tenant_id = @TenantId;",
             new { tenant.TenantId }, session.Transaction, cancellationToken: ct))).ToList();
 
     public async Task<IReadOnlyList<Guid>> TenantAdminsAsync(CancellationToken ct)

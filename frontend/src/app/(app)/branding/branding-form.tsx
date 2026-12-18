@@ -24,7 +24,6 @@ const MODULE_KEYS: ModuleKey[] = [
   "schedule",
   "evaluations",
   "library",
-  "familyContent",
   "team",
   "wall",
   "settings",

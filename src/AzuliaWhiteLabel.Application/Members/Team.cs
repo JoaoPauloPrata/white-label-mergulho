@@ -64,8 +64,6 @@ internal sealed class ChangeMemberRoleHandler(
     {
         if (command.UserId == currentUser.UserId) return Result.Failure(MemberErrors.CannotChangeOwnAccess);
         if (!InvitationGuard.TryParseRole(command.Role, out var role)) return Result.Failure(GeneralErrors.ValidationFailed);
-        if (role == SchoolRole.Licensee && scope.Role is not (Role.TenantAdmin or Role.PlatformAdmin))
-            return Result.Failure(AccessErrors.PermissionDenied);
 
         var member = await members.GetAsync(command.UserId, ct);
         if (member is null) return Result.Failure(MemberErrors.NotInSchool);

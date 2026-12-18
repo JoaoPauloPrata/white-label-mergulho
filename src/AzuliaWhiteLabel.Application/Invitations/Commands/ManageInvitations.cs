@@ -11,7 +11,7 @@ using Mediator;
 namespace AzuliaWhiteLabel.Application.Invitations.Commands;
 
 /// <summary>Pre-registration of a staff member in one or more schools (task 022).</summary>
-/// <param name="Role">"manager", "coordinator", "teacher" or "licensee".</param>
+/// <param name="Role">"manager", "coordinator" or "teacher".</param>
 public sealed record CreateInvitationCommand(string Email, string FullName, string Role, IReadOnlyList<Guid> SchoolIds)
     : ICommand<Result<InvitationCodeDto>>;
 
@@ -26,17 +26,13 @@ public sealed record CancelInvitationCommand(Guid Id) : ICommand<Result>;
 public sealed record ListInvitationsQuery : IQuery<Result<IReadOnlyList<InvitationDto>>>;
 
 /// <summary>
-/// Who may invite to which schools. A role reaches only schools where it has <see cref="Permission.ManageTeam"/>;
-/// only admins invite licensees.
+/// Who may invite to which schools. A role reaches only schools where it has <see cref="Permission.ManageTeam"/>.
 /// </summary>
 internal sealed class InvitationGuard(IAccessQueries access, ICurrentUser currentUser)
 {
     public async Task<Result> CheckAsync(SchoolRole role, IReadOnlyCollection<Guid> schoolIds, CancellationToken ct)
     {
         var userAccess = await access.GetUserAccessAsync(currentUser.UserId, ct);
-        if (role == SchoolRole.Licensee && !userAccess.IsAdmin)
-            return Result.Failure(AccessErrors.PermissionDenied);
-
         foreach (var schoolId in schoolIds)
         {
             var school = userAccess.ForSchool(schoolId);

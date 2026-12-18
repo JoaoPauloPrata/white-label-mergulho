@@ -33,13 +33,13 @@ internal sealed class AccessQueries(DbSession session, ITenantContext tenant) : 
                    coalesce((select cpf is not null and phone is not null and birth_date is not null
                              from profiles where user_id = @UserId), false) as profile_complete;
 
-            select s.id as school_id, s.name as school_name, s.kind as school_kind, s.status as school_status,
+            select s.id as school_id, s.name as school_name, s.status as school_status,
                    m.role, m.sees_all_classes
             from school_members m
             join schools s on s.tenant_id = m.tenant_id and s.id = m.school_id
             where m.tenant_id = @TenantId and m.user_id = @UserId and m.is_active;
 
-            select id as school_id, name as school_name, kind as school_kind, status as school_status
+            select id as school_id, name as school_name, status as school_status
             from schools
             where tenant_id = @TenantId;
             """;
@@ -56,13 +56,13 @@ internal sealed class AccessQueries(DbSession session, ITenantContext tenant) : 
         {
             var adminRole = flags.IsPlatformAdmin ? Role.PlatformAdmin : Role.TenantAdmin;
             return new UserAccess(flags.IsPlatformAdmin, flags.IsTenantAdmin, allSchools
-                .Select(s => new SchoolAccess(s.SchoolId, s.SchoolName, DbEnum.Parse<SchoolKind>(s.SchoolKind),
+                .Select(s => new SchoolAccess(s.SchoolId, s.SchoolName,
                     DbEnum.Parse<SchoolStatus>(s.SchoolStatus), adminRole, SeesAllClasses: true))
                 .ToList(), flags.MustChangePassword, flags.ProfileComplete);
         }
 
         return new UserAccess(false, false, memberships
-            .Select(m => new SchoolAccess(m.SchoolId, m.SchoolName, DbEnum.Parse<SchoolKind>(m.SchoolKind),
+            .Select(m => new SchoolAccess(m.SchoolId, m.SchoolName,
                 DbEnum.Parse<SchoolStatus>(m.SchoolStatus), DbEnum.Parse<SchoolRole>(m.Role).ToRole(), m.SeesAllClasses))
             .ToList(), flags.MustChangePassword, flags.ProfileComplete);
     }
@@ -70,7 +70,7 @@ internal sealed class AccessQueries(DbSession session, ITenantContext tenant) : 
     private sealed record AdminFlags(bool IsPlatformAdmin, bool IsTenantAdmin, bool MustChangePassword, bool ProfileComplete);
 
     private sealed record MembershipRow(
-        Guid SchoolId, string SchoolName, string SchoolKind, string SchoolStatus, string Role, bool SeesAllClasses);
+        Guid SchoolId, string SchoolName, string SchoolStatus, string Role, bool SeesAllClasses);
 
-    private sealed record SchoolRow(Guid SchoolId, string SchoolName, string SchoolKind, string SchoolStatus);
+    private sealed record SchoolRow(Guid SchoolId, string SchoolName, string SchoolStatus);
 }

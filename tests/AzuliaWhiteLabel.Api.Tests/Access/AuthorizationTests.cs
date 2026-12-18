@@ -153,7 +153,7 @@ public sealed class AuthorizationTests(PostgresFixture postgres) : IAsyncLifetim
         var client = _factory.ClientFor(tenant.Hosts[0].Value, admin);
 
         var created = await client.PostAsJsonAsync("/api/schools",
-            new { name = "Azul Centro", city = "Santos", state = "sp", zipCode = "11010-000", licensed = false });
+            new { name = "Azul Centro", city = "Santos", state = "sp", zipCode = "11010-000" });
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
 
         var list = (await client.GetFromJsonAsync<List<SchoolListItemDto>>("/api/schools"))!;
@@ -163,7 +163,7 @@ public sealed class AuthorizationTests(PostgresFixture postgres) : IAsyncLifetim
         await AssertCodeAsync(await client.PostAsync($"/api/schools/{foreign.Id}/pause", null),
             HttpStatusCode.NotFound, "School.NotFound");
         await AssertCodeAsync(
-            await client.PostAsJsonAsync("/api/schools", new { name = "azul centro", licensed = false }),
+            await client.PostAsJsonAsync("/api/schools", new { name = "azul centro" }),
             HttpStatusCode.Conflict, "School.NameAlreadyUsed");
         await AssertCodeAsync(await _factory.ClientFor(other.Hosts[0].Value, admin).GetAsync("/api/schools"),
             HttpStatusCode.Forbidden, "Auth.NotTenantMember");

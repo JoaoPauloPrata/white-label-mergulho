@@ -22,7 +22,6 @@ export type ModuleKey =
   | "schedule"
   | "evaluations"
   | "library"
-  | "familyContent"
   | "team"
   | "wall"
   | "settings"

@@ -43,12 +43,12 @@ export type Invitation = {
   expired: boolean
 }
 
-type SchoolRole = "manager" | "coordinator" | "teacher" | "licensee"
+type SchoolRole = "manager" | "coordinator" | "teacher"
 type Status = "all" | "active" | "inactive" | "pending"
 type IssuedCode = { title: string; help: string; code: string; expiresAt: string }
 
 const text = accessMessages.team
-const ROLES: SchoolRole[] = ["manager", "coordinator", "teacher", "licensee"]
+const ROLES: SchoolRole[] = ["manager", "coordinator", "teacher"]
 
 const dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" })
 
@@ -56,7 +56,6 @@ export function TeamManager({
   members,
   invitations,
   canManage,
-  canInviteLicensee,
   manageableSchools,
   activeSchoolId,
   audiences,
@@ -64,7 +63,6 @@ export function TeamManager({
   members: TeamMember[]
   invitations: Invitation[]
   canManage: boolean
-  canInviteLicensee: boolean
   manageableSchools: { id: string; name: string }[]
   activeSchoolId: string
   audiences: { id: string; name: string }[]
@@ -81,7 +79,6 @@ export function TeamManager({
   const [issued, setIssued] = useState<IssuedCode | null>(null)
 
   const roleLabel = (r: SchoolRole) => t(messages.shell.roles[r])
-  const roles = canInviteLicensee ? ROLES : ROLES.filter((r) => r !== "licensee")
 
   const rows = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("pt-BR")
@@ -199,7 +196,7 @@ export function TeamManager({
 
       {inviting && (
         <InviteDialog
-          roles={roles}
+          roles={ROLES}
           roleLabel={roleLabel}
           schools={manageableSchools}
           defaultSchoolId={activeSchoolId}
@@ -213,7 +210,7 @@ export function TeamManager({
       )}
 
       {editing && (
-        <RoleDialog member={editing} roles={roles} roleLabel={roleLabel} audiences={audiences} onClose={() => setEditing(null)}
+        <RoleDialog member={editing} roles={ROLES} roleLabel={roleLabel} audiences={audiences} onClose={() => setEditing(null)}
           onSave={async (r, seesAll, audienceIds) => {
             const saved = await api.put(`/api/team/members/${editing.userId}/audiences`, { audienceIds })
             if (!saved.ok) {

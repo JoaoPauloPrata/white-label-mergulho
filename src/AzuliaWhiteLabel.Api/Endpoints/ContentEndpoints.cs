@@ -8,8 +8,7 @@ using Mediator;
 namespace AzuliaWhiteLabel.Api.Endpoints;
 
 /// <summary>
-/// Content module (tasks 080, 081, 085). The library sections are for the staff (ViewLibrary / ManageLibrary); the family
-/// section is also for licensees (ViewFamilyContent / ManageFamilyContent). Drafts only reach who manages.
+/// Content module (tasks 080, 081). The sections are for the staff (ViewLibrary / ManageLibrary). Drafts only reach who manages.
 /// </summary>
 internal sealed class ContentEndpoints : IEndpointGroup
 {
@@ -17,7 +16,6 @@ internal sealed class ContentEndpoints : IEndpointGroup
     {
         foreach (var section in new[] { "library", "tools", "updates" })
             MapSection(app, section, Permission.ViewLibrary, Permission.ManageLibrary);
-        MapSection(app, "family", Permission.ViewFamilyContent, Permission.ManageFamilyContent);
     }
 
     private static void MapSection(IEndpointRouteBuilder app, string section, Permission view, Permission manage)

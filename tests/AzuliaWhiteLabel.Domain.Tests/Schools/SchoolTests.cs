@@ -9,7 +9,7 @@ public class SchoolTests
     [Fact]
     public void Create_starts_active_with_trimmed_name()
     {
-        var school = School.Create(Guid.NewGuid(), "  Unidade Centro ", SchoolAddress.Empty, SchoolKind.Standard, Now).Value;
+        var school = School.Create(Guid.NewGuid(), "  Unidade Centro ", SchoolAddress.Empty, Now).Value;
 
         Assert.Equal("Unidade Centro", school.Name);
         Assert.True(school.IsActive);
@@ -22,13 +22,13 @@ public class SchoolTests
     public void Create_requires_name(string name)
     {
         Assert.Equal(SchoolErrors.NameInvalid,
-            School.Create(Guid.NewGuid(), name, SchoolAddress.Empty, SchoolKind.Standard, Now).Error);
+            School.Create(Guid.NewGuid(), name, SchoolAddress.Empty, Now).Error);
     }
 
     [Fact]
     public void Pause_and_resume_toggle_once()
     {
-        var school = School.Create(Guid.NewGuid(), "Centro", SchoolAddress.Empty, SchoolKind.Standard, Now).Value;
+        var school = School.Create(Guid.NewGuid(), "Centro", SchoolAddress.Empty, Now).Value;
 
         Assert.True(school.Pause(Now).IsSuccess);
         Assert.False(school.IsActive);

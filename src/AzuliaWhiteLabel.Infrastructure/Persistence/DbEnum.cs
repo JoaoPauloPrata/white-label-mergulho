@@ -5,7 +5,7 @@ namespace AzuliaWhiteLabel.Infrastructure.Persistence;
 
 /// <summary>
 /// Domain enums stored as <c>text</c> with a <c>check (x in (...))</c>: the value is the snake_case member
-/// name (<c>SchoolKind.Licensed</c> ↔ <c>'licensed'</c>, <c>Role.TenantAdmin</c> ↔ <c>'tenant_admin'</c>).
+/// name (<c>SchoolStatus.Active</c> ↔ <c>'active'</c>, <c>Role.TenantAdmin</c> ↔ <c>'tenant_admin'</c>).
 /// The migration's check list must use the same names.
 /// </summary>
 internal static class DbEnum

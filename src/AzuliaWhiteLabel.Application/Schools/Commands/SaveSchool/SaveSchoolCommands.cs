@@ -9,7 +9,7 @@ using Mediator;
 namespace AzuliaWhiteLabel.Application.Schools.Commands.SaveSchool;
 
 /// <summary>Creates a school in the request tenant (tenant admins).</summary>
-public sealed record CreateSchoolCommand(string Name, string? City, string? State, string? ZipCode, bool Licensed)
+public sealed record CreateSchoolCommand(string Name, string? City, string? State, string? ZipCode)
     : ICommand<Result<Guid>>;
 
 /// <summary>Updates name and address of a school of the request tenant (tenant admins).</summary>
@@ -47,8 +47,7 @@ internal sealed class CreateSchoolHandler(
         if (await schools.NameExistsAsync(command.Name, null, ct))
             return Result.Failure<Guid>(SchoolErrors.NameAlreadyUsed);
 
-        var kind = command.Licensed ? SchoolKind.Licensed : SchoolKind.Standard;
-        var school = School.Create(tenant.TenantId, command.Name, address.Value, kind, clock.GetUtcNow());
+        var school = School.Create(tenant.TenantId, command.Name, address.Value, clock.GetUtcNow());
         if (school.IsFailure)
             return Result.Failure<Guid>(school.Error);
 

@@ -80,7 +80,7 @@ internal sealed class WallStore(DbSession session, ITenantContext tenant) : IWal
 
     public async Task<IReadOnlyList<Guid>> SchoolMembersAsync(Guid schoolId, CancellationToken ct)
         => (await (await session.GetConnectionAsync(ct)).QueryAsync<Guid>(new CommandDefinition(
-            "select user_id from school_members where tenant_id = @TenantId and school_id = @SchoolId and is_active and role <> 'licensee';",
+            "select user_id from school_members where tenant_id = @TenantId and school_id = @SchoolId and is_active;",
             new { tenant.TenantId, SchoolId = schoolId }, session.Transaction, cancellationToken: ct))).ToList();
 
     private sealed record PostRow(Guid Id, Guid AuthorId, string AuthorName, string Content, string? ImagePath, DateTimeOffset CreatedAt,

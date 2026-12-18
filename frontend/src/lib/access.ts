@@ -21,8 +21,6 @@ export type Permission =
   | "viewLibrary"
   | "manageLibrary"
   | "viewCertification"
-  | "viewFamilyContent"
-  | "manageFamilyContent"
   | "viewTeam"
   | "manageTeam"
   | "viewWall"
@@ -37,12 +35,10 @@ export type Role =
   | "manager"
   | "coordinator"
   | "teacher"
-  | "licensee"
 
 export type MySchool = {
   id: string
   name: string
-  kind: "standard" | "licensed"
   role: Role
   seesAllClasses: boolean
   permissions: Permission[]

@@ -22,7 +22,6 @@ public sealed record UserAccess(bool IsPlatformAdmin, bool IsTenantAdmin, IReadO
 public sealed record SchoolAccess(
     Guid SchoolId,
     string SchoolName,
-    SchoolKind SchoolKind,
     SchoolStatus SchoolStatus,
     Role Role,
     bool SeesAllClasses)

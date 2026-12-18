@@ -38,11 +38,11 @@ public sealed record NetworkDashboardDto(
     IReadOnlyList<SchoolIndicatorDto> Schools, NetworkTotalsDto Totals, IReadOnlyDictionary<string, int> NewStudents);
 
 public sealed record SchoolIndicatorDto(
-    Guid Id, string Name, string Kind, string Status, int ActiveStudents, int Classes, int EvaluationsDone,
+    Guid Id, string Name, string Status, int ActiveStudents, int Classes, int EvaluationsDone,
     int EvaluationsExpected);
 
 public sealed record NetworkTotalsDto(
-    int ActiveSchools, int LicensedSchools, int ActiveStudents, int Classes, int EvaluationsDone, int EvaluationsExpected,
+    int ActiveSchools, int ActiveStudents, int Classes, int EvaluationsDone, int EvaluationsExpected,
     int CertifiedMembers = 0);
 
 public sealed record GetSchoolDashboardQuery(DateOnly From, DateOnly To) : IQuery<Result<SchoolDashboardDto>>;

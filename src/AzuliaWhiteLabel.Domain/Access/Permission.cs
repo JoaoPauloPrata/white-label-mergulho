@@ -21,8 +21,6 @@ public enum Permission
     ViewLibrary,
     ManageLibrary,
     ViewCertification,
-    ViewFamilyContent,
-    ManageFamilyContent,
     ViewTeam,
     ManageTeam,
     ViewWall,
