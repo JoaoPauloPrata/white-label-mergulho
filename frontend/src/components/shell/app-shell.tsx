@@ -3,6 +3,7 @@
 import {
   Award,
   Building2,
+  ChevronsLeft,
   CalendarDays,
   ClipboardCheck,
   FileBarChart,
@@ -24,6 +25,7 @@ import { useBranding, useText } from "@/components/branding-provider"
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -34,6 +36,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import type { MySchool, MySchools } from "@/lib/access"
 import type { CurrentUser } from "@/lib/user"
@@ -91,6 +94,31 @@ function SidebarLogo() {
         </span>
       )}
     </Link>
+  )
+}
+
+/**
+ * Collapse/expand control at the foot of the desktop sidebar, a menu item like the others. The arrow points
+ * where the sidebar will go. On mobile the sidebar is a drawer opened from the top bar, so this is not shown.
+ */
+function SidebarCollapseButton() {
+  const { isMobile, state, toggleSidebar } = useSidebar()
+  if (isMobile) return null
+
+  const expanded = state === "expanded"
+  const text = expanded ? messages.shell.collapseMenu : messages.shell.expandMenu
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton onClick={toggleSidebar} tooltip={text} aria-expanded={expanded} className="h-11">
+          <ChevronsLeft
+            aria-hidden
+            className={`transition-transform duration-200 motion-reduce:transition-none ${expanded ? "" : "rotate-180"}`}
+          />
+          <span>{text}</span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
   )
 }
 
@@ -168,11 +196,15 @@ export function AppShell({
               )
             })}
           </SidebarContent>
+          <SidebarFooter className="border-t border-sidebar-border">
+            <SidebarCollapseButton />
+          </SidebarFooter>
         </Sidebar>
         <SidebarInset className="min-w-0">
           <header className="sticky top-0 z-10 flex h-16 items-center gap-2 bg-background/85 px-2 backdrop-blur-md sm:px-4">
+            {/* Mobile only: on desktop the control lives inside the sidebar (SidebarCollapseButton). */}
             <SidebarTrigger
-              className="size-11"
+              className="size-11 md:hidden"
               labels={{ expand: messages.shell.expandMenu, collapse: messages.shell.collapseMenu }}
             />
             <div className="min-w-0 flex-1">
