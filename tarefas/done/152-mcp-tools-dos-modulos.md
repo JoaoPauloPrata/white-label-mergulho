@@ -8,7 +8,7 @@
 | Ref. Azulia | — |
 | Branch | `feat/152-mcp-read-tools` |
 | Início | 2026-12-18 |
-| Conclusão | — |
+| Conclusão | 2026-12-18 |
 
 ## Objetivo
 
