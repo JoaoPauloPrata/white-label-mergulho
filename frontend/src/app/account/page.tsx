@@ -1,6 +1,8 @@
+import { ArrowLeft } from "lucide-react"
 import { headers } from "next/headers"
 import Link from "next/link"
 import { Suspense } from "react"
+import { Button } from "@/components/ui/button"
 import { createServerApiClient } from "@/lib/api/server"
 import { getMySchools } from "@/lib/access"
 import { requireCurrentUser } from "@/lib/user"
@@ -46,9 +48,23 @@ async function Account() {
   return (
     <>
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">
-          {forced === "profile" ? text.completeTitle : text.title}
-        </h1>
+        <div className="flex items-center gap-3">
+          {/* Hidden during the forced steps: the user has to finish them before going back. */}
+          {!forced && (
+            <Button
+              variant="outline"
+              size="icon"
+              className="size-11 shrink-0 rounded-full"
+              aria-label={text.backToApp}
+              render={<Link href="/" />}
+            >
+              <ArrowLeft aria-hidden className="size-5" />
+            </Button>
+          )}
+          <h1 className="font-heading text-2xl font-semibold tracking-tight">
+            {forced === "profile" ? text.completeTitle : text.title}
+          </h1>
+        </div>
         {forced === "profile" && <p className="text-base text-muted-foreground">{text.completeDescription}</p>}
         {forced === "password" && <p role="alert" className="text-base">{text.forcedPassword}</p>}
       </header>
