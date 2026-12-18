@@ -23,7 +23,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { PanelLeftIcon } from "lucide-react"
+import { ChevronsLeftIcon } from "lucide-react"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -251,12 +251,18 @@ function Sidebar({
   )
 }
 
+/**
+ * Arrow that points where the sidebar will go: left while it is open (collapse), right while it is
+ * collapsed or the mobile drawer is closed (expand). The accessible name follows the same state.
+ */
 function SidebarTrigger({
   className,
   onClick,
+  labels,
   ...props
-}: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar()
+}: React.ComponentProps<typeof Button> & { labels: { expand: string; collapse: string } }) {
+  const { toggleSidebar, isMobile, state, openMobile } = useSidebar()
+  const expanded = isMobile ? openMobile : state === "expanded"
 
   return (
     <Button
@@ -265,14 +271,18 @@ function SidebarTrigger({
       variant="ghost"
       size="icon-sm"
       className={cn(className)}
+      aria-label={expanded ? labels.collapse : labels.expand}
+      aria-expanded={expanded}
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
       }}
       {...props}
     >
-      <PanelLeftIcon />
-      <span className="sr-only">Toggle Sidebar</span>
+      <ChevronsLeftIcon
+        aria-hidden
+        className={cn("transition-transform duration-200 motion-reduce:transition-none", !expanded && "rotate-180")}
+      />
     </Button>
   )
 }

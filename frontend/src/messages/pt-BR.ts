@@ -52,7 +52,8 @@ export const messages = {
   },
   shell: {
     skipToContent: "Pular para o conteúdo",
-    openMenu: "Abrir menu",
+    expandMenu: "Expandir menu",
+    collapseMenu: "Recolher menu",
     groups: {
       main: "Principal",
       content: "Conteúdo",
