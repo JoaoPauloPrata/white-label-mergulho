@@ -118,7 +118,7 @@ export function McpTokens({ tokens, serverUrl, serverName }: { tokens: AccessTok
                     <div className="flex min-w-0 flex-col gap-1">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="truncate font-medium">{t.name}</span>
-                        <Badge variant={label === text.active ? "secondary" : "outline"}>{label}</Badge>
+                        <Badge variant={label === text.active ? "success" : "outline"}>{label}</Badge>
                       </span>
                       <span className="text-sm text-muted-foreground">
                         {text.endsWith} <code className="font-mono">…{t.hint}</code> · {text.expiresAt}{" "}

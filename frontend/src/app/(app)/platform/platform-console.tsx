@@ -62,7 +62,7 @@ export function PlatformConsole({ tenants }: { tenants: TenantItem[] }) {
                     {tenant.hosts.join(", ")} · {text.counts.replace("{schools}", String(tenant.schools)).replace("{students}", String(tenant.activeStudents))}
                   </span>
                 </div>
-                <Badge variant={tenant.status === "active" ? "secondary" : "destructive"}>
+                <Badge variant={tenant.status === "active" ? "success" : "destructive"}>
                   {tenant.status === "active" ? text.active : text.suspended}
                 </Badge>
                 {tenant.hosts[0] && (

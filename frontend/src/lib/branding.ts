@@ -119,6 +119,9 @@ export function sidebarVars(background: string | null, foreground: string | null
     vars["--sidebar-accent"] = `color-mix(in oklab, ${fg} 16%, ${bg})`
     vars["--sidebar-border"] = `color-mix(in oklab, ${fg} 18%, ${bg})`
     vars["--sidebar-ring"] = fg
+    // The active item is a filled pill: over a colored sidebar the primary may vanish, so it inverts the pair.
+    vars["--sidebar-primary"] = fg
+    vars["--sidebar-primary-foreground"] = bg
   }
   return vars
 }

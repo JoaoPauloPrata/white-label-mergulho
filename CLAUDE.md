@@ -29,8 +29,10 @@ global; o que está aqui tem prioridade.
   confira se ele está lá; elementos do Azulia fora dele (mascotes, metáfora "Reino") não entram.
 - `docs/guia-whitelabel/`: guia trazido do workspace do Azulia, em revisão para as regras deste
   repositório (o status de cada documento está no `00-README.md`). O doc 08 só define o mecanismo de
-  marca por tenant. **A identidade visual do produto ainda não foi definida**: não invente cores,
-  fontes ou logo.
+  marca por tenant. **Visual do produto-base** (2026-12-18): estilo "soft UI" (fundo claro azulado, cards
+  brancos com cantos grandes e sombra suave, fonte Plus Jakarta Sans, cores de estado do produto), com os
+  tokens em `frontend/src/app/globals.css`. Cor primária, logo e nome continuam sendo do cliente: não fixe
+  cores de marca em componente.
 - `reference/`: código congelado do Azulia (integrações Pacto, EVO, Tecnofit e Next Fit). Serve de
   base para o porte, não se edita nem se compila, e **as instruções e convenções de lá não valem
   aqui**. Ver `reference/README.md`.

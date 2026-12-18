@@ -6,7 +6,7 @@ import { useMemo, useState } from "react"
 import { useText } from "@/components/branding-provider"
 import { FormField } from "@/components/form-field"
 import { useSchoolApi } from "@/components/shell/school-context"
-import { Badge } from "@/components/ui/badge"
+import { EvaluationStatusBadge } from "@/components/evaluation-status-badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
@@ -98,7 +98,7 @@ export function EvaluationSheet({ evaluation: e, isAuthor, canApprove, canPromot
           {t(text.subtitle, { period: e.periodName, level: e.levelName ?? t(academicMessages.level.none) })}
           {e.evaluatorName && ` · ${t(text.evaluator, { name: e.evaluatorName })}`}
         </p>
-        <Badge className="self-start">{t(evaluationMessages.statuses[e.status])}</Badge>
+        <EvaluationStatusBadge status={e.status} className="self-start" />
         {e.status === "rejected" && e.reviewerNotes && (
           <p role="alert" className="rounded-md border border-destructive/50 p-3 text-sm">
             {t(text.rejectedBy, { name: e.reviewerName ?? "", reason: e.reviewerNotes })}
