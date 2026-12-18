@@ -1,10 +1,10 @@
-# 152 · MCP: tools tipadas dos demais módulos
+# 154 · MCP: tools tipadas de escrita dos módulos
 
 | Campo | Valor |
 |---|---|
 | Área | Integração com assistentes de IA (MCP) |
 | Escopo | Além do orçamento (pedido do usuário 2026-12-16) |
-| Depende de | 151 |
+| Depende de | 152 |
 | Ref. Azulia | — |
 | Branch | — |
 | Início | — |
@@ -12,13 +12,12 @@
 
 ## Objetivo
 
-Além das tools genéricas da 151, tools com nome e parâmetros próprios para cada módulo, para o assistente acertar
-de primeira: escolas, alunos e turmas, agenda e chamada, avaliações, biblioteca, certificação, equipe, mural,
-painel, notificações, integrações e console da plataforma.
+Tools com nome e parâmetros próprios para as ações de escrita (cadastrar aluno, matricular, fazer chamada, avaliar,
+publicar no mural, convidar para a equipe etc.), para o assistente acertar de primeira sem montar a chamada genérica.
 
 ## O que fazer
 
-- [ ] Um grupo de tools por módulo, um por vez, cada um com teste
+- [ ] Um grupo de tools de escrita por módulo, um por vez, cada um com teste
 - [ ] Ações destrutivas marcadas como tal (o cliente MCP pede confirmação)
 
 ## Critérios de aceite

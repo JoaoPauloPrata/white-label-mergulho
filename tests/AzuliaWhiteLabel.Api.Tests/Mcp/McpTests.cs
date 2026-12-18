@@ -1,7 +1,5 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using AzuliaWhiteLabel.Api.Mcp;
@@ -27,7 +25,7 @@ public sealed class McpTests(PostgresFixture postgres) : IAsyncLifetime
         var (host, admin) = await TenantWithAdminAsync("Rede Azul");
         var (otherHost, _) = await TenantWithAdminAsync("Rede Coral");
         var session = _factory.ClientFor(host, admin);
-        var (id, token) = await CreateTokenAsync(session);
+        var (id, token) = await McpTestClient.CreateTokenAsync(session);
 
         Assert.Equal(HttpStatusCode.OK, (await _factory.ClientFor(host, token: token).GetAsync("/api/me")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await _factory.ClientFor(otherHost, token: token).GetAsync("/api/me")).StatusCode);
@@ -59,7 +57,7 @@ public sealed class McpTests(PostgresFixture postgres) : IAsyncLifetime
     {
         var (host, _) = await TenantWithAdminAsync("Rede Azul");
 
-        var response = await _factory.ClientFor(host).PostAsync(McpSetup.Route, JsonRpc("tools/list", null));
+        var response = await _factory.ClientFor(host).PostAsync(McpSetup.Route, McpTestClient.JsonRpc("tools/list", null));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -68,7 +66,7 @@ public sealed class McpTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task Mcp_lists_the_brand_and_generic_tools()
     {
         var (host, admin) = await TenantWithAdminAsync("Rede Azul");
-        var (_, token) = await CreateTokenAsync(_factory.ClientFor(host, admin));
+        var (_, token) = await McpTestClient.CreateTokenAsync(_factory.ClientFor(host, admin));
 
         var result = await RpcAsync(host, token, "tools/list", null);
 
@@ -84,7 +82,7 @@ public sealed class McpTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task Changing_a_color_through_mcp_keeps_labels_and_terms()
     {
         var (host, admin) = await TenantWithAdminAsync("Rede Azul");
-        var (_, token) = await CreateTokenAsync(_factory.ClientFor(host, admin));
+        var (_, token) = await McpTestClient.CreateTokenAsync(_factory.ClientFor(host, admin));
 
         await CallToolAsync(host, token, "set_module_labels", new JsonObject { ["labels"] = new JsonObject { ["students"] = "Tripulantes" } });
         await CallToolAsync(host, token, "set_terms", new JsonObject
@@ -112,27 +110,27 @@ public sealed class McpTests(PostgresFixture postgres) : IAsyncLifetime
         var teacher = Guid.NewGuid();
         await AccessSeeder.AddToSchoolAsync(_factory.Services, tenant.Id, teacher, school.Id, SchoolRole.Teacher);
         var host = tenant.Hosts[0].Value;
-        var (_, token) = await CreateTokenAsync(_factory.ClientFor(host, teacher));
+        var (_, token) = await McpTestClient.CreateTokenAsync(_factory.ClientFor(host, teacher));
 
         var result = await CallToolAsync(host, token, "update_brand_identity", new JsonObject { ["primaryColor"] = "#0b4f94" });
 
         Assert.True(result["isError"]!.GetValue<bool>());
-        Assert.Contains("Access.TenantAdminRequired", Text(result));
+        Assert.Contains("Access.TenantAdminRequired", McpTestClient.Text(result));
     }
 
     [Fact]
     public async Task Generic_tools_list_operations_and_call_them_but_never_token_management()
     {
         var (host, admin) = await TenantWithAdminAsync("Rede Azul");
-        var (_, token) = await CreateTokenAsync(_factory.ClientFor(host, admin));
+        var (_, token) = await McpTestClient.CreateTokenAsync(_factory.ClientFor(host, admin));
 
-        var catalog = Text(await CallToolAsync(host, token, "list_api_operations", new JsonObject()));
+        var catalog = McpTestClient.Text(await CallToolAsync(host, token, "list_api_operations", new JsonObject()));
         Assert.Contains("PUT /api/tenant/branding", catalog);
         Assert.DoesNotContain("/api/me/tokens", catalog);
         Assert.DoesNotContain("/api/mcp", catalog);
 
         var me = await CallToolAsync(host, token, "call_api", new JsonObject { ["method"] = "GET", ["path"] = "/api/me" });
-        Assert.StartsWith("HTTP 200", Text(me));
+        Assert.StartsWith("HTTP 200", McpTestClient.Text(me));
 
         var blocked = await CallToolAsync(host, token, "call_api", new JsonObject { ["method"] = "POST", ["path"] = "/api/me/tokens" });
         Assert.True(blocked["isError"]!.GetValue<bool>());
@@ -151,47 +149,11 @@ public sealed class McpTests(PostgresFixture postgres) : IAsyncLifetime
     public void Image_download_reaches_only_public_addresses(string address, bool allowed)
         => Assert.Equal(allowed, SafeImageDownloader.IsPublic(IPAddress.Parse(address)));
 
-    private async Task<(Guid Id, string Token)> CreateTokenAsync(HttpClient session)
-    {
-        var response = await session.PostAsJsonAsync("/api/me/tokens", new { name = "Claude Code", validityDays = 30 });
-        var body = await response.Content.ReadAsStringAsync();
-        Assert.True(response.StatusCode == HttpStatusCode.OK, body);
-        var created = JsonNode.Parse(body)!;
-        return (created["id"]!.GetValue<Guid>(), created["token"]!.GetValue<string>());
-    }
-
     private Task<JsonNode> CallToolAsync(string host, string token, string name, JsonObject arguments)
-        => RpcAsync(host, token, "tools/call", new JsonObject { ["name"] = name, ["arguments"] = arguments });
+        => McpTestClient.CallToolAsync(_factory, host, token, name, arguments);
 
-    private async Task<JsonNode> RpcAsync(string host, string token, string method, JsonObject? parameters)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Post, McpSetup.Route) { Content = JsonRpc(method, parameters) };
-        request.Headers.Accept.ParseAdd("application/json");
-        request.Headers.Accept.ParseAdd("text/event-stream");
-        var response = await _factory.ClientFor(host, token: token).SendAsync(request);
-        var body = await response.Content.ReadAsStringAsync();
-        Assert.True(response.IsSuccessStatusCode, $"{response.StatusCode}: {body}");
-
-        // Streamable HTTP answers as JSON or as an SSE stream with the JSON-RPC message in a data line.
-        var json = body.TrimStart().StartsWith('{')
-            ? body
-            : body.Split('\n').Where(l => l.StartsWith("data:")).Select(l => l["data:".Length..].Trim()).Last();
-        var message = JsonNode.Parse(json)!;
-        Assert.True(message["error"] is null, message.ToJsonString());
-        return message["result"]!;
-    }
-
-    private static StringContent JsonRpc(string method, JsonObject? parameters)
-    {
-        var content = new StringContent(new JsonObject
-        {
-            ["jsonrpc"] = "2.0", ["id"] = 1, ["method"] = method, ["params"] = parameters ?? new JsonObject()
-        }.ToJsonString(), Encoding.UTF8, "application/json");
-        return content;
-    }
-
-    private static string Text(JsonNode result)
-        => string.Join("\n", result["content"]!.AsArray().Select(c => c!["text"]?.GetValue<string>()));
+    private Task<JsonNode> RpcAsync(string host, string token, string method, JsonObject? parameters)
+        => McpTestClient.RpcAsync(_factory, host, token, method, parameters);
 
     private async Task<(string Host, Guid Admin)> TenantWithAdminAsync(string name)
     {
