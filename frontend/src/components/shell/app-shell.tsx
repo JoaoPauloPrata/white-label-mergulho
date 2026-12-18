@@ -192,7 +192,7 @@ export function AppShell({
           </SidebarContent>
         </Sidebar>
         <SidebarInset className="min-w-0">
-          <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background px-2 sm:px-4">
+          <header className="sticky top-0 z-10 flex h-16 items-center gap-2 bg-background/85 px-2 backdrop-blur-md sm:px-4">
             <SidebarTrigger className="size-11" aria-label={messages.shell.openMenu} />
             <div className="min-w-0 flex-1">
               <SchoolSwitcher schools={mine.schools} active={activeSchool} />

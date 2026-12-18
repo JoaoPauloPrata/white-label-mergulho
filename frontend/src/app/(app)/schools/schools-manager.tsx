@@ -73,7 +73,7 @@ export function SchoolsManager({ schools }: { schools: SchoolItem[] }) {
                   </span>
                 </div>
                 {school.kind === "licensed" && <Badge variant="outline">Licenciada</Badge>}
-                <Badge variant={school.status === "active" ? "secondary" : "destructive"}>
+                <Badge variant={school.status === "active" ? "success" : "destructive"}>
                   {t(school.status === "active" ? text.statusActive : text.statusPaused)}
                 </Badge>
                 <Button variant="outline" className="h-11" onClick={() => setEditing(school)}>

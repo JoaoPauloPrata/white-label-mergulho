@@ -6,19 +6,25 @@
 
 /*
  * Design tokens. Components use only the semantic tokens below (bg-primary, text-muted-foreground…),
- * never literal colors or fonts. Values are NEUTRAL PLACEHOLDERS: the product identity is not defined
- * yet (docs/guia-whitelabel/08). The tenant branding overrides them at runtime with a <style> on :root
- * rendered by the root layout (task 012). Dark mode (.dark) is a pending decision and not enabled.
+ * never literal colors or fonts. Base product look ("soft UI"): cool light background, white cards with
+ * large radius and soft shadows, deep navy ink. The tenant branding overrides the brand tokens at runtime
+ * with a <style> on :root rendered by the root layout (task 012); tints (accent, sidebar hover) are mixed
+ * from --primary, so they follow the tenant color. Dark mode (.dark) is a pending decision and not enabled.
  */
 
-/* Fonts: system stack until the closed font list is defined (guide 08 §7). */
 @theme {
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-heading: var(--font-sans);
+  --shadow-card: 0 1px 2px oklch(0.3 0.06 272 / 4%), 0 8px 24px -6px oklch(0.3 0.06 272 / 8%);
+  --shadow-raised: 0 2px 4px oklch(0.3 0.06 272 / 6%), 0 16px 32px -8px oklch(0.3 0.06 272 / 14%);
 }
 
+/* Font: Plus Jakarta Sans, self-hosted by next/font in the root layout (guide 08 §7). */
 @theme inline {
+  --font-sans:
+    var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -60,38 +66,43 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: oklch(0.975 0.007 268);
+  --foreground: oklch(0.24 0.06 272);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.55 0.21 273);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: color-mix(in oklab, var(--primary) 10%, var(--card));
+  --secondary-foreground: color-mix(in oklab, var(--primary) 70%, black);
+  --muted: oklch(0.96 0.01 268);
+  --muted-foreground: oklch(0.5 0.03 268);
+  --accent: color-mix(in oklab, var(--primary) 7%, var(--card));
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.56 0.21 25);
+  /* State tokens belong to the product and do not vary per tenant (guide 08 §2). Dark enough to read as
+     text over their own 12% tint. */
+  --success: oklch(0.5 0.13 158);
+  --warning: oklch(0.53 0.13 62);
+  --info: oklch(0.5 0.16 255);
+  --border: oklch(0.925 0.012 268);
+  --input: oklch(0.9 0.014 268);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: oklch(0.74 0.11 255);
+  --chart-3: oklch(0.76 0.15 62);
+  --chart-4: oklch(0.78 0.12 160);
+  --chart-5: oklch(0.66 0.15 305);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.42 0.04 270);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: color-mix(in oklab, var(--primary) 8%, var(--sidebar));
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--primary);
 }
 
 .dark {

@@ -152,7 +152,7 @@ export function ScheduleView({ classes, date, today, canTakeAttendance }: {
 
       <section aria-label={text.occupancy} className="flex flex-wrap gap-2 text-sm">
         <Badge variant="destructive">{text.full}: {full.length}</Badge>
-        <Badge variant="secondary">{text.withVacancies}: {open.length}</Badge>
+        <Badge variant="success">{text.withVacancies}: {open.length}</Badge>
         <Badge variant="outline">{text.noLimit}: {classes.length - full.length - open.length}</Badge>
         {Object.entries(levels).sort().map(([name, count]) => (
           <Badge key={name || "none"} variant="outline">{name || t(text.noLevel)}: {count}</Badge>

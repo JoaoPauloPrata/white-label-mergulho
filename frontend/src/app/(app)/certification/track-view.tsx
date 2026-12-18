@@ -114,7 +114,7 @@ function ModuleCard({ module, index }: { module: TrackModule; index: number }) {
         <CardTitle className="flex flex-wrap items-center gap-2">
           {module.status === "completed" ? <CheckCircle2 aria-hidden className="size-5" /> : locked ? <Lock aria-hidden className="size-5" /> : null}
           <h2 className="min-w-0 flex-1">{index + 1}. {module.title}</h2>
-          <Badge variant={module.status === "completed" ? "default" : "outline"}>
+          <Badge variant={module.status === "completed" ? "success" : "outline"}>
             {module.status === "completed" ? "Concluído" : locked ? "Bloqueado" : "Disponível"}
           </Badge>
         </CardTitle>

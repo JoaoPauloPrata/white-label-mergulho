@@ -7,7 +7,7 @@ import { useText } from "@/components/branding-provider"
 import { LevelBadge } from "@/components/level-badge"
 import { NativeSelect } from "@/components/native-select"
 import { useSchoolApi } from "@/components/shell/school-context"
-import { Badge } from "@/components/ui/badge"
+import { EvaluationStatusBadge } from "@/components/evaluation-status-badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -112,9 +112,7 @@ export function EvaluationsView({ items, classes, canEvaluate, canApprove, canPr
                     </span>
                   </div>
                   <LevelBadge name={item.levelName} />
-                  <Badge variant={item.status === "submitted" || item.status === "approved" ? "default" : "secondary"}>
-                    {t(text.statuses[item.status])}
-                  </Badge>
+                  <EvaluationStatusBadge status={item.status} />
                   {item.phase && <span className="text-sm tabular-nums">{t(text.phase, { phase: String(item.phase) })} · {item.percent}%</span>}
                   {next && (next.href ? (
                     <Button variant="outline" className="h-11" render={<Link href={next.href} />}>

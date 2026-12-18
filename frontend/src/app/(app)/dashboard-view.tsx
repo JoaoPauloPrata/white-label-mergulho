@@ -1,5 +1,16 @@
 "use client"
 
+import {
+  Award,
+  BadgeCheck,
+  Building2,
+  CalendarDays,
+  ClipboardCheck,
+  Gauge,
+  RefreshCw,
+  Users,
+  type LucideIcon,
+} from "lucide-react"
 import { useRouter } from "next/navigation"
 import { type FormEvent } from "react"
 import { useText } from "@/components/branding-provider"
@@ -90,13 +101,26 @@ export function DashboardView({ range, from, to, school, network, role }: {
   )
 }
 
-function Kpi({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
+/** Indicator card. The first of a row is `featured`: filled with the tenant primary, like a hero number. */
+function Kpi({ label, value, hint, icon: Icon, featured = false }: {
+  label: string
+  value: string | number
+  hint?: string
+  icon: LucideIcon
+  featured?: boolean
+}) {
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-1">
-        <dt className="text-sm text-muted-foreground">{label}</dt>
-        <dd className="font-heading text-2xl font-semibold tabular-nums">{value}</dd>
-        {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}
+    <Card className={featured ? "bg-primary text-primary-foreground shadow-raised shadow-primary/25 ring-0" : undefined}>
+      <CardContent className="flex h-full flex-col gap-3">
+        <div className="flex items-start justify-between gap-2">
+          <dt className={`text-sm font-medium ${featured ? "text-primary-foreground/85" : "text-muted-foreground"}`}>{label}</dt>
+          <span aria-hidden className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${
+            featured ? "bg-primary-foreground/15 text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
+            <Icon className="size-4.5" />
+          </span>
+        </div>
+        <dd className="mt-auto font-heading text-3xl font-bold tracking-tight tabular-nums">{value}</dd>
+        {hint && <dd className={`-mt-2 text-xs ${featured ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{hint}</dd>}
       </CardContent>
     </Card>
   )
@@ -114,8 +138,8 @@ function Bars({ title, data, empty }: { title: string; data: [string, number][];
             {data.map(([label, value]) => (
               <li key={label} className="grid grid-cols-[minmax(0,8rem)_1fr_auto] items-center gap-2 text-sm" title={`${label}: ${value}`}>
                 <span className="truncate">{label}</span>
-                <span className="h-3 rounded-r bg-muted" aria-hidden>
-                  <span className="block h-full rounded-r bg-primary" style={{ width: `${(value / max) * 100}%` }} />
+                <span className="h-2.5 rounded-full bg-muted" aria-hidden>
+                  <span className="block h-full rounded-full bg-primary" style={{ width: `${(value / max) * 100}%` }} />
                 </span>
                 <span className="tabular-nums">{value}</span>
               </li>
@@ -159,12 +183,12 @@ function SchoolBlock({ data, role }: { data: SchoolDashboard; role: Role | null 
 
   return (
     <section className="flex min-w-0 flex-col gap-4">
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Kpi label={t(text.kpis.activeStudents)} value={data.activeStudents} />
-        <Kpi label={t(text.kpis.classes)} value={data.classes} />
-        <Kpi label={text.kpis.occupancy} value={occupancy === null ? "—" : `${occupancy}%`} hint={`${data.occupied}/${data.capacity}`} />
-        <Kpi label={t(text.kpis.pending)} value={data.evaluations.submitted ?? 0} />
-        {role !== "teacher" && <Kpi label={text.kpis.renewals} value={data.renewalsSoon} />}
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <Kpi featured icon={Users} label={t(text.kpis.activeStudents)} value={data.activeStudents} />
+        <Kpi icon={CalendarDays} label={t(text.kpis.classes)} value={data.classes} />
+        <Kpi icon={Gauge} label={text.kpis.occupancy} value={occupancy === null ? "—" : `${occupancy}%`} hint={`${data.occupied}/${data.capacity}`} />
+        <Kpi icon={ClipboardCheck} label={t(text.kpis.pending)} value={data.evaluations.submitted ?? 0} />
+        {role !== "teacher" && <Kpi icon={RefreshCw} label={text.kpis.renewals} value={data.renewalsSoon} />}
       </dl>
 
       <Insights lines={insights.length ? insights : [text.insight.allGood]} />
@@ -267,13 +291,13 @@ function NetworkBlock({ data }: { data: NetworkDashboard }) {
   return (
     <section className="flex min-w-0 flex-col gap-4" aria-label={text.network}>
       <h2 className="font-heading text-xl font-semibold">{text.network}</h2>
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-        <Kpi label={t(text.kpis.activeSchools)} value={data.totals.activeSchools} />
-        <Kpi label={t(text.kpis.licensed)} value={data.totals.licensedSchools} />
-        <Kpi label={t(text.kpis.activeStudents)} value={data.totals.activeStudents} />
-        <Kpi label={t(text.kpis.classes)} value={data.totals.classes} />
-        <Kpi label={t(text.kpis.evaluationsOnTime)} value={done === null ? "—" : `${done}%`} />
-        <Kpi label={text.kpis.certified} value={data.totals.certifiedMembers} />
+      <dl className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+        <Kpi featured icon={Building2} label={t(text.kpis.activeSchools)} value={data.totals.activeSchools} />
+        <Kpi icon={BadgeCheck} label={t(text.kpis.licensed)} value={data.totals.licensedSchools} />
+        <Kpi icon={Users} label={t(text.kpis.activeStudents)} value={data.totals.activeStudents} />
+        <Kpi icon={CalendarDays} label={t(text.kpis.classes)} value={data.totals.classes} />
+        <Kpi icon={ClipboardCheck} label={t(text.kpis.evaluationsOnTime)} value={done === null ? "—" : `${done}%`} />
+        <Kpi icon={Award} label={text.kpis.certified} value={data.totals.certifiedMembers} />
       </dl>
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <Bars title={t("{Terms:student} por {term:school}")} empty={text.none}

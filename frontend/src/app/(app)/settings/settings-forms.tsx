@@ -151,7 +151,7 @@ export function SettingsForms({ details, settings, periods }: {
                 <span className="text-sm text-muted-foreground tabular-nums">
                   {formatDate(period.startDate)} – {formatDate(period.endDate)}
                 </span>
-                <Badge variant={period.isActive ? "default" : "secondary"}>
+                <Badge variant={period.isActive ? "success" : "secondary"}>
                   {period.isActive ? text.periodOpen : text.periodClosed}
                 </Badge>
                 {period.isActive && (
