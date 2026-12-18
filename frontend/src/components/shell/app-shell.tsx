@@ -69,45 +69,25 @@ const GROUPS: NavGroup[] = ["main", "content", "school", "admin"]
  * top bar with the school selector and the account menu.
  */
 /**
- * Brand area at the top of the sidebar: the logo large and centered, like a letterhead. Collapsed to icons, it
- * shows the favicon (a wide logo would be unreadable at 32px), or the logo, or the initial of the product.
+ * Brand area at the top of the sidebar: the logo large and centered, like a letterhead. Collapsed to icons,
+ * the sidebar shows only the navigation (no brand area).
  */
 function SidebarLogo() {
   const { productName, assets } = useBranding()
-  const compact = assets.favicon ?? assets.logo
 
   return (
     <Link
       href="/"
       aria-label={productName}
-      className="flex h-24 min-w-0 items-center justify-center rounded-md px-3 py-2 ring-sidebar-ring outline-hidden focus-visible:ring-2 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:p-0"
+      className="flex h-24 min-w-0 items-center justify-center rounded-md px-3 py-2 ring-sidebar-ring outline-hidden focus-visible:ring-2"
     >
       {/* Same-origin assets served by the API; the link carries the product name. */}
       {assets.logo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={assets.logo}
-          alt=""
-          className="max-h-20 w-auto max-w-full object-contain group-data-[collapsible=icon]:hidden"
-        />
+        <img src={assets.logo} alt="" className="max-h-20 w-auto max-w-full object-contain" />
       ) : (
-        <span className="line-clamp-2 text-center font-heading text-xl leading-tight font-semibold break-words group-data-[collapsible=icon]:hidden">
+        <span className="line-clamp-2 text-center font-heading text-xl leading-tight font-semibold break-words">
           {productName}
-        </span>
-      )}
-      {compact ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={compact}
-          alt=""
-          className="hidden size-8 object-contain group-data-[collapsible=icon]:block"
-        />
-      ) : (
-        <span
-          aria-hidden
-          className="hidden font-heading text-base font-semibold group-data-[collapsible=icon]:block"
-        >
-          {productName.charAt(0).toUpperCase()}
         </span>
       )}
     </Link>
@@ -153,7 +133,7 @@ export function AppShell({
       </a>
       <SidebarProvider>
         <Sidebar collapsible="icon">
-          <SidebarHeader className="border-b border-sidebar-border">
+          <SidebarHeader className="border-b border-sidebar-border group-data-[collapsible=icon]:hidden">
             <SidebarLogo />
           </SidebarHeader>
           <SidebarContent>
