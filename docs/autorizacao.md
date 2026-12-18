@@ -11,7 +11,6 @@ Toda regra de acesso vale na API. A tela só esconde o que a API recusaria (guia
 | Gestor | `school_members.role = 'manager'` | Uma escola (um vínculo por escola) |
 | Coordenador | `school_members.role = 'coordinator'` | Turmas que supervisiona, ou todas com `sees_all_classes` |
 | Professor | `school_members.role = 'teacher'` | As próprias turmas |
-| Licenciado | `school_members.role = 'licensee'` | Só o conteúdo para famílias (086) |
 
 Um usuário pode ter papéis diferentes em escolas diferentes do mesmo cliente.
 
@@ -42,33 +41,31 @@ Cada endpoint declara uma política (`Api/Access/AccessPolicies.cs`); endpoint s
 Fonte única: `src/AzuliaWhiteLabel.Domain/Access/RolePermissions.cs`. O frontend recebe a lista de
 permissões por escola em `GET /api/me/schools` e só a usa para esconder botões e menus.
 
-| Permissão | Admin (cliente/plataforma) | Gestor | Coordenador | Professor | Licenciado |
-|---|:--:|:--:|:--:|:--:|:--:|
-| Ver painel | ✅ | ✅ | ✅ | ✅ | — |
-| Ver alunos | ✅ | ✅ | ✅ | ✅ (os seus) | — |
-| Gerir alunos | ✅ | ✅ | ✅ | — | — |
-| Ver dados do responsável | ✅ | ✅ | ✅ | — | — |
-| Ver turmas | ✅ | ✅ | ✅ | ✅ (as suas) | — |
-| Gerir turmas | ✅ | ✅ | ✅ | — | — |
-| Ver agenda | ✅ | ✅ | ✅ | ✅ | — |
-| Fazer chamada | — | — | ✅ | ✅ | — |
-| Ver avaliações | ✅ | ✅ | ✅ | ✅ | — |
-| Avaliar alunos | ✅ | ✅ | ✅ | ✅ | — |
-| Aprovar avaliações | ✅ | ✅ | ✅ | — (configurável, 030) | — |
-| Ver biblioteca / trilha | ✅ | ✅ | ✅ | ✅ | — |
-| Gerir biblioteca | ✅ | — | — | — | — |
-| Ver conteúdo para famílias | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Gerir conteúdo para famílias | ✅ | — | — | — | — |
-| Ver equipe | ✅ | ✅ | ✅ | ✅ | — |
-| Gerir equipe (convites) | ✅ | ✅ | — | — | — |
-| Ver mural | ✅ | ✅ | ✅ | ✅ | — |
-| Publicar no mural | ✅ | ✅ | ✅ | — | — |
-| Configurações da escola | ✅ | ✅ | — | — | — |
-| Integrações | ✅ | ✅ | — | — | — |
-| Relatórios | ✅ | ✅ | ✅ | — | — |
+| Permissão | Admin (cliente/plataforma) | Gestor | Coordenador | Professor |
+|---|:--:|:--:|:--:|:--:|
+| Ver painel | ✅ | ✅ | ✅ | ✅ |
+| Ver alunos | ✅ | ✅ | ✅ | ✅ (os seus) |
+| Gerir alunos | ✅ | ✅ | ✅ | — |
+| Ver dados do responsável | ✅ | ✅ | ✅ | — |
+| Ver turmas | ✅ | ✅ | ✅ | ✅ (as suas) |
+| Gerir turmas | ✅ | ✅ | ✅ | — |
+| Ver agenda | ✅ | ✅ | ✅ | ✅ |
+| Fazer chamada | — | — | ✅ | ✅ |
+| Ver avaliações | ✅ | ✅ | ✅ | ✅ |
+| Avaliar alunos | ✅ | ✅ | ✅ | ✅ |
+| Aprovar avaliações | ✅ | ✅ | ✅ | — (configurável, 030) |
+| Ver biblioteca / trilha | ✅ | ✅ | ✅ | ✅ |
+| Gerir biblioteca | ✅ | — | — | — |
+| Ver equipe | ✅ | ✅ | ✅ | ✅ |
+| Gerir equipe (convites) | ✅ | ✅ | — | — |
+| Ver mural | ✅ | ✅ | ✅ | ✅ |
+| Publicar no mural | ✅ | ✅ | ✅ | — |
+| Configurações da escola | ✅ | ✅ | — | — |
+| Integrações | ✅ | ✅ | — | — |
+| Relatórios | ✅ | ✅ | ✅ | — |
 
 ## Testes
 
 `tests/AzuliaWhiteLabel.Api.Tests/Access/AuthorizationTests.cs` lê as políticas dos endpoints mapeados e
-chama cada um com cada papel (gestor, coordenador, professor, licenciado, administrador do cliente),
+chama cada um com cada papel (gestor, coordenador, professor, administrador do cliente),
 esperando `Access.PermissionDenied` exatamente quando a matriz nega. Endpoint novo entra na suíte sozinho.

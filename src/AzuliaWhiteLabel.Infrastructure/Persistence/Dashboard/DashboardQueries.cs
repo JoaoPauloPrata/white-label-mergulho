@@ -130,7 +130,7 @@ select to_char(created_at at time zone 'America/Sao_Paulo', 'YYYY-MM') as key, c
     public async Task<NetworkDashboardDto> NetworkAsync(DateOnly from, DateOnly to, CancellationToken ct)
     {
         const string sql = """
-            select s.id, s.name, s.kind, s.status,
+            select s.id, s.name, s.status,
                    (select count(*) from students st where st.tenant_id = s.tenant_id and st.school_id = s.id and st.is_active)::int as active_students,
                    (select count(*) from class_groups cg where cg.tenant_id = s.tenant_id and cg.school_id = s.id
                       and cg.is_active and cg.holding_kind is null)::int as classes,
@@ -152,13 +152,12 @@ select to_char(created_at at time zone 'America/Sao_Paulo', 'YYYY-MM') as key, c
         await using var grid = await (await session.GetConnectionAsync(ct)).QueryMultipleAsync(new CommandDefinition(sql,
             new { tenant.TenantId, From = from, To = to }, session.Transaction, cancellationToken: ct));
         var schools = (await grid.ReadAsync<SchoolIndicatorDto>())
-            .Select(s => s with { Kind = DbEnum.Camel(s.Kind), Status = DbEnum.Camel(s.Status) }).ToList();
+            .Select(s => s with { Status = DbEnum.Camel(s.Status) }).ToList();
         var growth = (await grid.ReadAsync<Pair>()).ToDictionary(p => p.Key, p => p.Value);
 
         // Totals are the sum of the schools, by construction (task 101).
         var active = schools.Where(s => s.Status == "active").ToList();
-        var totals = new NetworkTotalsDto(active.Count, schools.Count(s => s.Kind == "licensed"),
-            schools.Sum(s => s.ActiveStudents), schools.Sum(s => s.Classes), schools.Sum(s => s.EvaluationsDone),
+        var totals = new NetworkTotalsDto(active.Count, schools.Sum(s => s.ActiveStudents), schools.Sum(s => s.Classes), schools.Sum(s => s.EvaluationsDone),
             schools.Sum(s => s.EvaluationsExpected));
         return new NetworkDashboardDto(schools, totals, growth);
     }

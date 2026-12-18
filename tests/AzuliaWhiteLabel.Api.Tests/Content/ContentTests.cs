@@ -5,11 +5,10 @@ using AzuliaWhiteLabel.Api.Access;
 using AzuliaWhiteLabel.Api.Tests.Infrastructure;
 using AzuliaWhiteLabel.Application.Content;
 using AzuliaWhiteLabel.Domain.Access;
-using AzuliaWhiteLabel.Domain.Schools;
 
 namespace AzuliaWhiteLabel.Api.Tests.Content;
 
-/// <summary>Library (080/081), family content (085) and licensee access (086).</summary>
+/// <summary>Library (080/081).</summary>
 [Collection(PostgresCollection.Name)]
 public sealed class ContentTests(PostgresFixture postgres) : IAsyncLifetime
 {
@@ -24,15 +23,13 @@ public sealed class ContentTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Drafts_stay_hidden_published_pdfs_open_by_temporary_link_and_licensees_only_reach_family_content()
+    public async Task Drafts_stay_hidden_and_published_pdfs_open_by_temporary_link()
     {
         var tenant = await TenantSeeder.CreateAsync(_factory.Services, "Rede Azul");
         var school = await AccessSeeder.CreateSchoolAsync(_factory.Services, tenant.Id);
-        var licensed = await AccessSeeder.CreateSchoolAsync(_factory.Services, tenant.Id, kind: SchoolKind.Licensed);
-        var (admin, teacher, licensee) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var (admin, teacher) = (Guid.NewGuid(), Guid.NewGuid());
         await AccessSeeder.MakeTenantAdminAsync(_factory.Services, tenant.Id, admin);
         await AccessSeeder.AddToSchoolAsync(_factory.Services, tenant.Id, teacher, school.Id, SchoolRole.Teacher);
-        await AccessSeeder.AddToSchoolAsync(_factory.Services, tenant.Id, licensee, licensed.Id, SchoolRole.Licensee);
         var host = tenant.Hosts[0].Value;
         HttpClient C(Guid u, Guid s)
         {
@@ -60,11 +57,8 @@ public sealed class ContentTests(PostgresFixture postgres) : IAsyncLifetime
         var link = (await C(teacher, school.Id).GetFromJsonAsync<JsonElement>($"/api/content/library/items/{item}/link")).GetProperty("url").GetString()!;
         Assert.Equal(Pdf, await _factory.ClientFor(host).GetByteArrayAsync(link));
 
-        // Licensee: family content only.
-        await C(admin, school.Id).PostAsJsonAsync("/api/content/family/folders", new { title = "Desafio do mês", isPublished = true });
-        Assert.Single((await C(licensee, licensed.Id).GetFromJsonAsync<List<ContentFolderDto>>("/api/content/family"))!);
-        Assert.Equal(HttpStatusCode.Forbidden, (await C(licensee, licensed.Id).GetAsync("/api/content/library")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await C(licensee, licensed.Id).GetAsync("/api/students")).StatusCode);
+        // The family content section no longer exists: the unmapped route is refused like any other.
+        Assert.False((await C(admin, school.Id).GetAsync("/api/content/family")).IsSuccessStatusCode);
         Assert.Equal(HttpStatusCode.Forbidden,
             (await C(teacher, school.Id).PostAsJsonAsync("/api/content/library/folders", new { title = "x", isPublished = true })).StatusCode);
     }

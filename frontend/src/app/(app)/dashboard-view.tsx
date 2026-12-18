@@ -30,8 +30,8 @@ export type SchoolDashboard = {
 }
 
 export type NetworkDashboard = {
-  schools: { id: string; name: string; kind: string; status: string; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number }[]
-  totals: { activeSchools: number; licensedSchools: number; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number; certifiedMembers: number }
+  schools: { id: string; name: string; status: string; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number }[]
+  totals: { activeSchools: number; activeStudents: number; classes: number; evaluationsDone: number; evaluationsExpected: number; certifiedMembers: number }
   newStudents: Record<string, number>
 }
 
@@ -269,7 +269,6 @@ function NetworkBlock({ data }: { data: NetworkDashboard }) {
       <h2 className="font-heading text-xl font-semibold">{text.network}</h2>
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-6">
         <Kpi label={t(text.kpis.activeSchools)} value={data.totals.activeSchools} />
-        <Kpi label={t(text.kpis.licensed)} value={data.totals.licensedSchools} />
         <Kpi label={t(text.kpis.activeStudents)} value={data.totals.activeStudents} />
         <Kpi label={t(text.kpis.classes)} value={data.totals.classes} />
         <Kpi label={t(text.kpis.evaluationsOnTime)} value={done === null ? "—" : `${done}%`} />

@@ -193,7 +193,7 @@ public sealed class AcademicTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task New_school_is_born_with_its_holding_classes()
     {
         var world = await WorldAsync();
-        var created = await world.Client(world.Admin).PostAsJsonAsync("/api/schools", new { name = "Nova Unidade", licensed = false });
+        var created = await world.Client(world.Admin).PostAsJsonAsync("/api/schools", new { name = "Nova Unidade" });
         var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
 
         var classes = (await world.Client(world.Admin, id).GetFromJsonAsync<List<ClassGroupListItemDto>>("/api/classes"))!;

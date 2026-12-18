@@ -5,13 +5,12 @@ using Mediator;
 
 namespace AzuliaWhiteLabel.Application.Content;
 
-/// <summary>Sections of the content module. Library sections are for the staff; Family is also for licensees.</summary>
+/// <summary>Sections of the content module. All sections are for the staff.</summary>
 public enum ContentSection
 {
     Library,
     Tools,
-    Updates,
-    Family
+    Updates
 }
 
 public static class ContentErrors

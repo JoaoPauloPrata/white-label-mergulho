@@ -215,11 +215,9 @@ mesma ideia: padrão neutro, personalizável por cliente pelo vocabulário (tare
 | Maré do Dia | Agenda | Agenda de aulas, ocupação e chamada |
 | Portal de Nível / Jornada de Evolução | Avaliações | Avaliação pedagógica e progressão de nível |
 | Biblioteca Encantada | Biblioteca | Materiais da equipe e trilha de certificação |
-| Câmara dos Desafios | Conteúdo para famílias | Desafios e campanhas para alunos e famílias |
 | Guardiões do Reino | Equipe | Membros, convites e, para o administrador, escolas |
 | Mural do Reino | Mural | Publicações internas |
 | Núcleo do Reino | Configurações | Configurações da escola |
-| Licenciado | Licenciado | Escola parceira que só acessa o conteúdo para famílias |
 | Raia (da piscina) | Local | Onde a turma acontece |
 | Crianças / Adultos | Público | Segmento de público da turma, do conteúdo e do membro |
 | Speck (selo de neurodivergência) | Selo de atenção especial | Aluno que exige atenção maior |
@@ -241,8 +239,6 @@ entram no preço atual ou se são orçadas à parte**. Cada uma tem tarefa em `t
 | Relatórios exportáveis (frequência, progressões, ativos, excluídos) | 051 |
 | Ciclo do aluno inativo com retenção configurável por cliente | 052 |
 | Seções Ferramentas e Atualizações da biblioteca | 081 |
-| Conteúdo para famílias (desafios e campanhas) | 085 |
-| Papel e escola licenciada | 086 |
 | Mapa das escolas com geocodificação por CEP | 105 |
 | Presença automática pela catraca | 126 |
 | Público configurável (no lugar de criança/adulto) e local da turma | 041 |

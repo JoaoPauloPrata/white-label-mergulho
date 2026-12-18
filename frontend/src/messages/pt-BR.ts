@@ -76,7 +76,6 @@ export const messages = {
       manager: "{Term:manager}",
       coordinator: "{Term:coordinator}",
       teacher: "{Term:teacher}",
-      licensee: "Licenciado",
     },
   },
   blocked: {

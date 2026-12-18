@@ -62,7 +62,7 @@ public interface ICertificationStore
     Task AddCertificateAsync(Guid id, Guid userId, string code, string fullName, string cpf, int workload, string path, DateTimeOffset now, CancellationToken ct);
     Task<int> CertifiedCountAsync(CancellationToken ct);
 
-    /// <summary>Members of the tenant who see the track (school staff, not licensees).</summary>
+    /// <summary>Members of the tenant who see the track (school staff).</summary>
     Task<IReadOnlyList<Guid>> StaffAsync(CancellationToken ct);
     Task<IReadOnlyList<Guid>> TenantAdminsAsync(CancellationToken ct);
 }

@@ -19,7 +19,6 @@ internal sealed class GetMySchoolsHandler(ICurrentUser currentUser, IAccessQueri
             .Select(s => new MySchoolDto(
                 s.SchoolId,
                 s.SchoolName,
-                Name(s.SchoolKind.ToString()),
                 Name(s.Role.ToString()),
                 s.SeesAllClasses,
                 RolePermissions.For(s.Role).Select(p => Name(p.ToString())).ToList()))

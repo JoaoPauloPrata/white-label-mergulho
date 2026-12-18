@@ -49,7 +49,7 @@ internal sealed class BrandingTools(ApiLoopback api, SafeImageDownloader downloa
 
     [McpServerTool(Name = "set_module_labels", Idempotent = true, Title = "Renomear módulos")]
     [Description("Renames modules in the menu and titles. Keys: dashboard, students, schedule, evaluations, library, "
-        + "familyContent, team, wall, settings, integrations. Only the given keys change; an empty label goes back "
+        + "team, wall, settings, integrations. Only the given keys change; an empty label goes back "
         + "to the default. Up to 40 characters.")]
     public Task<string> SetModuleLabels(
         [Description("Module key → label, e.g. {\"students\": \"Tripulantes\"}.")] Dictionary<string, string> labels,
