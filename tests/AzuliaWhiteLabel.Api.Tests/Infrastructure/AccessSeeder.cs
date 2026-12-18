@@ -28,11 +28,10 @@ public static class AccessSeeder
     }
 
     public static async Task<School> CreateSchoolAsync(
-        IServiceProvider services, Guid tenantId, string? name = null, bool paused = false,
-        SchoolKind kind = SchoolKind.Standard)
+        IServiceProvider services, Guid tenantId, string? name = null, bool paused = false)
     {
         var now = DateTimeOffset.UtcNow;
-        var school = School.Create(tenantId, name ?? $"Escola {Guid.NewGuid():N}", SchoolAddress.Empty, kind, now).Value;
+        var school = School.Create(tenantId, name ?? $"Escola {Guid.NewGuid():N}", SchoolAddress.Empty, now).Value;
         if (paused) school.Pause(now);
 
         await InTenantAsync(services, tenantId, async sp =>

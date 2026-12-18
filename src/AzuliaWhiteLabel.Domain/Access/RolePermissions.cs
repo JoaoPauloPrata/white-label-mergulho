@@ -14,7 +14,6 @@ public static class RolePermissions
         Permission.ViewSchedule,
         Permission.ViewEvaluations, Permission.EvaluateStudents, Permission.ApproveEvaluations,
         Permission.ViewLibrary, Permission.ViewCertification,
-        Permission.ViewFamilyContent,
         Permission.ViewTeam, Permission.ManageTeam,
         Permission.ViewWall, Permission.PublishPosts,
         Permission.ManageSchoolSettings, Permission.ManageIntegrations,
@@ -29,7 +28,6 @@ public static class RolePermissions
         Permission.ViewSchedule, Permission.TakeAttendance,
         Permission.ViewEvaluations, Permission.EvaluateStudents, Permission.ApproveEvaluations,
         Permission.ViewLibrary, Permission.ViewCertification,
-        Permission.ViewFamilyContent,
         Permission.ViewTeam,
         Permission.ViewWall, Permission.PublishPosts,
         Permission.ViewReports
@@ -45,16 +43,12 @@ public static class RolePermissions
         Permission.ViewSchedule, Permission.TakeAttendance,
         Permission.ViewEvaluations, Permission.EvaluateStudents,
         Permission.ViewLibrary, Permission.ViewCertification,
-        Permission.ViewFamilyContent,
         Permission.ViewTeam,
         Permission.ViewWall
     ];
 
-    // A licensed partner only reaches the family content (task 086).
-    private static readonly Permission[] Licensee = [Permission.ViewFamilyContent];
-
     // Admins do everything except taking attendance, which belongs to who teaches (guide 02 §2).
-    // Shared content (library, family content) is managed only here.
+    // Shared content (library) is managed only here.
     private static readonly Permission[] Admin = Enum.GetValues<Permission>()
         .Where(p => p != Permission.TakeAttendance)
         .ToArray();
@@ -66,7 +60,6 @@ public static class RolePermissions
         Role.Manager => Manager,
         Role.Coordinator => Coordinator,
         Role.Teacher => Teacher,
-        Role.Licensee => Licensee,
         _ => throw new ArgumentOutOfRangeException(nameof(role), role, null)
     };
 

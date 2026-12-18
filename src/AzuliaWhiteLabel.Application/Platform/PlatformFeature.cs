@@ -92,7 +92,7 @@ internal sealed partial class ProvisionTenantHandler(
         await tenants.AddAsync(tenant.Value, ct);
         tenantContext.Use(tenant.Value.Id);
 
-        var school = School.Create(tenant.Value.Id, command.SchoolName, SchoolAddress.Empty, SchoolKind.Standard, now);
+        var school = School.Create(tenant.Value.Id, command.SchoolName, SchoolAddress.Empty, now);
         if (school.IsFailure) return Result.Failure<ProvisionedTenantDto>(school.Error);
         await schools.AddAsync(school.Value, ct);
         foreach (var holding in Enum.GetValues<HoldingKind>())

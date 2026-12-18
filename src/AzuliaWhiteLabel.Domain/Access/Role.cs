@@ -10,8 +10,7 @@ public enum Role
     TenantAdmin,
     Manager,
     Coordinator,
-    Teacher,
-    Licensee
+    Teacher
 }
 
 /// <summary>Roles stored per school membership (<c>school_members.role</c>).</summary>
@@ -19,8 +18,7 @@ public enum SchoolRole
 {
     Manager,
     Coordinator,
-    Teacher,
-    Licensee
+    Teacher
 }
 
 public static class SchoolRoleExtensions
@@ -30,7 +28,6 @@ public static class SchoolRoleExtensions
         SchoolRole.Manager => Role.Manager,
         SchoolRole.Coordinator => Role.Coordinator,
         SchoolRole.Teacher => Role.Teacher,
-        SchoolRole.Licensee => Role.Licensee,
         _ => throw new ArgumentOutOfRangeException(nameof(role), role, null)
     };
 }

@@ -16,4 +16,4 @@ public sealed record MySchoolsDto(
 /// <param name="Role">camelCase role name, e.g. "manager".</param>
 /// <param name="Permissions">camelCase permission names: the frontend hides what the API would refuse.</param>
 public sealed record MySchoolDto(
-    Guid Id, string Name, string Kind, string Role, bool SeesAllClasses, IReadOnlyList<string> Permissions);
+    Guid Id, string Name, string Role, bool SeesAllClasses, IReadOnlyList<string> Permissions);

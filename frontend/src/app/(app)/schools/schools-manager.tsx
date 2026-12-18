@@ -19,7 +19,6 @@ export type SchoolItem = {
   name: string
   city: string | null
   state: string | null
-  kind: "standard" | "licensed"
   status: "active" | "paused"
   managers: string[]
 }
@@ -72,7 +71,6 @@ export function SchoolsManager({ schools }: { schools: SchoolItem[] }) {
                       .filter(Boolean).join(" · ")}
                   </span>
                 </div>
-                {school.kind === "licensed" && <Badge variant="outline">Licenciada</Badge>}
                 <Badge variant={school.status === "active" ? "secondary" : "destructive"}>
                   {t(school.status === "active" ? text.statusActive : text.statusPaused)}
                 </Badge>
@@ -111,7 +109,6 @@ function SchoolDialog({ school, onClose }: { school: SchoolItem | null; onClose:
       city: form.get("city") || null,
       state: form.get("state") || null,
       zipCode: form.get("zipCode") || null,
-      licensed: form.get("licensed") === "on",
     }
     setBusy(true)
     setError(null)
@@ -148,12 +145,6 @@ function SchoolDialog({ school, onClose }: { school: SchoolItem | null; onClose:
           <FormField id="school-zip" label={text.zipCode}>
             {(p) => <Input {...p} name="zipCode" inputMode="numeric" maxLength={9} placeholder="00000-000" className="h-11 text-base" />}
           </FormField>
-          {!school && (
-            <label className="flex min-h-11 items-center gap-3">
-              <input type="checkbox" name="licensed" className="size-5" />
-              {t(text.licensed)}
-            </label>
-          )}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>{accessMessages.common.cancel}</Button>

@@ -35,7 +35,6 @@ export default async function TeamPage() {
         members={members.data}
         invitations={invitations?.ok ? invitations.data : []}
         canManage={canManage}
-        canInviteLicensee={mine.isTenantAdmin || mine.isPlatformAdmin}
         manageableSchools={manageable}
         activeSchoolId={school.id}
         audiences={audiences.ok ? audiences.data : []}

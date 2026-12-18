@@ -10,7 +10,7 @@ internal sealed class SchoolRepository(DbSession session, ITenantContext tenant)
     public async Task<School?> GetByIdAsync(Guid id, CancellationToken ct)
     {
         const string sql = """
-            select id, tenant_id, name, city, state, zip_code, kind, status, created_at, updated_at
+            select id, tenant_id, name, city, state, zip_code, status, created_at, updated_at
             from schools
             where tenant_id = @TenantId and id = @Id;
             """;
@@ -40,8 +40,8 @@ internal sealed class SchoolRepository(DbSession session, ITenantContext tenant)
     {
         EnsureTenant(school);
         const string sql = """
-            insert into schools (id, tenant_id, name, city, state, zip_code, kind, status, created_at, updated_at)
-            values (@Id, @TenantId, @Name, @City, @State, @ZipCode, @Kind, @Status, @CreatedAt, @UpdatedAt);
+            insert into schools (id, tenant_id, name, city, state, zip_code, status, created_at, updated_at)
+            values (@Id, @TenantId, @Name, @City, @State, @ZipCode, @Status, @CreatedAt, @UpdatedAt);
             """;
 
         var connection = await session.GetConnectionAsync(ct);
@@ -54,7 +54,7 @@ internal sealed class SchoolRepository(DbSession session, ITenantContext tenant)
         EnsureTenant(school);
         const string sql = """
             update schools
-            set name = @Name, city = @City, state = @State, zip_code = @ZipCode, kind = @Kind,
+            set name = @Name, city = @City, state = @State, zip_code = @ZipCode,
                 status = @Status, updated_at = @UpdatedAt
             where tenant_id = @TenantId and id = @Id;
             """;
@@ -72,14 +72,14 @@ internal sealed class SchoolRepository(DbSession session, ITenantContext tenant)
 }
 
 internal sealed record SchoolRow(
-    Guid Id, Guid TenantId, string Name, string? City, string? State, string? ZipCode, string Kind, string Status,
+    Guid Id, Guid TenantId, string Name, string? City, string? State, string? ZipCode, string Status,
     DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt)
 {
     public School ToDomain() => School.Restore(
         Id, TenantId, Name, SchoolAddress.Restore(City, State, ZipCode),
-        DbEnum.Parse<SchoolKind>(Kind), DbEnum.Parse<SchoolStatus>(Status), CreatedAt, UpdatedAt);
+        DbEnum.Parse<SchoolStatus>(Status), CreatedAt, UpdatedAt);
 
     public static SchoolRow FromDomain(School school) => new(
         school.Id, school.TenantId, school.Name, school.Address.City, school.Address.State, school.Address.ZipCode,
-        DbEnum.Format(school.Kind), DbEnum.Format(school.Status), school.CreatedAt, school.UpdatedAt);
+        DbEnum.Format(school.Status), school.CreatedAt, school.UpdatedAt);
 }

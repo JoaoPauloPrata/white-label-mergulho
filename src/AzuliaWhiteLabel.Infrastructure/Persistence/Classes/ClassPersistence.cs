@@ -180,7 +180,7 @@ internal sealed class ClassQueries(DbSession session, ITenantContext tenant, ISc
         var rows = await (await session.GetConnectionAsync(ct)).QueryAsync<StaffOptionDto>(new CommandDefinition("""
             select m.user_id, coalesce(p.full_name, '') as full_name, m.role
             from school_members m left join profiles p on p.user_id = m.user_id
-            where m.tenant_id = @TenantId and m.school_id = @SchoolId and m.is_active and m.role <> 'licensee'
+            where m.tenant_id = @TenantId and m.school_id = @SchoolId and m.is_active
             order by lower(coalesce(p.full_name, ''));
             """, new { tenant.TenantId, scope.SchoolId }, session.Transaction, cancellationToken: ct));
         return rows.Select(r => r with { Role = DbEnum.Camel(r.Role) }).ToList();

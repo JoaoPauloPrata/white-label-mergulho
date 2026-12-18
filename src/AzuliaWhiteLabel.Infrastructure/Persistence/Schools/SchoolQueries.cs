@@ -9,7 +9,7 @@ internal sealed class SchoolQueries(DbSession session, ITenantContext tenant) : 
     public async Task<IReadOnlyList<SchoolListItemDto>> ListAsync(string? search, CancellationToken ct)
     {
         const string sql = """
-            select s.id, s.name, s.city, s.state, s.kind, s.status,
+            select s.id, s.name, s.city, s.state, s.status,
                    coalesce(array_agg(p.full_name order by p.full_name)
                             filter (where p.full_name is not null), '{}') as managers
             from schools s
@@ -29,13 +29,13 @@ internal sealed class SchoolQueries(DbSession session, ITenantContext tenant) : 
             session.Transaction, cancellationToken: ct));
 
         return rows.Select(r => new SchoolListItemDto(
-            r.Id, r.Name, r.City, r.State, DbEnum.Camel(r.Kind), DbEnum.Camel(r.Status), r.Managers)).ToList();
+            r.Id, r.Name, r.City, r.State, DbEnum.Camel(r.Status), r.Managers)).ToList();
     }
 
     public async Task<SchoolDto?> GetAsync(Guid id, CancellationToken ct)
     {
         const string sql = """
-            select id, name, city, state, zip_code, kind, status
+            select id, name, city, state, zip_code, status
             from schools where tenant_id = @TenantId and id = @Id;
             """;
 
@@ -43,7 +43,7 @@ internal sealed class SchoolQueries(DbSession session, ITenantContext tenant) : 
         var row = await connection.QuerySingleOrDefaultAsync<SchoolDto>(new CommandDefinition(
             sql, new { tenant.TenantId, Id = id }, session.Transaction, cancellationToken: ct));
 
-        return row is null ? null : row with { Kind = DbEnum.Camel(row.Kind), Status = DbEnum.Camel(row.Status) };
+        return row is null ? null : row with { Status = DbEnum.Camel(row.Status) };
     }
 
     // A class, not a positional record: Dapper only binds text[] to string[] through a property.
@@ -53,7 +53,6 @@ internal sealed class SchoolQueries(DbSession session, ITenantContext tenant) : 
         public string Name { get; init; } = null!;
         public string? City { get; init; }
         public string? State { get; init; }
-        public string Kind { get; init; } = null!;
         public string Status { get; init; } = null!;
         public string[] Managers { get; init; } = [];
     }

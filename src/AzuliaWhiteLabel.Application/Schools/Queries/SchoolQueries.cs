@@ -15,11 +15,11 @@ public interface ISchoolQueries
 
 /// <param name="Managers">Names of the active managers of the school.</param>
 public sealed record SchoolListItemDto(
-    Guid Id, string Name, string? City, string? State, string Kind, string Status,
+    Guid Id, string Name, string? City, string? State, string Status,
     IReadOnlyList<string> Managers);
 
 public sealed record SchoolDto(
-    Guid Id, string Name, string? City, string? State, string? ZipCode, string Kind, string Status);
+    Guid Id, string Name, string? City, string? State, string? ZipCode, string Status);
 
 /// <summary>Schools of the tenant (tenant admins).</summary>
 public sealed record ListSchoolsQuery(string? Search) : IQuery<Result<IReadOnlyList<SchoolListItemDto>>>;

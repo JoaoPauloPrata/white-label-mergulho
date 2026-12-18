@@ -111,7 +111,6 @@ export const accessMessages = {
     city: "Cidade",
     state: "UF",
     zipCode: "CEP",
-    licensed: "{Term:school} licenciad{g:school|o|a} (só acessa o conteúdo para famílias)",
     managers: "{Terms:manager}",
     noManager: "Sem {term:manager}",
     statusActive: "Ativ{g:school|o|a}",

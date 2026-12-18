@@ -14,7 +14,6 @@ export const dashboardMessages = {
     pending: "{Terms:evaluation} aguardando aprovação",
     renewals: "Rematrículas em até 10 dias",
     activeSchools: "{Terms:school} ativ{g:school|os|as}",
-    licensed: "Licenciad{g:school|os|as}",
     certified: "Certificados na trilha",
     evaluationsOnTime: "{Terms:evaluation} feit{g:evaluation|os|as}",
   },
