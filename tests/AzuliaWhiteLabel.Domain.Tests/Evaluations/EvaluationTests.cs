@@ -114,4 +114,49 @@ public class EvaluationTests
         var broken = EvaluationModel.Default with { Phases = [new PhaseThreshold(1, 10)] };
         Assert.Equal(EvaluationModel.Invalid, broken.Validate().Error);
     }
+
+    [Fact]
+    public void A_numeric_scale_from_0_to_10_is_valid_and_scores_by_points()
+    {
+        var model = EvaluationModel.Default with
+        {
+            CompetencyGrades = Enumerable.Range(0, 11).Select(n => new GradeOption($"N{n}", n.ToString(), n)).ToList()
+        };
+        Assert.True(model.Validate().IsSuccess);
+
+        var evaluation = Evaluation.Start(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), null, null,
+            Guid.NewGuid(), model, [(C1, "Respiração")], 0, 0, Now);
+        Assert.True(evaluation.Grade(new Dictionary<Guid, string?> { [C1] = "N7" }, [null, null], null, 0, 0, Now).IsSuccess);
+        Assert.Equal(7, evaluation.Competencies[0].Points);
+        Assert.Equal(10 + 20 + 2 * 10, evaluation.MaxPoints); // top grade + top attendance band + two attitudes
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, true)]
+    [InlineData(11, true)]
+    [InlineData(12, false)]
+    public void A_scale_has_2_to_11_grades(int count, bool valid)
+    {
+        var model = EvaluationModel.Default with
+        {
+            CompetencyGrades = Enumerable.Range(1, count).Select(n => new GradeOption($"G{n}", $"Grau {n}", n)).ToList()
+        };
+        Assert.Equal(valid, model.Validate().IsSuccess);
+    }
+
+    [Fact]
+    public void Repeated_labels_and_long_descriptions_are_rejected()
+    {
+        var repeated = EvaluationModel.Default with
+        {
+            CompetencyGrades = [new("A", "Bom", 1), new("B", "bom ", 2)]
+        };
+        var longDescription = EvaluationModel.Default with
+        {
+            CompetencyGrades = [new("A", "Ainda não", 0), new("B", "Domina", 1, new string('x', EvaluationModel.MaxDescription + 1))]
+        };
+        Assert.False(repeated.Validate().IsSuccess);
+        Assert.False(longDescription.Validate().IsSuccess);
+    }
 }

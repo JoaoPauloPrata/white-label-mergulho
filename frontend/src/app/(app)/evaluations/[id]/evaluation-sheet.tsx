@@ -17,7 +17,7 @@ import { academicMessages } from "@/messages/academics.pt-BR"
 import { evaluationMessages } from "@/messages/evaluations.pt-BR"
 import type { EvaluationStatus } from "../evaluations-view"
 
-type Option = { key: string; label: string; points: number }
+type Option = { key: string; label: string; points: number; description?: string | null }
 
 export type Evaluation = {
   id: string
@@ -227,20 +227,24 @@ function OptionRow({ label, options, value, disabled, onChange }: {
   disabled: boolean
   onChange: (value: string) => void
 }) {
+  const description = options.find((o) => o.key === value)?.description
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-1 text-sm font-medium">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <label key={o.key} className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm",
+          <label key={o.key} title={o.description ?? undefined} className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm",
             "has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring",
             disabled && "cursor-default opacity-80")}>
             <input type="radio" className="sr-only" name={label} value={o.key} checked={value === o.key} disabled={disabled}
               onChange={() => onChange(o.key)} />
-            {o.label} <span className="tabular-nums opacity-80">({o.points})</span>
+            {o.label}
+            {/* A numeric scale already shows the points as the label. */}
+            {o.label.trim() !== String(o.points) && <span className="tabular-nums opacity-80">({o.points})</span>}
           </label>
         ))}
       </div>
+      {description && <p className="text-sm text-muted-foreground">{description}</p>}
     </fieldset>
   )
 }

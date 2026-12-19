@@ -2,7 +2,8 @@ using AzuliaWhiteLabel.Domain.Common;
 
 namespace AzuliaWhiteLabel.Domain.Evaluations;
 
-public sealed record GradeOption(string Key, string Label, int Points);
+/// <param name="Description">What the grade means (rubric descriptor), shown to the evaluator. Optional.</param>
+public sealed record GradeOption(string Key, string Label, int Points, string? Description = null);
 
 /// <summary>Attendance band: from <paramref name="MinPercent"/> (inclusive) up, unless a higher band applies.</summary>
 public sealed record AttendanceBand(int MinPercent, int Points);
@@ -22,6 +23,11 @@ public sealed record EvaluationModel(
     IReadOnlyList<PhaseThreshold> Phases)
 {
     public static readonly Error Invalid = Error.Validation("Evaluation.ModelInvalid");
+
+    /// <summary>Up to 11 grades, so a 0–10 numeric scale fits.</summary>
+    public const int MaxGrades = 11;
+
+    public const int MaxDescription = 200;
 
     public static readonly EvaluationModel Default = new(
         [new("ED", "Em desenvolvimento", 1), new("DB", "Desenvolvido bem", 2), new("DMB", "Desenvolvido muito bem", 4)],
@@ -53,12 +59,17 @@ public sealed record EvaluationModel(
     public int PhaseFor(int percent)
         => Phases.Where(p => percent >= p.MinPercent).OrderByDescending(p => p.MinPercent).First().Phase;
 
-    /// <summary>Checks a model sent by an admin: non-empty lists, unique keys, a band and a phase starting at 0.</summary>
+    /// <summary>
+    /// Checks a model sent by an admin: scales of 2 to <see cref="MaxGrades"/> grades with unique keys and labels, a band
+    /// and a phase starting at 0.
+    /// </summary>
     public Result Validate()
     {
         bool ValidOptions(IReadOnlyList<GradeOption> options)
-            => options.Count is > 0 and <= 10
-               && options.All(o => o.Key.Length is > 0 and <= 10 && o.Label.Trim().Length is > 0 and <= 60 && o.Points is >= 0 and <= 1000)
+            => options.Count is >= 2 and <= MaxGrades
+               && options.All(o => o.Key.Length is > 0 and <= 10 && o.Label.Trim().Length is > 0 and <= 60 && o.Points is >= 0 and <= 1000
+                                   && (o.Description is null || o.Description.Length <= MaxDescription))
+               && options.Select(o => o.Label.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == options.Count
                && options.Select(o => o.Key).Distinct().Count() == options.Count;
 
         var valid = ValidOptions(CompetencyGrades) && ValidOptions(AttitudeOptions)
