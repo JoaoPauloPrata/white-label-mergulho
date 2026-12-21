@@ -8,7 +8,7 @@
 | Ref. Azulia | Guia 09 §3.3 |
 | Branch | `feat/014-custom-domain` |
 | Início | 2026-12-21 |
-| Conclusão | — |
+| Conclusão | 2026-12-21 |
 
 ## Objetivo
 
@@ -73,3 +73,11 @@ Nenhum.
   `Vercel__TeamId` no Fly; apontar um domínio de teste por CNAME e conferir HTTPS e marca.
 - **2026-12-21:** `0026` aplicada no Supabase (os 3 hosts existentes ficaram verificados e principais) e código
   enviado para produção. A tarefa fica em `doing/` até o teste ponta a ponta com domínio real.
+- **Conclusão (2026-12-21):** encerrada a pedido do usuário com o código em produção. Fica em aberto o teste ponta a
+  ponta com domínio real (token da Vercel no Fly e um DNS de teste); o item correspondente segue desmarcado.
+
+## Resumo
+
+Cliente pode ter domínio próprio: o administrador da plataforma cadastra o domínio no console, a API registra na Vercel
+(TLS automático), mostra os registros DNS e verifica; o domínio verificado pode virar o endereço principal, e os outros
+hosts redirecionam para ele. Falta só a validação com um domínio real.

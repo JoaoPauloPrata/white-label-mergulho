@@ -126,11 +126,14 @@ export function AppShell({
   user,
   mine,
   activeSchool,
+  isPlatformOperator,
   children,
 }: {
   user: CurrentUser
   mine: MySchools
   activeSchool: MySchool | null
+  /** Tenant of the platform operator: no brand screen there. */
+  isPlatformOperator: boolean
   children: React.ReactNode
 }) {
   const t = useText()
@@ -140,6 +143,7 @@ export function AppShell({
 
   const visible = (item: NavItem) =>
     AVAILABLE_HREFS.has(item.href) &&
+    !(item.brand && isPlatformOperator) &&
     (item.platformOnly ? mine.isPlatformAdmin : item.adminOnly
       ? isAdmin
       : !!activeSchool && (!item.permission || activeSchool.permissions.includes(item.permission)))

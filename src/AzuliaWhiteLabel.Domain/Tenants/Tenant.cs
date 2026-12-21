@@ -10,6 +10,9 @@ public sealed partial class Tenant : Entity
 {
     private const int MaxNameLength = 200;
 
+    /// <summary>Slug of the tenant the platform operator works from: it keeps the default theme of the product.</summary>
+    public const string PlatformOperatorSlug = "plataforma";
+
     private readonly List<TenantHost> _hosts = [];
 
     private Tenant() { }
@@ -18,6 +21,9 @@ public sealed partial class Tenant : Entity
 
     /// <summary>Stable technical identifier (e.g. storage prefixes, platform subdomain).</summary>
     public string Slug { get; private set; } = null!;
+
+    /// <summary>The platform operator's own tenant, which has no brand of its own to customize.</summary>
+    public bool IsPlatformOperator => Slug == PlatformOperatorSlug;
 
     public TenantStatus Status { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }

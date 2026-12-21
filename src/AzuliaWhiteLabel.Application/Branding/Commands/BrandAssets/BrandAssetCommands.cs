@@ -1,4 +1,5 @@
 using AzuliaWhiteLabel.Application.Common.Interfaces;
+using AzuliaWhiteLabel.Application.Tenants;
 using AzuliaWhiteLabel.Domain.Branding;
 using AzuliaWhiteLabel.Domain.Common;
 using Mediator;
@@ -35,10 +36,12 @@ internal static class BrandAssetRules
 
 internal sealed class UploadBrandAssetHandler(
     ITenantBrandingRepository repository, IBrandingQueries queries, IFileStorage storage, ITenantContext tenant,
-    TimeProvider clock) : ICommandHandler<UploadBrandAssetCommand, Result>
+    ITenantRepository tenants, TimeProvider clock) : ICommandHandler<UploadBrandAssetCommand, Result>
 {
     public async ValueTask<Result> Handle(UploadBrandAssetCommand command, CancellationToken ct)
     {
+        if (await BrandingLock.IsLockedAsync(tenants, tenant, ct))
+            return Result.Failure(BrandingErrors.PlatformBrandLocked);
         if (!BrandAssetRules.TryParse(command.Asset, out var asset))
             return Result.Failure(BrandingErrors.AssetNotFound);
         if (command.Length > BrandAssetRules.MaxBytes(asset))
@@ -71,11 +74,14 @@ internal sealed class UploadBrandAssetHandler(
 }
 
 internal sealed class RemoveBrandAssetHandler(
-    ITenantBrandingRepository repository, IBrandingQueries queries, IFileStorage storage, TimeProvider clock)
+    ITenantBrandingRepository repository, IBrandingQueries queries, IFileStorage storage, ITenantContext tenant,
+    ITenantRepository tenants, TimeProvider clock)
     : ICommandHandler<RemoveBrandAssetCommand, Result>
 {
     public async ValueTask<Result> Handle(RemoveBrandAssetCommand command, CancellationToken ct)
     {
+        if (await BrandingLock.IsLockedAsync(tenants, tenant, ct))
+            return Result.Failure(BrandingErrors.PlatformBrandLocked);
         if (!BrandAssetRules.TryParse(command.Asset, out var asset))
             return Result.Failure(BrandingErrors.AssetNotFound);
 

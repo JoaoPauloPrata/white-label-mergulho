@@ -16,6 +16,8 @@ export type NavItem = {
   adminOnly?: boolean
   /** Platform admins only. */
   platformOnly?: boolean
+  /** Customizes the brand of the client: hidden on the platform operator's tenant. */
+  brand?: boolean
 }
 
 /**
@@ -37,7 +39,7 @@ export const NAV_ITEMS: NavItem[] = [
   { module: "integrations", href: "/integrations", icon: "plug", group: "school", permission: "manageIntegrations" },
   { label: "schools", href: "/schools", icon: "building-2", group: "admin", adminOnly: true },
   { label: "levels", href: "/levels", icon: "layers", group: "admin", adminOnly: true },
-  { label: "branding", href: "/branding", icon: "palette", group: "admin", adminOnly: true },
+  { label: "branding", href: "/branding", icon: "palette", group: "admin", adminOnly: true, brand: true },
   { label: "platform", href: "/platform", icon: "globe", group: "admin", adminOnly: true, platformOnly: true },
 ]
 

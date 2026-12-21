@@ -1,4 +1,6 @@
 using System.Text.Json;
+using AzuliaWhiteLabel.Application.Common.Interfaces;
+using AzuliaWhiteLabel.Application.Tenants;
 using AzuliaWhiteLabel.Domain.Branding;
 using AzuliaWhiteLabel.Domain.Common;
 using Mediator;
@@ -24,11 +26,14 @@ public sealed record UpdateBrandingCommand(
     IReadOnlyDictionary<string, TermDto?>? Terms) : ICommand<Result>;
 
 internal sealed class UpdateBrandingHandler(
-    ITenantBrandingRepository repository, IBrandingQueries queries, TimeProvider clock)
-    : ICommandHandler<UpdateBrandingCommand, Result>
+    ITenantBrandingRepository repository, IBrandingQueries queries, ITenantRepository tenants, ITenantContext tenant,
+    TimeProvider clock) : ICommandHandler<UpdateBrandingCommand, Result>
 {
     public async ValueTask<Result> Handle(UpdateBrandingCommand command, CancellationToken ct)
     {
+        if (await BrandingLock.IsLockedAsync(tenants, tenant, ct))
+            return Result.Failure(BrandingErrors.PlatformBrandLocked);
+
         var primary = OptionalColor(command.PrimaryColor);
         if (primary.IsFailure) return primary;
         var accent = OptionalColor(command.AccentColor);
