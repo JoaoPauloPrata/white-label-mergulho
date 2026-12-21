@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import { PageBody, PageHeader } from "@/components/page-header"
 import { getActiveSchool, getMySchools } from "@/lib/access"
 import { createServerApiClient } from "@/lib/api/server"
-import { getCurrentTenant, getText } from "@/lib/tenant"
+import { getCurrentTenant, getText, redirectPlatformOperator } from "@/lib/tenant"
 import { messages } from "@/messages/pt-BR"
 import { DashboardView, type NetworkDashboard, type SchoolDashboard } from "./dashboard-view"
 
@@ -37,6 +37,7 @@ function rangeDates(range: Range, from?: string, to?: string): { from: string; t
 }
 
 async function Content({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+  await redirectPlatformOperator()
   const params = await searchParams
   const read = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : undefined)
   const range = (["month", "days30", "year", "period", "all", "custom"].includes(read("range") ?? "") ? read("range") : "month") as Range

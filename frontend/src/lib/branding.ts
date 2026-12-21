@@ -1,6 +1,6 @@
 /** Branding of the tenant, as returned by GET /api/tenant (validated by the API domain). */
 
-/** Slug of the platform operator's own tenant: it keeps the default theme and has no brand screen (the API refuses changes). */
+/** Slug of the platform operator's own tenant: default theme, and the client console is its only screen (the API refuses brand changes). */
 export const PLATFORM_OPERATOR_SLUG = "plataforma"
 
 export type Theme = {

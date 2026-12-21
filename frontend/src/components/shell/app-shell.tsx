@@ -132,7 +132,7 @@ export function AppShell({
   user: CurrentUser
   mine: MySchools
   activeSchool: MySchool | null
-  /** Tenant of the platform operator: no brand screen there. */
+  /** Tenant of the platform operator: the client console is its only menu item. */
   isPlatformOperator: boolean
   children: React.ReactNode
 }) {
@@ -141,12 +141,14 @@ export function AppShell({
   const pathname = usePathname()
   const isAdmin = mine.isTenantAdmin || mine.isPlatformAdmin
 
-  const visible = (item: NavItem) =>
-    AVAILABLE_HREFS.has(item.href) &&
-    !(item.brand && isPlatformOperator) &&
-    (item.platformOnly ? mine.isPlatformAdmin : item.adminOnly
-      ? isAdmin
-      : !!activeSchool && (!item.permission || activeSchool.permissions.includes(item.permission)))
+  const visible = (item: NavItem) => {
+    if (!AVAILABLE_HREFS.has(item.href)) return false
+    if (item.platformOnly) return mine.isPlatformAdmin
+    // The operator's tenant has no schools, levels or brand: the client console is all it shows.
+    if (isPlatformOperator) return false
+    if (item.adminOnly) return isAdmin
+    return !!activeSchool && (!item.permission || activeSchool.permissions.includes(item.permission))
+  }
 
   const label = (item: NavItem) =>
     item.module
