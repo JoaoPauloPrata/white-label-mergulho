@@ -1,7 +1,7 @@
 import { PageBody, PageHeader } from "@/components/page-header"
 import { createServerApiClient } from "@/lib/api/server"
 import { requireTenantAdmin } from "@/lib/access"
-import { getText } from "@/lib/tenant"
+import { getText, redirectPlatformOperator } from "@/lib/tenant"
 import { accessMessages } from "@/messages/access.pt-BR"
 import { messages } from "@/messages/pt-BR"
 import { RetentionForm } from "./retention-form"
@@ -15,6 +15,7 @@ export async function generateMetadata() {
 /** Schools of the tenant (task 032): create, edit, pause and resume. Tenant admins only. */
 export default async function SchoolsPage() {
   await requireTenantAdmin()
+  await redirectPlatformOperator()
   const api = createServerApiClient()
   const [t, schools, retention] = await Promise.all([
     getText(), api.get<SchoolItem[]>("/api/schools"), api.get<{ days: number | null }>("/api/student-retention"),

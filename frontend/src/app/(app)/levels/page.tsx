@@ -3,7 +3,7 @@ import type { Audience, Level } from "@/lib/academics"
 import { requireTenantAdmin } from "@/lib/access"
 import type { EvaluationModel } from "@/lib/evaluation-scale"
 import { createServerApiClient } from "@/lib/api/server"
-import { getText } from "@/lib/tenant"
+import { getText, redirectPlatformOperator } from "@/lib/tenant"
 import { academicMessages } from "@/messages/academics.pt-BR"
 import { EvaluationScaleEditor } from "./evaluation-scale-editor"
 import { LevelsManager } from "./levels-manager"
@@ -16,6 +16,7 @@ export async function generateMetadata() {
 /** Levels with competencies, audiences (task 040) and the evaluation scale (task 075) of the tenant. Tenant admins only. */
 export default async function LevelsPage() {
   await requireTenantAdmin()
+  await redirectPlatformOperator()
   const api = createServerApiClient()
   const [t, levels, audiences, model] = await Promise.all([
     getText(),

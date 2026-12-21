@@ -1,7 +1,8 @@
 import "server-only"
+import { redirect } from "next/navigation"
 import { cache } from "react"
 import { createServerApiClient } from "./api/server"
-import type { Branding } from "./branding"
+import { PLATFORM_OPERATOR_SLUG, type Branding } from "./branding"
 import { renderTerms } from "./vocabulary"
 
 /** `primaryHost`: canonical address of the client (task 014); its other hosts redirect there. */
@@ -34,4 +35,15 @@ export async function getText(): Promise<(template: string) => string> {
       "{productName}",
       branding.productName,
     )
+}
+
+/** Whether the request host is the platform operator's tenant, which only has the client console. */
+export async function isPlatformOperator(): Promise<boolean> {
+  const resolution = await getCurrentTenant()
+  return resolution.status === "ok" && resolution.tenant.slug === PLATFORM_OPERATOR_SLUG
+}
+
+/** Sends the platform operator's tenant to the client console: it has no schools, levels or brand of its own. */
+export async function redirectPlatformOperator(): Promise<void> {
+  if (await isPlatformOperator()) redirect("/platform")
 }
