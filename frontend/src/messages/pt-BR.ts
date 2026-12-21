@@ -176,6 +176,9 @@ export const messages = {
     offlineDetail:
       "Não foi possível falar com o servidor. Tente novamente em instantes.",
   },
+  loading: {
+    label: "Carregando…",
+  },
   errors: {
     unexpected: "Ocorreu um erro inesperado. Tente novamente.",
     network: "Sem conexão com o servidor.",

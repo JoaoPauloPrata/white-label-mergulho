@@ -68,7 +68,7 @@ function WaitingRow({ student, from, targets, levels }: {
             </NativeSelect>
           </div>
         )}
-        <Button className="h-11" disabled={pending || !to || (needsLevel && !level)}
+        <Button className="h-11" loading={pending} disabled={!to || (needsLevel && !level)}
           onClick={() => run(() => api.post(`/api/students/${student.id}/move`,
             { fromClassGroupId: from, toClassGroupId: to, levelId: level || null }), text.done)}>
           {t(text.move)}<span className="sr-only">: {student.fullName}</span>

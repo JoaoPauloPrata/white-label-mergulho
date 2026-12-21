@@ -4,6 +4,7 @@ import { getCurrentTenant, getText } from "@/lib/tenant"
 import { accessMessages } from "@/messages/access.pt-BR"
 import { messages } from "@/messages/pt-BR"
 import { LoginForm } from "./login-form"
+import { LoadingState } from "@/components/ui/spinner"
 
 export const metadata = { title: messages.login.title }
 
@@ -13,7 +14,7 @@ export default function LoginPage() {
     <div className="grid flex-1 bg-[radial-gradient(ellipse_at_top_left,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_60%)] lg:grid-cols-2">
       <main className="mx-auto flex w-full max-w-md flex-col justify-center px-4 py-12">
         <div className="flex flex-col gap-6 rounded-3xl bg-card p-6 shadow-raised ring-1 ring-border/60 sm:p-8">
-          <Suspense fallback={<div className="h-20" />}>
+          <Suspense fallback={<LoadingState className="min-h-20" />}>
             <BrandHeader />
           </Suspense>
 

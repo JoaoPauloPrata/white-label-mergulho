@@ -172,7 +172,7 @@ function ModuleDialog({ module, onClose }: { module: ManagedModule | null; onClo
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>Cancelar</Button>
-            <Button type="submit" className="h-11" disabled={pending}>Salvar</Button>
+            <Button type="submit" className="h-11" loading={pending}>Salvar</Button>
           </DialogFooter>
         </form>
       </DialogContent>

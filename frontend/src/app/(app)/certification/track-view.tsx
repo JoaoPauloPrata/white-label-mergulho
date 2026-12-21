@@ -73,7 +73,7 @@ export function TrackView({ track }: { track: Track }) {
               ) : (
                 <span className="text-sm">Trilha concluída.</span>
               )}
-              <Button className="h-11" disabled={pending || (!track.certificate && !track.profileComplete)} onClick={certificate}>
+              <Button className="h-11" loading={pending} disabled={!track.certificate && !track.profileComplete} onClick={certificate}>
                 {track.certificate ? "Baixar certificado" : "Emitir certificado"}
               </Button>
             </div>
@@ -160,7 +160,7 @@ function ModuleCard({ module, index }: { module: TrackModule; index: number }) {
                     {result.passed ? `Aprovado com ${result.score}%.` : `Nota ${result.score}%: precisa de ${result.passPercent}%. Revise as aulas e tente de novo.`}
                   </p>
                 )}
-                <Button type="submit" className="h-11 self-start" disabled={pending || answers.some((a) => a === null)}>
+                <Button type="submit" className="h-11 self-start" loading={pending} disabled={answers.some((a) => a === null)}>
                   Enviar respostas
                 </Button>
               </form>

@@ -148,7 +148,7 @@ function SchoolDialog({ school, onClose }: { school: SchoolItem | null; onClose:
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>{accessMessages.common.cancel}</Button>
-            <Button type="submit" className="h-11" disabled={busy}>{busy ? accessMessages.common.saving : accessMessages.common.save}</Button>
+            <Button type="submit" className="h-11" loading={busy}>{busy ? accessMessages.common.saving : accessMessages.common.save}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

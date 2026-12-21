@@ -5,6 +5,7 @@ import { schoolApi } from "@/lib/access"
 import { getCurrentTenant, getText } from "@/lib/tenant"
 import { evaluationMessages } from "@/messages/evaluations.pt-BR"
 import { EvaluationsView, type EvaluationItem } from "./evaluations-view"
+import { LoadingState } from "@/components/ui/spinner"
 
 export async function generateMetadata() {
   const tenant = await getCurrentTenant()
@@ -15,7 +16,7 @@ export async function generateMetadata() {
 export default function EvaluationsPage() {
   return (
     <PageBody>
-      <Suspense fallback={<div className="h-60" aria-busy="true" />}>
+      <Suspense fallback={<LoadingState className="min-h-60" />}>
         <Content />
       </Suspense>
     </PageBody>

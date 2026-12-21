@@ -9,6 +9,7 @@ import { requireCurrentUser } from "@/lib/user"
 import { accessMessages } from "@/messages/access.pt-BR"
 import { AccountForms, type MyProfile } from "./account-forms"
 import { McpTokens, type AccessToken } from "./mcp-tokens"
+import { LoadingState } from "@/components/ui/spinner"
 
 export const metadata = { title: accessMessages.account.title }
 
@@ -19,7 +20,7 @@ export const metadata = { title: accessMessages.account.title }
 export default function AccountPage() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-10">
-      <Suspense fallback={<div className="h-40" aria-busy="true" />}>
+      <Suspense fallback={<LoadingState className="min-h-40" />}>
         <Account />
       </Suspense>
     </main>

@@ -105,7 +105,7 @@ export function AttendanceSheet({ sheet, canTake }: { sheet: Sheet; canTake: boo
             <span className="text-sm tabular-nums" aria-live="polite">
               {t(text.summary, { present: String(presentCount), absent: String(absent.size) })}
             </span>
-            <Button className="h-11 px-6" disabled={pending} onClick={save}>{pending ? text.saving : text.save}</Button>
+            <Button className="h-11 px-6" loading={pending} onClick={save}>{pending ? text.saving : text.save}</Button>
           </div>
         </div>
       )}

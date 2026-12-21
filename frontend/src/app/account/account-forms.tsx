@@ -80,7 +80,7 @@ function ProfileForm({ profile, completing }: { profile: MyProfile; completing: 
             {(p) => <Input {...p} name="birthDate" type="date" required={completing} autoComplete="bday" defaultValue={profile.birthDate ?? ""} className="h-11 text-base" />}
           </FormField>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" className="h-11 self-start px-6" disabled={busy}>
+          <Button type="submit" className="h-11 self-start px-6" loading={busy}>
             {busy ? text.common.saving : completing ? text.common.continue : text.common.save}
           </Button>
         </form>
@@ -137,7 +137,7 @@ function PasswordForm() {
             {(p) => <Input {...p} name="confirm" type="password" required autoComplete="new-password" className="h-11 text-base" />}
           </FormField>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" className="h-11 self-start px-6" disabled={busy}>
+          <Button type="submit" className="h-11 self-start px-6" loading={busy}>
             {busy ? text.common.saving : text.account.changePassword}
           </Button>
         </form>

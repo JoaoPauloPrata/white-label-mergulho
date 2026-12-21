@@ -2,7 +2,7 @@
 
 import { TriangleAlert } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { type FormEvent } from "react"
+import { useState, useTransition, type FormEvent } from "react"
 import { useText } from "@/components/branding-provider"
 import { NativeSelect } from "@/components/native-select"
 import { Button } from "@/components/ui/button"
@@ -59,9 +59,15 @@ export function ReportView({ report, error, classes, from, to, classGroupId }: {
   const router = useRouter()
   const school = useActiveSchool()
 
+  const [navigating, startTransition] = useTransition()
+  const [exporting, setExporting] = useState(false)
+
   async function exportPdf() {
     const params = new URLSearchParams({ from, to, ...(classGroupId ? { classGroupId } : {}) })
-    if (!(await openAuthenticatedFile(`/api/reports/attendance.pdf?${params}`, school?.id))) toast.error("Não foi possível gerar o PDF.")
+    setExporting(true)
+    const opened = await openAuthenticatedFile(`/api/reports/attendance.pdf?${params}`, school?.id)
+    setExporting(false)
+    if (!opened) toast.error("Não foi possível gerar o PDF.")
   }
 
   function apply(event: FormEvent<HTMLFormElement>) {
@@ -69,7 +75,7 @@ export function ReportView({ report, error, classes, from, to, classGroupId }: {
     const form = new FormData(event.currentTarget)
     const params = new URLSearchParams({ from: String(form.get("from")), to: String(form.get("to")) })
     if (form.get("classGroupId")) params.set("classGroupId", String(form.get("classGroupId")))
-    router.push(`/schedule/report?${params}`)
+    startTransition(() => router.push(`/schedule/report?${params}`))
   }
 
   return (
@@ -90,8 +96,8 @@ export function ReportView({ report, error, classes, from, to, classGroupId }: {
             {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </NativeSelect>
         </div>
-        <Button type="submit" className="h-11">{text.apply}</Button>
-        <Button type="button" variant="outline" className="h-11" onClick={exportPdf}>Exportar PDF</Button>
+        <Button type="submit" className="h-11" loading={navigating}>{text.apply}</Button>
+        <Button type="button" variant="outline" className="h-11" loading={exporting} onClick={exportPdf}>Exportar PDF</Button>
       </form>
       <p className="text-sm text-muted-foreground">{text.legend}</p>
 

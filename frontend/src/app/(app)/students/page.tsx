@@ -9,6 +9,7 @@ import { academicMessages } from "@/messages/academics.pt-BR"
 import { ClassesView } from "./classes-view"
 import { StudentsView } from "./students-view"
 import { WaitingView } from "./waiting-view"
+import { LoadingState } from "@/components/ui/spinner"
 
 type Tab = "students" | "classes" | "waiting"
 
@@ -21,7 +22,7 @@ export async function generateMetadata() {
 export default function StudentsPage({ searchParams }: PageProps<"/students">) {
   return (
     <PageBody>
-      <Suspense fallback={<div className="h-40" aria-busy="true" />}>
+      <Suspense fallback={<LoadingState className="min-h-40" />}>
         <Content searchParams={searchParams} />
       </Suspense>
     </PageBody>

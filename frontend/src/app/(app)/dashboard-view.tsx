@@ -11,13 +11,14 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { type FormEvent } from "react"
+import { useState, useTransition, type FormEvent } from "react"
 import { useText } from "@/components/branding-provider"
 import { NativeSelect } from "@/components/native-select"
 import { selectSchool } from "@/components/shell/actions"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { Role } from "@/lib/access"
 import { dashboardMessages as text } from "@/messages/dashboard.pt-BR"
@@ -57,6 +58,8 @@ export function DashboardView({ range, from, to, school, network, role }: {
 }) {
   const t = useText()
   const router = useRouter()
+  const [navigating, startTransition] = useTransition()
+  const go = (href: string) => startTransition(() => router.push(href))
 
   function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -66,7 +69,7 @@ export function DashboardView({ range, from, to, school, network, role }: {
       params.set("from", String(form.get("from")))
       params.set("to", String(form.get("to")))
     }
-    router.push(`/?${params}`)
+    go(`/?${params}`)
   }
 
   return (
@@ -75,7 +78,7 @@ export function DashboardView({ range, from, to, school, network, role }: {
         <div className="flex w-full flex-col gap-2 sm:w-56">
           <label htmlFor="dash-range" className="text-sm font-medium">{text.range}</label>
           <NativeSelect id="dash-range" name="range" defaultValue={range}
-            onChange={(e) => e.target.value !== "custom" && router.push(`/?range=${e.target.value}`)}>
+            onChange={(e) => e.target.value !== "custom" && go(`/?range=${e.target.value}`)}>
             {Object.entries(text.ranges).map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}
           </NativeSelect>
         </div>
@@ -89,9 +92,10 @@ export function DashboardView({ range, from, to, school, network, role }: {
               <label htmlFor="dash-to" className="text-sm font-medium">{text.to}</label>
               <Input id="dash-to" name="to" type="date" defaultValue={to} className="h-11 text-base" />
             </div>
-            <Button type="submit" className="h-11">{text.apply}</Button>
+            <Button type="submit" className="h-11" loading={navigating}>{text.apply}</Button>
           </>
         )}
+        {navigating && range !== "custom" && <Spinner className="mb-3.5 text-primary" />}
       </form>
 
       {network && <NetworkBlock data={network} />}
@@ -283,8 +287,12 @@ function NetworkBlock({ data }: { data: NetworkDashboard }) {
   const router = useRouter()
   const done = data.totals.evaluationsExpected ? Math.round((data.totals.evaluationsDone / data.totals.evaluationsExpected) * 100) : null
 
+  const [opening, setOpening] = useState<string | null>(null)
+
   async function open(schoolId: string) {
+    setOpening(schoolId)
     if (await selectSchool(schoolId)) router.refresh()
+    setOpening(null)
   }
 
   return (
@@ -324,7 +332,7 @@ function NetworkBlock({ data }: { data: NetworkDashboard }) {
                   <TableCell className="text-right tabular-nums">{s.evaluationsDone}/{s.evaluationsExpected}</TableCell>
                   <TableCell>
                     {s.status === "active" && (
-                      <Button variant="ghost" className="h-11" onClick={() => open(s.id)}>
+                      <Button variant="ghost" className="h-11" loading={opening === s.id} disabled={opening !== null} onClick={() => open(s.id)}>
                         {text.open}<span className="sr-only">: {s.name}</span>
                       </Button>
                     )}

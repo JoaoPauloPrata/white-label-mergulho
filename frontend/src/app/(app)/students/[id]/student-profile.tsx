@@ -42,7 +42,7 @@ export function StudentProfileView({ student, classes, levels, canManage, evalua
 }) {
   const t = useText()
   const api = useSchoolApi()
-  const { run, pending } = useAction()
+  const { run, pending, isPending } = useAction()
   const [editing, setEditing] = useState(false)
   const [classAction, setClassAction] = useState<ClassAction | null>(null)
   const [deactivating, setDeactivating] = useState(false)
@@ -135,8 +135,8 @@ export function StudentProfileView({ student, classes, levels, canManage, evalua
                         {t(text.move)}<span className="sr-only">: {e.className}</span>
                       </Button>
                       {!e.holding && (
-                        <Button variant="ghost" className="h-11" disabled={pending}
-                          onClick={() => run(() => api.post(`/api/students/${student.id}/unenroll`, { classGroupId: e.classGroupId }), text.done)}>
+                        <Button variant="ghost" className="h-11" loading={isPending(`unenroll:${e.classGroupId}`)} disabled={pending}
+                          onClick={() => run(() => api.post(`/api/students/${student.id}/unenroll`, { classGroupId: e.classGroupId }), text.done, `unenroll:${e.classGroupId}`)}>
                           {t(text.unenroll)}<span className="sr-only">: {e.className}</span>
                         </Button>
                       )}
@@ -199,8 +199,8 @@ export function StudentProfileView({ student, classes, levels, canManage, evalua
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" className="h-11" onClick={() => setDeactivating(false)}>{common.cancel}</Button>
-            <Button variant="destructive" className="h-11" disabled={pending} onClick={async () => {
-              if (await run(() => api.post(`/api/students/${student.id}/deactivate`), text.done) !== undefined) setDeactivating(false)
+            <Button variant="destructive" className="h-11" loading={isPending("deactivate")} disabled={pending} onClick={async () => {
+              if (await run(() => api.post(`/api/students/${student.id}/deactivate`), text.done, "deactivate") !== undefined) setDeactivating(false)
             }}>{t(text.deactivate)}</Button>
           </DialogFooter>
         </DialogContent>
@@ -267,7 +267,7 @@ function ClassActionDialog({ action, student, classes, levels, onClose }: {
         </div>
         <DialogFooter>
           <Button variant="outline" className="h-11" onClick={onClose}>{common.cancel}</Button>
-          <Button className="h-11" disabled={pending || !to} onClick={confirm}>{pending ? common.saving : t(title)}</Button>
+          <Button className="h-11" loading={pending} disabled={!to} onClick={confirm}>{pending ? common.saving : t(title)}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

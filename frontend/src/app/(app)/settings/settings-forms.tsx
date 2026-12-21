@@ -85,7 +85,7 @@ export function SettingsForms({ details, settings, periods }: {
               {(p) => <Input {...p} name="zipCode" inputMode="numeric" maxLength={9} defaultValue={details.zipCode ?? ""} className="h-11 text-base" />}
             </FormField>
             {detailsAction.error && <p role="alert" className="text-sm text-destructive">{detailsAction.error}</p>}
-            <Button type="submit" className="h-11 self-start px-6" disabled={detailsAction.pending}>
+            <Button type="submit" className="h-11 self-start px-6" loading={detailsAction.pending}>
               {detailsAction.pending ? common.saving : common.save}
             </Button>
           </form>
@@ -118,7 +118,7 @@ export function SettingsForms({ details, settings, periods }: {
                 </label>
               ))}
             </fieldset>
-            <Button type="submit" className="h-11 self-start px-6" disabled={rulesAction.pending}>
+            <Button type="submit" className="h-11 self-start px-6" loading={rulesAction.pending}>
               {rulesAction.pending ? common.saving : common.save}
             </Button>
           </form>
@@ -141,7 +141,7 @@ export function SettingsForms({ details, settings, periods }: {
             <FormField id="period-end" label={text.endDate}>
               {(p) => <Input {...p} name="endDate" type="date" required className="h-11 text-base" />}
             </FormField>
-            <Button type="submit" className="h-11" disabled={periodAction.pending}>{text.openPeriod}</Button>
+            <Button type="submit" className="h-11" loading={periodAction.pending}>{text.openPeriod}</Button>
           </form>
           {periodAction.error && <p role="alert" className="text-sm text-destructive">{periodAction.error}</p>}
           <ul className="flex flex-col gap-2">

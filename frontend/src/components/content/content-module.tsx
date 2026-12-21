@@ -2,7 +2,7 @@
 
 import { FileText, Pencil, Plus, Trash2, Video } from "lucide-react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useState, type FormEvent } from "react"
+import { useState, useTransition, type FormEvent } from "react"
 import { toast } from "sonner"
 import { FormField } from "@/components/form-field"
 import { NativeSelect } from "@/components/native-select"
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { createSupabaseBrowserClient } from "@/lib/supabase/client"
 import { useAction } from "@/lib/use-action"
@@ -77,7 +78,9 @@ export function ContentModule({ section, folders, categories, canManage }: {
   const [editing, setEditing] = useState<ContentFolder | "new" | null>(null)
   const [adding, setAdding] = useState<ContentFolder | null>(null)
   const api = useSchoolApi()
-  const { run } = useAction()
+  const { run, pending, isPending } = useAction()
+  const [opening, setOpening] = useState<string | null>(null)
+  const [navigating, startTransition] = useTransition()
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -85,7 +88,7 @@ export function ContentModule({ section, folders, categories, canManage }: {
     const value = String(new FormData(event.currentTarget).get("search") ?? "").trim()
     if (value) next.set("search", value)
     else next.delete("search")
-    router.push(`${pathname}?${next}`)
+    startTransition(() => router.push(`${pathname}?${next}`))
   }
 
   async function openItem(item: ContentItem) {
@@ -93,7 +96,9 @@ export function ContentModule({ section, folders, categories, canManage }: {
       window.open(item.url, "_blank", "noopener,noreferrer")
       return
     }
+    setOpening(item.id)
     const result = await api.get<{ url: string }>(`/api/content/${section}/items/${item.id}/link`)
+    setOpening(null)
     if (result.ok) window.open(result.data.url, "_blank", "noopener")
     else toast.error(text.openFailed)
   }
@@ -103,7 +108,10 @@ export function ContentModule({ section, folders, categories, canManage }: {
       <div className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-end gap-3">
           <form onSubmit={search} role="search" className="flex min-w-0 flex-1 basis-56 flex-col gap-2">
-            <label htmlFor="content-search" className="text-sm font-medium">{text.search}</label>
+            <label htmlFor="content-search" className="flex items-center gap-2 text-sm font-medium">
+              {text.search}
+              {navigating && <Spinner className="size-3.5 text-primary" />}
+            </label>
             <Input id="content-search" name="search" type="search" defaultValue={params.get("search") ?? ""} className="h-11 text-base" />
           </form>
           {canManage && (
@@ -134,13 +142,15 @@ export function ContentModule({ section, folders, categories, canManage }: {
                   <ul className="flex flex-col gap-1">
                     {folder.items.map((item) => (
                       <li key={item.id} className="flex min-h-11 items-center gap-2">
-                        {item.kind === "video" ? <Video aria-hidden className="size-4 shrink-0" /> : <FileText aria-hidden className="size-4 shrink-0" />}
+                        {opening === item.id ? <Spinner className="shrink-0 text-primary" />
+                          : item.kind === "video" ? <Video aria-hidden className="size-4 shrink-0" /> : <FileText aria-hidden className="size-4 shrink-0" />}
                         <button className="min-w-0 flex-1 truncate text-left underline underline-offset-4" onClick={() => openItem(item)}>
                           {item.title}
                         </button>
                         {canManage && (
                           <Button variant="ghost" size="icon" className="size-11" aria-label={`${text.remove}: ${item.title}`}
-                            onClick={() => run(() => api.delete(`/api/content/${section}/items/${item.id}`), text.saved)}>
+                            loading={isPending(item.id)} disabled={pending}
+                            onClick={() => run(() => api.delete(`/api/content/${section}/items/${item.id}`), text.saved, item.id)}>
                             <Trash2 aria-hidden />
                           </Button>
                         )}
@@ -155,8 +165,8 @@ export function ContentModule({ section, folders, categories, canManage }: {
                       <Button variant="ghost" className="h-11" onClick={() => setEditing(folder)}>
                         <Pencil aria-hidden />{text.editFolder}<span className="sr-only">: {folder.title}</span>
                       </Button>
-                      <Button variant="ghost" className="h-11"
-                        onClick={() => run(() => api.delete(`/api/content/${section}/folders/${folder.id}`), text.saved)}>
+                      <Button variant="ghost" className="h-11" loading={isPending(folder.id)} disabled={pending}
+                        onClick={() => run(() => api.delete(`/api/content/${section}/folders/${folder.id}`), text.saved, folder.id)}>
                         <Trash2 aria-hidden />{text.remove}<span className="sr-only">: {folder.title}</span>
                       </Button>
                     </div>
@@ -178,7 +188,7 @@ export function ContentModule({ section, folders, categories, canManage }: {
 
 function Categories({ section, categories }: { section: string; categories: ContentCategory[] }) {
   const api = useSchoolApi()
-  const { run, pending } = useAction()
+  const { run, pending, isPending } = useAction()
   const [name, setName] = useState("")
   return (
     <Card className="h-fit">
@@ -189,7 +199,8 @@ function Categories({ section, categories }: { section: string; categories: Cont
             <li key={c.id} className="flex min-h-11 items-center justify-between gap-2">
               <span className="truncate">{c.name}</span>
               <Button variant="ghost" size="icon" className="size-11" aria-label={`${text.remove}: ${c.name}`}
-                onClick={() => run(() => api.delete(`/api/content/${section}/categories/${c.id}`), text.saved)}>
+                loading={isPending(c.id)} disabled={pending}
+                onClick={() => run(() => api.delete(`/api/content/${section}/categories/${c.id}`), text.saved, c.id)}>
                 <Trash2 aria-hidden />
               </Button>
             </li>
@@ -197,11 +208,11 @@ function Categories({ section, categories }: { section: string; categories: Cont
         </ul>
         <form className="flex gap-2" onSubmit={async (e) => {
           e.preventDefault()
-          if (name.trim() && (await run(() => api.post(`/api/content/${section}/categories`, { name }), text.saved)) !== undefined) setName("")
+          if (name.trim() && (await run(() => api.post(`/api/content/${section}/categories`, { name }), text.saved, "add")) !== undefined) setName("")
         }}>
           <Input aria-label={text.newCategory} placeholder={text.newCategory} value={name} maxLength={60}
             onChange={(e) => setName(e.target.value)} className="h-11 text-base" />
-          <Button type="submit" className="h-11" disabled={pending || !name.trim()}>{text.add}</Button>
+          <Button type="submit" className="h-11" loading={isPending("add")} disabled={pending || !name.trim()}>{text.add}</Button>
         </form>
       </CardContent>
     </Card>
@@ -266,7 +277,7 @@ function FolderDialog({ section, folder, categories, onClose }: {
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>{text.cancel}</Button>
-            <Button type="submit" className="h-11" disabled={pending}>{text.save}</Button>
+            <Button type="submit" className="h-11" loading={pending}>{text.save}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -337,7 +348,7 @@ function ItemDialog({ section, folder, onClose }: { section: string; folder: Con
           </label>
           <DialogFooter>
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>{text.cancel}</Button>
-            <Button type="submit" className="h-11" disabled={busy}>{text.save}</Button>
+            <Button type="submit" className="h-11" loading={busy}>{text.save}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

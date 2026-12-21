@@ -114,7 +114,7 @@ export function StudentDialog({ classes, levels, student, onClose }: {
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>{common.cancel}</Button>
-            <Button type="submit" className="h-11" disabled={pending}>{pending ? common.saving : common.save}</Button>
+            <Button type="submit" className="h-11" loading={pending}>{pending ? common.saving : common.save}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

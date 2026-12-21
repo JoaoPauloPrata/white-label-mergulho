@@ -13,11 +13,11 @@ type Asset = "logo" | "favicon" | "loginImage"
 export function AssetField({ asset, url }: { asset: Asset; url: string | null }) {
   const router = useRouter()
   const input = useRef<HTMLInputElement>(null)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<"PUT" | "DELETE" | null>(null)
   const label = messages.branding.assets[asset]
 
   async function send(method: "PUT" | "DELETE", file?: File) {
-    setBusy(true)
+    setBusy(method)
     const token = (await createSupabaseBrowserClient().auth.getSession()).data.session?.access_token
     const body = file ? new FormData() : undefined
     if (file) body!.append("file", file)
@@ -27,7 +27,7 @@ export function AssetField({ asset, url }: { asset: Asset; url: string | null })
       body,
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     }).catch(() => null)
-    setBusy(false)
+    setBusy(null)
 
     if (!response?.ok) {
       const problem = await response?.json().catch(() => null)
@@ -63,12 +63,12 @@ export function AssetField({ asset, url }: { asset: Asset; url: string | null })
         }}
       />
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" className="h-11" disabled={busy} onClick={() => input.current?.click()}>
-          {busy ? messages.branding.uploading : url ? messages.branding.replace : messages.branding.upload}
+        <Button type="button" variant="outline" className="h-11" loading={busy === "PUT"} disabled={busy !== null} onClick={() => input.current?.click()}>
+          {busy === "PUT" ? messages.branding.uploading : url ? messages.branding.replace : messages.branding.upload}
           <span className="sr-only">: {label}</span>
         </Button>
         {url && (
-          <Button type="button" variant="ghost" className="h-11" disabled={busy} onClick={() => void send("DELETE")}>
+          <Button type="button" variant="ghost" className="h-11" loading={busy === "DELETE"} disabled={busy !== null} onClick={() => void send("DELETE")}>
             {messages.branding.remove}
             <span className="sr-only">: {label}</span>
           </Button>

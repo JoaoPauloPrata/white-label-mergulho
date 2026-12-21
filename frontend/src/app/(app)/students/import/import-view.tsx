@@ -47,11 +47,12 @@ export function ImportView({ canRemove }: { canRemove: boolean }) {
   const [mode, setMode] = useState<Mode>("import")
   const [file, setFile] = useState<File | null>(null)
   const [result, setResult] = useState<Result | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<"preview" | "apply" | null>(null)
+  const [downloading, setDownloading] = useState(false)
 
   async function send(apply: boolean) {
     if (!file) return
-    setBusy(true)
+    setBusy(apply ? "apply" : "preview")
     const form = new FormData()
     form.append("file", file)
     const token = (await createSupabaseBrowserClient().auth.getSession()).data.session?.access_token
@@ -60,7 +61,7 @@ export function ImportView({ canRemove }: { canRemove: boolean }) {
       method: "POST", body: form,
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(school ? { "X-School-Id": school.id } : {}) },
     }).catch(() => null)
-    setBusy(false)
+    setBusy(null)
     if (!response?.ok) {
       toast.error((await response?.json().catch(() => null))?.title ?? "Não foi possível ler a planilha.")
       return
@@ -106,8 +107,13 @@ export function ImportView({ canRemove }: { canRemove: boolean }) {
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {mode === "import" && (
-            <Button variant="outline" className="h-11 self-start"
-              onClick={async () => { if (!(await openAuthenticatedFile("/api/students/import/template.xlsx", school?.id))) toast.error("Não foi possível baixar o modelo.") }}>
+            <Button variant="outline" className="h-11 self-start" loading={downloading}
+              onClick={async () => {
+                setDownloading(true)
+                const opened = await openAuthenticatedFile("/api/students/import/template.xlsx", school?.id)
+                setDownloading(false)
+                if (!opened) toast.error("Não foi possível baixar o modelo.")
+              }}>
               <Download aria-hidden />Baixar modelo
             </Button>
           )}
@@ -117,7 +123,7 @@ export function ImportView({ canRemove }: { canRemove: boolean }) {
               <Input id="import-file" type="file" accept=".xlsx,.csv" className="h-11 text-base"
                 onChange={(e) => { setFile(e.target.files?.[0] ?? null); setResult(null) }} />
             </div>
-            <Button type="submit" className="h-11" disabled={!file || busy}><Upload aria-hidden />Ver prévia</Button>
+            <Button type="submit" className="h-11" loading={busy === "preview"} disabled={!file || busy !== null}><Upload aria-hidden />Ver prévia</Button>
           </form>
         </CardContent>
       </Card>
@@ -132,7 +138,7 @@ export function ImportView({ canRemove }: { canRemove: boolean }) {
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {!result.applied && pendingAction > 0 && (
-              <Button className="h-11 self-start" disabled={busy || !file} onClick={() => send(true)}>
+              <Button className="h-11 self-start" loading={busy === "apply"} disabled={busy !== null || !file} onClick={() => send(true)}>
                 {mode === "import" ? `Cadastrar ${pendingAction}` : `Enviar ${pendingAction} para inativos`}
               </Button>
             )}

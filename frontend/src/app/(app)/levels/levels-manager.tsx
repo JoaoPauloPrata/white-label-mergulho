@@ -158,7 +158,7 @@ function LevelDialog({ level, audiences, onClose }: { level: Level | null; audie
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>{text.common.cancel}</Button>
-            <Button type="submit" className="h-11" disabled={pending}>{pending ? text.common.saving : text.common.save}</Button>
+            <Button type="submit" className="h-11" loading={pending}>{pending ? text.common.saving : text.common.save}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -200,7 +200,7 @@ function AudiencesCard({ audiences }: { audiences: Audience[] }) {
         <form onSubmit={add} className="flex gap-2">
           <Input aria-label={t(text.levels.newAudience)} placeholder={t(text.levels.newAudience)} value={name} maxLength={60}
             onChange={(e) => setName(e.target.value)} className="h-11 text-base" />
-          <Button type="submit" className="h-11" disabled={pending || !name.trim()}>{text.common.add}</Button>
+          <Button type="submit" className="h-11" loading={pending} disabled={!name.trim()}>{text.common.add}</Button>
         </form>
       </CardContent>
     </Card>

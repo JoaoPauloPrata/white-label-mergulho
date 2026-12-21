@@ -2,12 +2,13 @@
 
 import { ChevronLeft, ChevronRight, Heart, ImagePlus, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useRef, useState, type FormEvent } from "react"
+import { useRef, useState, useTransition, type FormEvent } from "react"
 import { toast } from "sonner"
 import { useActiveSchool, useSchoolApi } from "@/components/shell/school-context"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { createSupabaseBrowserClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
@@ -67,17 +68,22 @@ function shiftMonth(month: string, delta: number): string {
 
 export function WallView({ posts, month, canPublish }: { posts: WallPost[]; month: string; canPublish: boolean }) {
   const router = useRouter()
+  const [navigating, startTransition] = useTransition()
+  const goToMonth = (delta: number) => startTransition(() => router.push(`/wall?month=${shiftMonth(month, delta)}`))
   const [y, m] = month.split("-").map(Number)
 
   return (
     <div className="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-4">
       {canPublish && <Composer />}
       <nav className="flex items-center justify-between gap-2" aria-label="Meses">
-        <Button variant="ghost" size="icon" className="size-11" aria-label={text.previous} onClick={() => router.push(`/wall?month=${shiftMonth(month, -1)}`)}>
+        <Button variant="ghost" size="icon" className="size-11" aria-label={text.previous} disabled={navigating} onClick={() => goToMonth(-1)}>
           <ChevronLeft aria-hidden />
         </Button>
-        <p className="font-medium capitalize">{monthName.format(new Date(Date.UTC(y, m - 1, 1)))}</p>
-        <Button variant="ghost" size="icon" className="size-11" aria-label={text.next} onClick={() => router.push(`/wall?month=${shiftMonth(month, 1)}`)}>
+        <p className="flex items-center gap-2 font-medium capitalize">
+          {monthName.format(new Date(Date.UTC(y, m - 1, 1)))}
+          {navigating && <Spinner className="text-primary" />}
+        </p>
+        <Button variant="ghost" size="icon" className="size-11" aria-label={text.next} disabled={navigating} onClick={() => goToMonth(1)}>
           <ChevronRight aria-hidden />
         </Button>
       </nav>
@@ -145,7 +151,7 @@ function Composer() {
               <ImagePlus aria-hidden />
               {text.addImage}
             </Button>
-            <Button type="submit" className="h-11 px-6" disabled={busy || !content.trim()}>{busy ? text.publishing : text.publish}</Button>
+            <Button type="submit" className="h-11 px-6" loading={busy} disabled={!content.trim()}>{busy ? text.publishing : text.publish}</Button>
           </div>
         </form>
       </CardContent>
@@ -155,13 +161,13 @@ function Composer() {
 
 function PostCard({ post }: { post: WallPost }) {
   const api = useSchoolApi()
-  const { run, pending } = useAction()
+  const { run, pending, isPending } = useAction()
   const [comment, setComment] = useState("")
 
   async function send(event: FormEvent) {
     event.preventDefault()
     if (!comment.trim()) return
-    if (await run(() => api.post(`/api/wall/${post.id}/comments`, { content: comment })) !== undefined) setComment("")
+    if (await run(() => api.post(`/api/wall/${post.id}/comments`, { content: comment }), undefined, "comment") !== undefined) setComment("")
   }
 
   return (
@@ -173,8 +179,8 @@ function PostCard({ post }: { post: WallPost }) {
             <span className="text-xs text-muted-foreground">{dateTime.format(new Date(post.createdAt))}</span>
           </div>
           {post.canEdit && (
-            <Button variant="ghost" size="icon" className="size-11" aria-label={text.delete} disabled={pending}
-              onClick={() => run(() => api.delete(`/api/wall/${post.id}`), text.deleted)}>
+            <Button variant="ghost" size="icon" className="size-11" aria-label={text.delete} loading={isPending("delete")} disabled={pending}
+              onClick={() => run(() => api.delete(`/api/wall/${post.id}`), text.deleted, "delete")}>
               <Trash2 aria-hidden />
             </Button>
           )}
@@ -187,8 +193,8 @@ function PostCard({ post }: { post: WallPost }) {
             className="max-h-[28rem] w-full rounded-md bg-muted object-contain" />
         )}
         <div className="flex items-center gap-2">
-          <Button variant="ghost" className="h-11" aria-pressed={post.likedByMe} disabled={pending}
-            onClick={() => run(() => api.post(`/api/wall/${post.id}/like`))}>
+          <Button variant="ghost" className="h-11" aria-pressed={post.likedByMe} loading={isPending("like")} disabled={pending}
+            onClick={() => run(() => api.post(`/api/wall/${post.id}/like`), undefined, "like")}>
             <Heart aria-hidden className={cn(post.likedByMe && "fill-current")} />
             <span className="tabular-nums">{post.likes}</span>
             <span className="sr-only">{post.likedByMe ? text.unlike : text.like}</span>
@@ -204,7 +210,7 @@ function PostCard({ post }: { post: WallPost }) {
         <form onSubmit={send} className="flex gap-2">
           <Input aria-label={text.commentLabel} placeholder={text.commentLabel} value={comment} maxLength={1000}
             onChange={(e) => setComment(e.target.value)} className="h-11 text-base" />
-          <Button type="submit" variant="outline" className="h-11" disabled={pending || !comment.trim()}>{text.comment}</Button>
+          <Button type="submit" variant="outline" className="h-11" loading={isPending("comment")} disabled={pending || !comment.trim()}>{text.comment}</Button>
         </form>
       </CardContent>
     </Card>

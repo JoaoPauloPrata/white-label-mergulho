@@ -90,7 +90,7 @@ export function SignupForm() {
           )}
         </FormField>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <Button type="submit" className="h-11 text-base" disabled={busy || !email || !code}>
+        <Button type="submit" className="h-11 text-base" loading={busy} disabled={!email || !code}>
           {busy ? text.common.sending : text.common.continue}
         </Button>
         <Link href="/login" className="text-sm underline underline-offset-4">{text.common.back}</Link>
@@ -128,7 +128,7 @@ export function SignupForm() {
         </FormField>
       )}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button type="submit" className="h-11 text-base" disabled={busy}>
+      <Button type="submit" className="h-11 text-base" loading={busy}>
         {busy ? text.common.sending : text.signup.submit}
       </Button>
     </form>

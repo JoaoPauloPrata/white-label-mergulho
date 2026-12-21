@@ -42,7 +42,7 @@ export function RetentionForm({ days }: { days: number | null }) {
             </div>
           )}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" className="h-11 self-start" disabled={pending}>Salvar</Button>
+          <Button type="submit" className="h-11 self-start" loading={pending}>Salvar</Button>
         </form>
       </CardContent>
     </Card>
