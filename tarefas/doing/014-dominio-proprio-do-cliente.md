@@ -70,4 +70,6 @@ Nenhum.
   `typecheck` e `build` verdes. **Não testado:** tela no navegador (o login local usa o Supabase Auth real e o console
   exige administrador da plataforma) e o critério de aceite com domínio real.
 - **Pendente para concluir:** criar o token da Vercel e definir `Vercel__Token` (segredo) e `Vercel__ProjectId`/
-  `Vercel__TeamId` no Fly; aplicar a `0026` no Supabase; apontar um domínio de teste por CNAME e conferir HTTPS e marca.
+  `Vercel__TeamId` no Fly; apontar um domínio de teste por CNAME e conferir HTTPS e marca.
+- **2026-12-21:** `0026` aplicada no Supabase (os 3 hosts existentes ficaram verificados e principais) e código
+  enviado para produção. A tarefa fica em `doing/` até o teste ponta a ponta com domínio real.
