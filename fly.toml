@@ -8,8 +8,8 @@
 #     several times per request; R2 is called far less often.
 #   - Shared IPv4 (free) + IPv6; no dedicated IPv4.
 #
-# Secrets (connection string, Supabase service key, R2 access key, file signing key) go through `fly secrets set`,
-# never in this file. Deploys run from GitHub Actions on every push to main (.github/workflows/deploy-api.yml).
+# Secrets (connection string, Supabase service key, R2 access key, file signing key, Vercel token) go through
+# `fly secrets set`, never in this file. Deploys run from GitHub Actions on every push to main (.github/workflows/deploy-api.yml).
 
 app = "azulia-whitelabel-api"
 primary_region = "sjc"
