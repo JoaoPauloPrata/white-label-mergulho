@@ -5,13 +5,17 @@ namespace AzuliaWhiteLabel.Infrastructure.Persistence.Tenants;
 internal sealed record TenantRow(
     Guid Id, string Name, string Slug, string Status, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt)
 {
-    public Tenant ToDomain(IEnumerable<string> hosts) => Tenant.Restore(
-        Id, Name, Slug, TenantStatusColumn.Parse(Status), CreatedAt, UpdatedAt, hosts.Select(HostName.Restore));
+    public Tenant ToDomain(IReadOnlyList<TenantHostRow> hosts) => Tenant.Restore(
+        Id, Name, Slug, TenantStatusColumn.Parse(Status), CreatedAt, UpdatedAt,
+        hosts.Select(h => TenantHost.Restore(HostName.Restore(h.Host), h.IsCustom, h.VerifiedAt)),
+        HostName.Restore(hosts.Single(h => h.IsPrimary).Host));
 
     public static TenantRow FromDomain(Tenant tenant) => new(
         tenant.Id, tenant.Name, tenant.Slug, TenantStatusColumn.Format(tenant.Status),
         tenant.CreatedAt, tenant.UpdatedAt);
 }
+
+internal sealed record TenantHostRow(string Host, bool IsCustom, DateTimeOffset? VerifiedAt, bool IsPrimary);
 
 /// <summary>Values of the <c>tenants.status</c> check constraint.</summary>
 internal static class TenantStatusColumn

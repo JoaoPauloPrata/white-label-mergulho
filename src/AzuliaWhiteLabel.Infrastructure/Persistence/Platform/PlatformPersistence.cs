@@ -11,6 +11,7 @@ internal sealed class PlatformQueries(DbSession session) : IPlatformQueries, IPl
         var rows = await (await session.GetConnectionAsync(ct)).QueryAsync<Row>(new CommandDefinition("""
             select t.id, t.name, t.slug, t.status, t.created_at,
                    coalesce((select array_agg(h.host order by h.created_at) from tenant_hosts h where h.tenant_id = t.id), '{}') as hosts,
+                   (select h.host from tenant_hosts h where h.tenant_id = t.id and h.is_primary) as primary_host,
                    (select count(*) from schools s where s.tenant_id = t.id)::int as schools,
                    (select count(*) from students st where st.tenant_id = t.id and st.is_active)::int as active_students
             from tenants t
@@ -18,7 +19,7 @@ internal sealed class PlatformQueries(DbSession session) : IPlatformQueries, IPl
             order by lower(t.name);
             """, new { Search = string.IsNullOrWhiteSpace(search) ? null : search.Trim() }, session.Transaction,
             cancellationToken: ct));
-        return rows.Select(r => new TenantListItemDto(r.Id, r.Name, r.Slug, r.Status, r.Hosts, r.Schools, r.ActiveStudents,
+        return rows.Select(r => new TenantListItemDto(r.Id, r.Name, r.Slug, r.Status, r.Hosts, r.PrimaryHost, r.Schools, r.ActiveStudents,
             r.CreatedAt)).ToList();
     }
 
@@ -40,6 +41,7 @@ internal sealed class PlatformQueries(DbSession session) : IPlatformQueries, IPl
         public string Status { get; init; } = null!;
         public DateTimeOffset CreatedAt { get; init; }
         public string[] Hosts { get; init; } = [];
+        public string PrimaryHost { get; init; } = null!;
         public int Schools { get; init; }
         public int ActiveStudents { get; init; }
     }

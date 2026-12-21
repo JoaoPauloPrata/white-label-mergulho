@@ -6,6 +6,7 @@ using AzuliaWhiteLabel.Application.Attendance;
 using AzuliaWhiteLabel.Application.Evaluations;
 using AzuliaWhiteLabel.Application.Notifications;
 using AzuliaWhiteLabel.Application.Platform;
+using AzuliaWhiteLabel.Infrastructure.Hosting;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Platform;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Notifications;
 using AzuliaWhiteLabel.Infrastructure.Persistence.Evaluations;
@@ -145,6 +146,7 @@ public static class DependencyInjection
         services.AddScoped<AzuliaWhiteLabel.Application.Students.IStudentImportStore, Persistence.Students.StudentImportStore>();
         services.AddScoped<AzuliaWhiteLabel.Application.Reports.IReportQueries, Persistence.Reports.ReportQueries>();
         services.AddScoped<AzuliaWhiteLabel.Application.Dashboard.IDashboardQueries, Persistence.Dashboard.DashboardQueries>();
+        AddDomainHosting(services, configuration);
         services.AddScoped<PlatformQueries>();
         services.AddScoped<IPlatformQueries>(sp => sp.GetRequiredService<PlatformQueries>());
         services.AddScoped<IPlatformAdmins>(sp => sp.GetRequiredService<PlatformQueries>());
@@ -158,6 +160,27 @@ public static class DependencyInjection
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
         return services;
+    }
+
+    // Vercel:Token (secret) and Vercel:ProjectId (frontend project; Vercel:TeamId when it belongs to a team) register the
+    // clients' custom domains (task 014). Without them (development, tests), custom domains are refused.
+    private static void AddDomainHosting(IServiceCollection services, IConfiguration configuration)
+    {
+        var section = configuration.GetSection("Vercel");
+        if (string.IsNullOrWhiteSpace(section["Token"]) || string.IsNullOrWhiteSpace(section["ProjectId"]))
+        {
+            services.AddSingleton<IDomainHosting, UnconfiguredDomainHosting>();
+            return;
+        }
+
+        services.AddSingleton(new VercelOptions(section["Token"]!, section["ProjectId"]!, section["TeamId"]));
+        services.AddHttpClient<IDomainHosting, VercelDomainHosting>(VercelDomainHosting.HttpClientName, client =>
+        {
+            client.BaseAddress = new Uri("https://api.vercel.com/");
+            client.Timeout = TimeSpan.FromSeconds(30);
+            client.DefaultRequestHeaders.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", section["Token"]);
+        });
     }
 
     // Files:SigningKey signs the temporary file links; every API instance must share it. Without it (development),

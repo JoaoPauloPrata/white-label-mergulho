@@ -13,7 +13,7 @@ internal sealed class GetCurrentTenantHandler(ITenantContext tenantContext, ITen
     {
         var tenant = await queries.GetByIdAsync(tenantContext.TenantId, ct);
         return tenant is not null
-            ? Result.Success(new CurrentTenantDto(tenant.Slug, tenant.Name, await branding.GetAsync(ct)))
+            ? Result.Success(new CurrentTenantDto(tenant.Slug, tenant.Name, tenant.PrimaryHost, await branding.GetAsync(ct)))
             : Result.Failure<CurrentTenantDto>(TenantErrors.NotFound);
     }
 }

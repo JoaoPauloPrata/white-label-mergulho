@@ -10,8 +10,8 @@ insert into tenants (id, name, slug, status, created_at, updated_at) values
     ('0197f000-0000-7000-8000-00000000000c', 'Escola Pausada (dev)', 'escola-pausada', 'suspended', now(), now())
 on conflict (id) do nothing;
 
-insert into tenant_hosts (host, tenant_id, created_at) values
-    ('escola-azul.localhost',    '0197f000-0000-7000-8000-00000000000a', now()),
-    ('escola-coral.localhost',   '0197f000-0000-7000-8000-00000000000b', now()),
-    ('escola-pausada.localhost', '0197f000-0000-7000-8000-00000000000c', now())
+insert into tenant_hosts (host, tenant_id, created_at, verified_at, is_primary) values
+    ('escola-azul.localhost',    '0197f000-0000-7000-8000-00000000000a', now(), now(), true),
+    ('escola-coral.localhost',   '0197f000-0000-7000-8000-00000000000b', now(), now(), true),
+    ('escola-pausada.localhost', '0197f000-0000-7000-8000-00000000000c', now(), now(), true)
 on conflict (host) do nothing;

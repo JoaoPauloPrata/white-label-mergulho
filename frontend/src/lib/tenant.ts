@@ -4,7 +4,8 @@ import { createServerApiClient } from "./api/server"
 import type { Branding } from "./branding"
 import { renderTerms } from "./vocabulary"
 
-export type CurrentTenant = { slug: string; name: string; branding: Branding }
+/** `primaryHost`: canonical address of the client (task 014); its other hosts redirect there. */
+export type CurrentTenant = { slug: string; name: string; primaryHost: string; branding: Branding }
 
 export type TenantResolution =
   | { status: "ok"; tenant: CurrentTenant }

@@ -1,6 +1,6 @@
 "use client"
 
-import { Copy, ExternalLink, Plus } from "lucide-react"
+import { Copy, ExternalLink, Globe, Plus } from "lucide-react"
 import { useMemo, useState, type FormEvent } from "react"
 import { toast } from "sonner"
 import { FormField } from "@/components/form-field"
@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input"
 import { createBrowserApiClient } from "@/lib/api/browser"
 import { useAction } from "@/lib/use-action"
 import { platformMessages as text } from "@/messages/platform.pt-BR"
+import { DomainsDialog } from "./domains-dialog"
 
 export type TenantItem = {
   id: string
@@ -19,6 +20,7 @@ export type TenantItem = {
   slug: string
   status: "active" | "suspended"
   hosts: string[]
+  primaryHost: string
   schools: number
   activeStudents: number
   createdAt: string
@@ -31,6 +33,7 @@ export function PlatformConsole({ tenants }: { tenants: TenantItem[] }) {
   const [search, setSearch] = useState("")
   const [creating, setCreating] = useState(false)
   const [created, setCreated] = useState<Provisioned | null>(null)
+  const [managingDomains, setManagingDomains] = useState<TenantItem | null>(null)
   const api = createBrowserApiClient()
 
   const visible = useMemo(() => {
@@ -65,12 +68,14 @@ export function PlatformConsole({ tenants }: { tenants: TenantItem[] }) {
                 <Badge variant={tenant.status === "active" ? "success" : "destructive"}>
                   {tenant.status === "active" ? text.active : text.suspended}
                 </Badge>
-                {tenant.hosts[0] && (
-                  <Button variant="outline" className="h-11" render={<a href={`https://${tenant.hosts[0]}/branding`} target="_blank" rel="noreferrer" />}>
-                    <ExternalLink aria-hidden />
-                    {text.openBrand}<span className="sr-only">: {tenant.name}</span>
-                  </Button>
-                )}
+                <Button variant="outline" className="h-11" onClick={() => setManagingDomains(tenant)}>
+                  <Globe aria-hidden />
+                  {text.domains.open}<span className="sr-only">: {tenant.name}</span>
+                </Button>
+                <Button variant="outline" className="h-11" render={<a href={`https://${tenant.primaryHost}/branding`} target="_blank" rel="noreferrer" />}>
+                  <ExternalLink aria-hidden />
+                  {text.openBrand}<span className="sr-only">: {tenant.name}</span>
+                </Button>
                 <Button variant="ghost" className="h-11" disabled={pending}
                   onClick={() => run(() => api.post(`/api/platform/tenants/${tenant.id}/${tenant.status === "active" ? "suspend" : "reactivate"}`),
                     tenant.status === "active" ? text.suspendedToast : text.reactivatedToast)}>
@@ -82,6 +87,10 @@ export function PlatformConsole({ tenants }: { tenants: TenantItem[] }) {
         ))}
         {visible.length === 0 && <li className="rounded-md border border-dashed p-6 text-center text-muted-foreground">{text.empty}</li>}
       </ul>
+
+      {managingDomains && (
+        <DomainsDialog tenantId={managingDomains.id} tenantName={managingDomains.name} onClose={() => setManagingDomains(null)} />
+      )}
 
       {creating && <ProvisionDialog onClose={() => setCreating(false)} onCreated={(p) => { setCreating(false); setCreated(p) }} />}
 

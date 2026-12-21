@@ -40,8 +40,8 @@ public interface IPlatformQueries
 
 /// <param name="Status">"active" or "suspended".</param>
 public sealed record TenantListItemDto(
-    Guid Id, string Name, string Slug, string Status, IReadOnlyList<string> Hosts, int Schools, int ActiveStudents,
-    DateTimeOffset CreatedAt);
+    Guid Id, string Name, string Slug, string Status, IReadOnlyList<string> Hosts, string PrimaryHost, int Schools,
+    int ActiveStudents, DateTimeOffset CreatedAt);
 
 /// <param name="InvitationCode">Code for the manager to complete the registration; shown once.</param>
 public sealed record ProvisionedTenantDto(Guid TenantId, Guid SchoolId, string Host, string InvitationCode, DateTimeOffset ExpiresAt);
