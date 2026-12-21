@@ -25,6 +25,9 @@ internal static class McpSetup
           list_notifications. Prefer these over call_api for reading.
         - Brand customization (client admins): get_branding, update_brand_identity, set_module_labels, set_terms,
           upload_brand_asset, remove_brand_asset. Read get_branding before changing anything.
+        - Pedagogical methodology (client admins): get_methodology (levels, competencies and evaluation model),
+          save_level (a level and the competencies to master in it), set_evaluation_scale (grades of competencies or
+          attitudes). Read get_methodology first, show the change and confirm it with the user before saving.
         - Everything else in the web interface: list_api_operations to find the operation, then call_api.
         - Errors come back with the message the interface would show; explain them to the user in their language.
         """;
@@ -45,6 +48,7 @@ internal static class McpSetup
             .WithHttpTransport(options => options.Stateless = true)
             .WithTools<ApiTools>()
             .WithTools<BrandingTools>()
+            .WithTools<MethodologyTools>()
             .WithTools<AcademicTools>()
             .WithTools<ScheduleTools>()
             .WithTools<OverviewTools>();

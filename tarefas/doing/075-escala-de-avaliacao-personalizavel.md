@@ -8,7 +8,7 @@
 | Ref. Azulia | — |
 | Branch | `feat/075-evaluation-scale` |
 | Início | 2026-12-19 |
-| Conclusão | 2026-12-19 |
+| Conclusão | 2026-12-21 |
 
 ## Objetivo
 
@@ -23,12 +23,15 @@ baseado nas formas usuais de avaliação, ou montar a própria.
 - [x] Tela na página de níveis: modelos prontos, nota numérica gerada (de/até), edição grau a grau, prévia da ficha
 - [x] Ficha de avaliação mostra a descrição do grau marcado e não repete os pontos em escala numérica
 - [x] Testes de domínio e de API
+- [x] Tools do MCP para a metodologia: `get_methodology`, `set_evaluation_scale`, `save_level` (pedido de 2026-12-21)
 
 ## Critérios de aceite
 
 - O administrador do cliente troca a escala de competências e de atitudes e salva
 - A ficha das avaliações iniciadas depois usa a nova escala; as já iniciadas mantêm a que tinham
 - Professor não altera a escala
+- Pelo assistente de IA (MCP), o administrador consulta a metodologia, troca a escala e cria ou altera níveis e
+  competências; professor não consegue
 
 ## Pontos em aberto
 
@@ -46,3 +49,8 @@ baseado nas formas usuais de avaliação, ou montar a própria.
 - Front: `levels/evaluation-scale-editor.tsx`, regras em `lib/evaluation-scale.ts`, textos e modelos prontos em
   `messages/evaluation-scale.pt-BR.ts`. Salva com `PUT /api/evaluation-model`, devolvendo o resto do modelo sem mudança.
 - Conferido localmente (banco em container + API + front), em 1280 px e 390 px, sem rolagem horizontal.
+- MCP (`Api/Mcp/MethodologyTools.cs`): não havia tool da metodologia, só o `call_api` genérico. As tools leem o estado
+  salvo e mudam só o pedido: `set_evaluation_scale` troca a escala de competências ou de atitudes (lista de graus ou
+  intervalo numérico) mantendo faixas de frequência e fases, e reaproveita a chave de grau com o mesmo nome;
+  `save_level` cria ou altera um nível e mantém o id (e o histórico) da competência com o mesmo nome. Instruções do
+  servidor atualizadas. Testes em `McpMethodologyToolsTests`.
