@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { createBrowserApiClient } from "@/lib/api/browser"
+import { PLATFORM_OPERATOR_SLUG } from "@/lib/branding"
 import { useAction } from "@/lib/use-action"
 import { platformMessages as text } from "@/messages/platform.pt-BR"
 import { DomainsDialog } from "./domains-dialog"
@@ -72,10 +73,12 @@ export function PlatformConsole({ tenants }: { tenants: TenantItem[] }) {
                   <Globe aria-hidden />
                   {text.domains.open}<span className="sr-only">: {tenant.name}</span>
                 </Button>
-                <Button variant="outline" className="h-11" render={<a href={`https://${tenant.primaryHost}/branding`} target="_blank" rel="noreferrer" />}>
-                  <ExternalLink aria-hidden />
-                  {text.openBrand}<span className="sr-only">: {tenant.name}</span>
-                </Button>
+                {tenant.slug !== PLATFORM_OPERATOR_SLUG && (
+                  <Button variant="outline" className="h-11" render={<a href={`https://${tenant.primaryHost}/branding`} target="_blank" rel="noreferrer" />}>
+                    <ExternalLink aria-hidden />
+                    {text.openBrand}<span className="sr-only">: {tenant.name}</span>
+                  </Button>
+                )}
                 <Button variant="ghost" className="h-11" disabled={pending}
                   onClick={() => run(() => api.post(`/api/platform/tenants/${tenant.id}/${tenant.status === "active" ? "suspend" : "reactivate"}`),
                     tenant.status === "active" ? text.suspendedToast : text.reactivatedToast)}>

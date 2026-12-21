@@ -15,4 +15,5 @@ public static class BrandingErrors
     public static readonly Error AssetTypeNotAllowed = Error.Validation("Branding.AssetTypeNotAllowed");
     public static readonly Error AssetTooLarge = Error.Validation("Branding.AssetTooLarge");
     public static readonly Error AssetNotFound = Error.NotFound("Branding.AssetNotFound");
+    public static readonly Error PlatformBrandLocked = Error.Forbidden("Branding.PlatformBrandLocked");
 }

@@ -22,6 +22,13 @@ public class TenantTests
         Assert.Equal(Now, tenant.CreatedAt);
     }
 
+    [Fact]
+    public void Only_the_platform_slug_marks_the_platform_operator_tenant()
+    {
+        Assert.False(NewTenant().IsPlatformOperator);
+        Assert.True(Tenant.Create("Operação", Tenant.PlatformOperatorSlug, "painel.exemplo.com", Now).Value.IsPlatformOperator);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

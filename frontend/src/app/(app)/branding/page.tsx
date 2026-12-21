@@ -1,5 +1,7 @@
+import { redirect } from "next/navigation"
 import { PageBody, PageHeader } from "@/components/page-header"
 import { requireTenantAdmin } from "@/lib/access"
+import { PLATFORM_OPERATOR_SLUG } from "@/lib/branding"
 import { getCurrentTenant, getText } from "@/lib/tenant"
 import { messages } from "@/messages/pt-BR"
 import { BrandingForm } from "./branding-form"
@@ -12,6 +14,8 @@ export default async function BrandingPage() {
   await requireTenantAdmin()
   const [t, tenant] = await Promise.all([getText(), getCurrentTenant()])
   if (tenant.status !== "ok") return null
+  // The platform operator's tenant keeps the default theme of the product.
+  if (tenant.tenant.slug === PLATFORM_OPERATOR_SLUG) redirect("/platform")
 
   return (
     <PageBody>

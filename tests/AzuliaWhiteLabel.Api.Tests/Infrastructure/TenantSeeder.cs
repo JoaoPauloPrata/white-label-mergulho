@@ -12,10 +12,10 @@ public static class TenantSeeder
     public static string UniqueHost() => $"t{Guid.NewGuid():N}.test";
 
     public static async Task<Tenant> CreateAsync(
-        IServiceProvider services, string name, string? host = null, bool suspended = false)
+        IServiceProvider services, string name, string? host = null, bool suspended = false, string? slug = null)
     {
         var now = DateTimeOffset.UtcNow;
-        var tenant = Tenant.Create(name, $"s{Guid.NewGuid():N}", host ?? UniqueHost(), now).Value;
+        var tenant = Tenant.Create(name, slug ?? $"s{Guid.NewGuid():N}", host ?? UniqueHost(), now).Value;
         if (suspended)
             tenant.Suspend(now);
 

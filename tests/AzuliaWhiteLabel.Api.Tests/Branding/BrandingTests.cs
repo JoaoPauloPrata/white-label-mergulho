@@ -149,6 +149,23 @@ public sealed class BrandingTests(PostgresFixture postgres) : IAsyncLifetime
         await AssertCodeAsync(response, HttpStatusCode.Forbidden, "Access.TenantAdminRequired");
     }
 
+    [Fact]
+    public async Task Platform_operator_tenant_keeps_the_default_theme()
+    {
+        var tenant = await TenantSeeder.CreateAsync(
+            _factory.Services, "Operação da plataforma", slug: Domain.Tenants.Tenant.PlatformOperatorSlug);
+        var admin = Guid.NewGuid();
+        await AccessSeeder.MakeTenantAdminAsync(_factory.Services, tenant.Id, admin);
+        var client = _factory.ClientFor(tenant.Hosts[0].Value, admin);
+
+        await AssertCodeAsync(await client.PutAsJsonAsync("/api/tenant/branding", new { primaryColor = "#0B3D91" }),
+            HttpStatusCode.Forbidden, "Branding.PlatformBrandLocked");
+        await AssertCodeAsync(await UploadAsync(client, "logo", Png, "logo.png"),
+            HttpStatusCode.Forbidden, "Branding.PlatformBrandLocked");
+        await AssertCodeAsync(await client.DeleteAsync("/api/tenant/branding/assets/logo"),
+            HttpStatusCode.Forbidden, "Branding.PlatformBrandLocked");
+    }
+
     private async Task<(string Host, Guid Admin)> TenantWithAdminAsync(string name)
     {
         var tenant = await TenantSeeder.CreateAsync(_factory.Services, name);

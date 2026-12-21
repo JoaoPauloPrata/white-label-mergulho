@@ -54,6 +54,7 @@
   "Branding.AssetTypeNotAllowed": "Envie uma imagem PNG, JPEG ou WebP (o favicon também aceita ICO).",
   "Branding.AssetTooLarge": "Arquivo grande demais: até 2 MB (imagem de login: até 5 MB).",
   "Branding.AssetNotFound": "Imagem não encontrada.",
+  "Branding.PlatformBrandLocked": "O painel da plataforma usa o tema padrão do produto e não tem marca própria.",
   "Access.PasswordChangeRequired": "Troque sua senha para continuar.",
   "Email.Invalid": "E-mail inválido.",
   "Password.TooWeak": "A senha deve ter pelo menos 8 caracteres e não pode repetir o mesmo caractere.",
