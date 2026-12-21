@@ -7,6 +7,7 @@ using AzuliaWhiteLabel.Application.Academics;
 using AzuliaWhiteLabel.Application.Classes;
 using AzuliaWhiteLabel.Application.Students;
 using AzuliaWhiteLabel.Domain.Access;
+using AzuliaWhiteLabel.Domain.Evaluations;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
@@ -199,6 +200,31 @@ public sealed class AcademicTests(PostgresFixture postgres) : IAsyncLifetime
         var classes = (await world.Client(world.Admin, id).GetFromJsonAsync<List<ClassGroupListItemDto>>("/api/classes"))!;
 
         Assert.Equal(["pendingDistribution", "excluded", "inactive"], classes.Select(c => c.Holding!).OrderBy(h => h == "inactive").ThenBy(h => h == "excluded"));
+    }
+
+    [Fact]
+    public async Task Admin_customizes_the_evaluation_scale_and_teachers_cannot()
+    {
+        var world = await WorldAsync();
+        var admin = world.Client(world.Admin);
+        var model = (await admin.GetFromJsonAsync<EvaluationModel>("/api/evaluation-model"))!;
+        var scale = model with
+        {
+            CompetencyGrades =
+            [
+                new("NY", "Ainda não", 0, "Não realiza a habilidade."), new("D", "Em desenvolvimento", 1),
+                new("P", "Proficiente", 2), new("A", "Avançado", 3, "Realiza com controle e ensina o colega.")
+            ]
+        };
+
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await world.Client(world.Teacher).PutAsJsonAsync("/api/evaluation-model", scale)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PutAsJsonAsync("/api/evaluation-model", scale)).StatusCode);
+        await AssertCodeAsync(await admin.PutAsJsonAsync("/api/evaluation-model",
+            model with { CompetencyGrades = [new("A", "Domina", 1)] }), "Evaluation.ModelInvalid");
+
+        var saved = (await world.Client(world.Teacher).GetFromJsonAsync<EvaluationModel>("/api/evaluation-model"))!;
+        Assert.Equal(scale.CompetencyGrades, saved.CompetencyGrades);
     }
 
     private sealed record World(ApiFactory Factory, string Host, Guid School, Guid Admin, Guid Manager, Guid Coordinator, Guid Teacher)

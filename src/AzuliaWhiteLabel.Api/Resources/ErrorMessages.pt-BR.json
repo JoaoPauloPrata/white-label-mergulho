@@ -106,7 +106,7 @@
   "Attendance.StudentNotInClass": "Há {terms:student} na lista que não fazem parte d{g:classGroup|este|esta} {term:classGroup}.",
   "Attendance.FutureDate": "Não é possível fazer a chamada de {g:lesson|um|uma} {term:lesson} futur{g:lesson|o|a}.",
   "Attendance.RangeInvalid": "Escolha um intervalo de até um ano, com a data final depois da inicial.",
-  "Evaluation.ModelInvalid": "Modelo de {term:evaluation} inválido: confira notas, faixas de frequência e fases (cada lista começa em 0%).",
+  "Evaluation.ModelInvalid": "Modelo de {term:evaluation} inválido: cada escala precisa de 2 a 11 graus com nomes diferentes (descrição até 200 caracteres); confira também as faixas de frequência e as fases (cada lista começa em 0%).",
   "Evaluation.NotFound": "{Term:evaluation} não encontrad{g:evaluation|o|a}.",
   "Evaluation.AlreadyExists": "{g:student|Este|Esta} {term:student} já tem {g:evaluation|um|uma} {term:evaluation} neste período.",
   "Evaluation.InvalidTransition": "Esta ação não é possível na situação atual d{g:evaluation|o|a} {term:evaluation}.",
