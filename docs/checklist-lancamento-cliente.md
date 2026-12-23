@@ -11,6 +11,8 @@ automatizado, está marcado como **automático**: não precisa ser refeito a cad
       tenant da requisição (`EndpointTenantConventionTests`), headers de segurança e CORS (`SecurityHeadersTests`).
 - [ ] Toda migration aplicada no Supabase (`list_migrations` igual a `db/migrations/`).
 - [ ] Advisor de segurança do Supabase (`get_advisors`, tipo `security`) sem alerta novo.
+- [ ] Supabase Auth com proteção contra senha vazada ligada (Authentication → Policies → Password security).
+      Aparece como alerta no advisor enquanto estiver desligada.
 - [ ] Toda tabela do `public` com RLS habilitado e sem policy para `anon`/`authenticated` (consulta abaixo).
 - [ ] A API conecta com o papel `azulia_api`, nunca `postgres` ou `service_role`.
 - [ ] Segredos só em `fly secrets` (API) e nas variáveis da Vercel (frontend), nunca no repositório:

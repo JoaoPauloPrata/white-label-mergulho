@@ -8,7 +8,7 @@
 | Ref. Azulia | Guia 06 (regras R1–R10, checklist de lançamento de tenant); `azulia:docs/auditoria/criterios-seguranca.md` |
 | Branch | `feat/130-security-review` |
 | Início | 2026-12-23 |
-| Conclusão | — |
+| Conclusão | 2026-12-23 |
 
 ## Objetivo
 
@@ -18,7 +18,7 @@ Antes de ir para produção, provar que nada vaza entre clientes e escolas.
 
 - [x] Revisar todas as tabelas: `tenant_id`, RLS habilitado, índice pivô
 - [x] Testes de impersonação entre tenants e entre escolas para todos os papéis
-- [ ] Advisor de segurança do Supabase sem alerta novo
+- [x] Advisor de segurança do Supabase sem alerta novo
 - [x] Headers de segurança no frontend (CSP, etc.) e CORS da API
 - [x] Segredos: nenhum no repositório; todos por ambiente ou Vault
 - [x] Checklist de lançamento de tenant em `docs/`
@@ -70,5 +70,11 @@ Relatório da verificação (2026-12-23):
   `postgres` no `.env.example`). Senha do `azulia_api` fora das migrations; segredos da API em `fly secrets`;
   credenciais de integração cifradas no banco (`CredentialProtector`).
 - **Checklist:** `docs/checklist-lancamento-cliente.md`.
-- **Pendente:** advisor de segurança do Supabase e a consulta de RLS do checklist no banco de produção. O MCP
-  `supabase` do projeto não conectou nesta sessão e o conector do claude.ai não tem permissão no projeto.
+- **Banco de produção (MCP `supabase`):** as 26 migrations aplicadas batem com `db/migrations/`; as 46 tabelas
+  do `public` têm RLS e nenhuma policy; `anon` e `authenticated` não têm nenhum grant em tabela.
+- **Advisor de segurança:** (1) INFO "RLS sem policy" nas 46 tabelas: é o desenho (a API usa `azulia_api` com
+  BYPASSRLS; o RLS só fecha a Data API do Supabase). (2) WARN `public.rls_auto_enable()`, a função do event
+  trigger `ensure_rls` que o Supabase cria para o RLS automático, com `EXECUTE` para `anon`/`authenticated`:
+  corrigido pela migration `0027_revoke_rls_auto_enable_execute` (aplicada em 2026-12-23 com autorização do
+  usuário; o trigger continua ativo e o alerta sumiu). (3) WARN proteção contra senha vazada desligada no Supabase
+  Auth: configuração do dashboard, fica com o usuário e entrou no checklist.
