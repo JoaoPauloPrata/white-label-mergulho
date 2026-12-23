@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react"
+import { ArrowDown, ArrowUp, Check, Plus, Trash2 } from "lucide-react"
 import { useId, useState } from "react"
 import { toast } from "sonner"
 import { useText } from "@/components/branding-provider"
@@ -91,6 +91,7 @@ function ScaleEditor({ title, help, presets, value, onChange }: {
     onChange(preset.options.map((o) => ({ ...o })))
     toast.info(t(text.presetApplied, { name: text.presets[preset.id]?.name ?? preset.id }))
   }
+  const activePreset = presets.find((preset) => sameScale(preset.options, value))
 
   return (
     <section className="flex min-w-0 flex-col gap-5" aria-labelledby={`${id}-title`}>
@@ -101,20 +102,36 @@ function ScaleEditor({ title, help, presets, value, onChange }: {
 
       <div className="flex flex-col gap-2">
         <h4 className="text-sm font-medium">{text.presetsTitle}</h4>
+        <p className="text-sm" aria-live="polite">
+          <span className="text-muted-foreground">{text.currentScale} </span>
+          <strong className="font-semibold">
+            {activePreset ? text.presets[activePreset.id]?.name : text.customScale}
+          </strong>
+        </p>
         <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {presets.map((preset) => {
-            const active = sameScale(preset.options, value)
+            const active = preset === activePreset
             return (
               <li key={preset.id}>
                 <button type="button" aria-pressed={active} onClick={() => apply(preset)}
-                  className={cn("flex size-full min-h-11 cursor-pointer flex-col items-start gap-1 rounded-xl border bg-card p-3 text-left",
+                  className={cn("relative flex size-full min-h-11 cursor-pointer flex-col items-start gap-1 rounded-xl border-2 bg-card p-3 pr-11 text-left",
                     "transition-colors hover:border-primary/60 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                    active && "border-primary bg-primary/5")}>
+                    active ? "border-primary bg-primary/10 shadow-sm hover:border-primary hover:bg-primary/10" : "border-border")}>
+                  <span aria-hidden className={cn("absolute top-3 right-3 flex size-5 items-center justify-center rounded-md border-2 transition-colors",
+                    active ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40 bg-card")}>
+                    {active && <Check className="size-3.5" strokeWidth={3} />}
+                  </span>
                   <span className="text-sm font-medium">{text.presets[preset.id]?.name}</span>
                   <span className="text-xs text-muted-foreground">{text.presets[preset.id]?.help}</span>
                   <span className="mt-1 line-clamp-1 text-xs text-muted-foreground/90">
                     {preset.options.map((o) => o.label).join(" · ")}
                   </span>
+                  {active && (
+                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+                      <Check aria-hidden className="size-3" strokeWidth={3} />
+                      {text.selected}
+                    </span>
+                  )}
                 </button>
               </li>
             )
