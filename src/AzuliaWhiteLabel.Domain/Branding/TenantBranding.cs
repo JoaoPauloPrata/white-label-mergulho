@@ -9,6 +9,12 @@ public enum BrandAsset
     LoginImage
 }
 
+public static class BrandAssetLimits
+{
+    /// <summary>Largest file accepted for an asset: the login image is a full photo, the others are small marks.</summary>
+    public static long MaxBytes(BrandAsset asset) => asset == BrandAsset.LoginImage ? 5 * 1024 * 1024 : 2 * 1024 * 1024;
+}
+
 /// <summary>
 /// The brand contract of a tenant (guide 08 §3): everything that varies between clients, as validated data.
 /// Unset fields fall back to the neutral default theme. Derived colors (text over primary/accent) are computed

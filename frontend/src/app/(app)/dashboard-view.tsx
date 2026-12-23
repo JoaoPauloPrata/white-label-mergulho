@@ -48,14 +48,11 @@ export type NetworkDashboard = {
 
 const pct = (value: number | null) => (value === null ? "—" : `${Math.round(value * 100)}%`)
 
-export function DashboardView({ range, from, to, school, network, role }: {
-  range: string
-  from: string
-  to: string
-  school: SchoolDashboard | null
-  network: NetworkDashboard | null
-  role: Role | null
-}) {
+/**
+ * Universal period filter (task 100), shown beside the page title so the indicators start above the fold.
+ * The range lives in the URL: changing it reloads every block.
+ */
+export function PeriodFilter({ range, from, to }: { range: string; from: string; to: string }) {
   const t = useText()
   const router = useRouter()
   const [navigating, startTransition] = useTransition()
@@ -73,38 +70,51 @@ export function DashboardView({ range, from, to, school, network, role }: {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <form onSubmit={apply} className="flex flex-wrap items-end gap-3">
-        <div className="flex w-full flex-col gap-2 sm:w-56">
-          <label htmlFor="dash-range" className="text-sm font-medium">{text.range}</label>
-          <NativeSelect id="dash-range" name="range" defaultValue={range}
-            onChange={(e) => e.target.value !== "custom" && go(`/?range=${e.target.value}`)}>
-            {Object.entries(text.ranges).map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}
-          </NativeSelect>
-        </div>
-        {range === "custom" && (
-          <>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="dash-from" className="text-sm font-medium">{text.from}</label>
-              <Input id="dash-from" name="from" type="date" defaultValue={from} className="h-11 text-base" />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="dash-to" className="text-sm font-medium">{text.to}</label>
-              <Input id="dash-to" name="to" type="date" defaultValue={to} className="h-11 text-base" />
-            </div>
-            <Button type="submit" className="h-11" loading={navigating}>{text.apply}</Button>
-          </>
-        )}
-        {navigating && range !== "custom" && <Spinner className="mb-3.5 text-primary" />}
-      </form>
+    <form onSubmit={apply} className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      {navigating && range !== "custom" && <Spinner className="text-primary" />}
+      <div className="flex items-center gap-2">
+        <label htmlFor="dash-range" className="text-sm font-medium">{text.range}</label>
+        <NativeSelect id="dash-range" name="range" defaultValue={range} className="w-52"
+          onChange={(e) => e.target.value !== "custom" && go(`/?range=${e.target.value}`)}>
+          {Object.entries(text.ranges).map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}
+        </NativeSelect>
+      </div>
+      {range === "custom" && (
+        <>
+          <div className="flex items-center gap-2">
+            <label htmlFor="dash-from" className="text-sm font-medium">{text.from}</label>
+            <Input id="dash-from" name="from" type="date" defaultValue={from} className="h-11 text-base" />
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="dash-to" className="text-sm font-medium">{text.to}</label>
+            <Input id="dash-to" name="to" type="date" defaultValue={to} className="h-11 text-base" />
+          </div>
+          <Button type="submit" className="h-11" loading={navigating}>{text.apply}</Button>
+        </>
+      )}
+    </form>
+  )
+}
 
+export function DashboardView({ school, schoolName, network, role }: {
+  school: SchoolDashboard | null
+  schoolName: string | null
+  network: NetworkDashboard | null
+  role: Role | null
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-6">
       {network && <NetworkBlock data={network} />}
-      {school && <SchoolBlock data={school} role={role} />}
+      {/* With the network above, the school block needs its own heading: the page header no longer repeats the name. */}
+      {school && <SchoolBlock data={school} role={role} title={network ? schoolName : null} />}
     </div>
   )
 }
 
-/** Indicator card. The first of a row is `featured`: filled with the tenant primary, like a hero number. */
+/**
+ * Compact indicator card: label on top, value and icon on one row. The first of a row is `featured`:
+ * filled with the tenant primary, like a hero number.
+ */
 function Kpi({ label, value, hint, icon: Icon, featured = false }: {
   label: string
   value: string | number
@@ -113,17 +123,19 @@ function Kpi({ label, value, hint, icon: Icon, featured = false }: {
   featured?: boolean
 }) {
   return (
-    <Card className={featured ? "bg-primary text-primary-foreground shadow-raised shadow-primary/25 ring-0" : undefined}>
-      <CardContent className="flex h-full flex-col gap-3">
-        <div className="flex items-start justify-between gap-2">
-          <dt className={`text-sm font-medium ${featured ? "text-primary-foreground/85" : "text-muted-foreground"}`}>{label}</dt>
+    <Card className={`[--card-spacing:--spacing(4)] ${featured ? "bg-primary text-primary-foreground shadow-raised shadow-primary/25 ring-0" : ""}`}>
+      <CardContent className="flex h-full flex-col gap-2">
+        <dt className={`text-sm font-medium ${featured ? "text-primary-foreground/85" : "text-muted-foreground"}`}>{label}</dt>
+        <div className="mt-auto flex items-end justify-between gap-2">
+          <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+            <span className="font-heading text-3xl font-bold tracking-tight tabular-nums">{value}</span>
+            {hint && <span className={`text-xs tabular-nums ${featured ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{hint}</span>}
+          </dd>
           <span aria-hidden className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${
             featured ? "bg-primary-foreground/15 text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
             <Icon className="size-4.5" />
           </span>
         </div>
-        <dd className="mt-auto font-heading text-3xl font-bold tracking-tight tabular-nums">{value}</dd>
-        {hint && <dd className={`-mt-2 text-xs ${featured ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{hint}</dd>}
       </CardContent>
     </Card>
   )
@@ -167,7 +179,7 @@ function Insights({ lines }: { lines: string[] }) {
   )
 }
 
-function SchoolBlock({ data, role }: { data: SchoolDashboard; role: Role | null }) {
+function SchoolBlock({ data, role, title }: { data: SchoolDashboard; role: Role | null; title: string | null }) {
   const t = useText()
   const occupancy = data.capacity ? Math.round((data.occupied / data.capacity) * 100) : null
   const notEvaluated = data.evaluations.notEvaluated ?? 0
@@ -185,7 +197,8 @@ function SchoolBlock({ data, role }: { data: SchoolDashboard; role: Role | null 
   const months = Object.entries(data.newStudents)
 
   return (
-    <section className="flex min-w-0 flex-col gap-4">
+    <section className="flex min-w-0 flex-col gap-4" aria-label={title ?? undefined}>
+      {title && <h2 className="font-heading text-xl font-semibold">{title}</h2>}
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <Kpi featured icon={Users} label={t(text.kpis.activeStudents)} value={data.activeStudents} />
         <Kpi icon={CalendarDays} label={t(text.kpis.classes)} value={data.classes} />

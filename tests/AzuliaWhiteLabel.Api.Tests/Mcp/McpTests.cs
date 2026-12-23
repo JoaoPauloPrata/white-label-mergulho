@@ -74,7 +74,7 @@ public sealed class McpTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Superset(new HashSet<string>
         {
             "get_my_context", "list_api_operations", "call_api", "get_branding", "update_brand_identity",
-            "set_module_labels", "set_terms", "upload_brand_asset", "remove_brand_asset"
+            "set_module_labels", "set_terms", "upload_brand_asset", "remove_brand_asset", "get_brand_asset_specs"
         }, names);
     }
 
@@ -134,6 +134,53 @@ public sealed class McpTests(PostgresFixture postgres) : IAsyncLifetime
 
         var blocked = await CallToolAsync(host, token, "call_api", new JsonObject { ["method"] = "POST", ["path"] = "/api/me/tokens" });
         Assert.True(blocked["isError"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public async Task Brand_image_specs_use_the_brand_colors_and_the_upload_reviews_the_size()
+    {
+        var (host, admin) = await TenantWithAdminAsync("Rede Azul");
+        var (_, token) = await McpTestClient.CreateTokenAsync(_factory.ClientFor(host, admin));
+        await CallToolAsync(host, token, "update_brand_identity", new JsonObject { ["primaryColor"] = "#0B4F94" });
+
+        var all = McpTestClient.Json(await CallToolAsync(host, token, "get_brand_asset_specs", new JsonObject()));
+        Assert.Equal(["logo", "favicon", "loginImage"], all["specs"]!.AsArray().Select(s => s!["asset"]!.GetValue<string>()));
+        var favicon = McpTestClient.Json(await CallToolAsync(host, token, "get_brand_asset_specs", new JsonObject { ["asset"] = "favicon" }));
+        Assert.Equal("512×512 px", favicon["specs"]![0]!["recommendedPixels"]!.GetValue<string>());
+        Assert.Contains("#0b4f94", favicon["specs"]![0]!["generationPrompt"]!.GetValue<string>());
+
+        var upload = await CallToolAsync(host, token, "upload_brand_asset", new JsonObject
+        {
+            ["asset"] = "favicon", ["imageBase64"] = Convert.ToBase64String(PngHeader(64, 32)), ["fileName"] = "icon.png"
+        });
+        var text = McpTestClient.Text(upload);
+        Assert.NotEqual(true, upload["isError"]?.GetValue<bool>());
+        Assert.Contains("64×32 px", text);
+        Assert.Contains("não é quadrado", text);
+    }
+
+    [Fact]
+    public void Image_size_is_read_from_png_jpeg_and_webp_headers()
+    {
+        byte[] jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x04, 0x00, 0x00, 0xFF, 0xC0, 0x00, 0x11, 0x08, 0x07, 0xD0, 0x06, 0x40, 0x03, 0x00, 0x00];
+        byte[] webp = [.. "RIFF"u8, 0, 0, 0, 0, .. "WEBP"u8, .. "VP8X"u8, 10, 0, 0, 0, 0, 0, 0, 0, 0x2B, 0x02, 0x00, 0x8F, 0x01, 0x00];
+
+        Assert.Equal((1200, 400), ImageSize.TryRead(PngHeader(1200, 400)));
+        Assert.Equal((1600, 2000), ImageSize.TryRead(jpeg));
+        Assert.Equal((556, 400), ImageSize.TryRead(webp));
+        Assert.Null(ImageSize.TryRead([0x00, 0x00, 0x01, 0x00, 0x01, 0x00]));
+    }
+
+    /// <summary>PNG signature and IHDR chunk: enough for the type detection and the size, not a drawable image.</summary>
+    private static byte[] PngHeader(int width, int height)
+    {
+        var bytes = new byte[33];
+        new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, (byte)'I', (byte)'H', (byte)'D', (byte)'R' }.CopyTo(bytes, 0);
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(16), width);
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(20), height);
+        bytes[24] = 8;
+        bytes[25] = 6;
+        return bytes;
     }
 
     [Theory]
