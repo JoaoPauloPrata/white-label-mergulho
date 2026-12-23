@@ -82,7 +82,8 @@ internal sealed class AttendanceQueries(DbSession session, ITenantContext tenant
             order by lower(cg.name);
 
             select s.class_group_id, s.weekday, s.start_time, s.end_time from class_schedules s
-            where s.tenant_id = @TenantId order by s.weekday, s.start_time;
+            join class_groups cg on cg.tenant_id = s.tenant_id and cg.id = s.class_group_id
+            where s.tenant_id = @TenantId and cg.school_id = @SchoolId order by s.weekday, s.start_time;
 
             select e.class_group_id, l.name as level_name, count(*)::int as students
             from enrollments e join students st on st.tenant_id = e.tenant_id and st.id = e.student_id
