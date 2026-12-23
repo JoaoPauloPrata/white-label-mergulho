@@ -27,7 +27,8 @@ jobs:
         with:
           dotnet-version: "10.0.x"
       # The API tests start Postgres and S3 containers (Testcontainers); Docker is available on the runner.
-      - run: dotnet test AzuliaWhiteLabel.sln -c Release
+      # The load test (task 131) runs on demand: timings on a shared runner are noise.
+      - run: dotnet test AzuliaWhiteLabel.sln -c Release --filter "Category!=Load"
 
   deploy:
     needs: test
