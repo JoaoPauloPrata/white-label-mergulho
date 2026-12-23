@@ -4,7 +4,7 @@ import { getActiveSchool, getMySchools } from "@/lib/access"
 import { createServerApiClient } from "@/lib/api/server"
 import { getCurrentTenant, getText, redirectPlatformOperator } from "@/lib/tenant"
 import { messages } from "@/messages/pt-BR"
-import { DashboardView, type NetworkDashboard, type SchoolDashboard } from "./dashboard-view"
+import { DashboardView, PeriodFilter, type NetworkDashboard, type SchoolDashboard } from "./dashboard-view"
 import { LoadingState } from "@/components/ui/spinner"
 
 type Range = "month" | "days30" | "year" | "period" | "all" | "custom"
@@ -65,11 +65,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/">["searchP
   }
 
   const title = tenant.status === "ok" ? tenant.tenant.branding.moduleLabels.dashboard : ""
+  // The active school is already in the top bar selector, so the header only explains its absence.
   return (
     <>
-      <PageHeader title={title} description={school ? school.name : isAdmin ? t(messages.dashboard.adminWithoutSchool) : undefined} />
-      <DashboardView range={range} from={dates.from} to={dates.to} school={schoolData} network={network}
-        role={school?.role ?? null} />
+      <PageHeader title={title} description={!school && isAdmin ? t(messages.dashboard.adminWithoutSchool) : undefined}
+        actions={<PeriodFilter range={range} from={dates.from} to={dates.to} />} />
+      <DashboardView school={schoolData} schoolName={school?.name ?? null} network={network} role={school?.role ?? null} />
     </>
   )
 }

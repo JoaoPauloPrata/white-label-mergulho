@@ -19,7 +19,7 @@ internal sealed class BrandingTools(ApiLoopback api, SafeImageDownloader downloa
     [McpServerTool(Name = "get_branding", ReadOnly = true, Title = "Ver a marca")]
     [Description("Current brand of this client: product name, colors (primary, accent, sidebar background and text), "
         + "corner radius, font and allowed fonts, image URLs, module labels and vocabulary terms (with the defaults and "
-        + "what was overridden). Read this before changing the brand.")]
+        + "what was overridden). Read this before changing the brand. For the ideal size of each image, see get_brand_asset_specs.")]
     public async Task<string> GetBranding(CancellationToken ct)
         => (await api.GetJsonAsync("/api/tenant", null, ct))["branding"]!.ToJsonString(ApiLoopback.OutputJson);
 
@@ -86,9 +86,54 @@ internal sealed class BrandingTools(ApiLoopback api, SafeImageDownloader downloa
             }
         }, ct);
 
+    [McpServerTool(Name = "get_brand_asset_specs", ReadOnly = true, Title = "Ver formatos ideais das imagens da marca")]
+    [Description("Ideal format of each brand image (logo, favicon, loginImage): where it appears in the platform, shape "
+        + "and aspect ratio, recommended and minimum pixels, accepted formats, maximum and target file size, background, "
+        + "tips, and a ready prompt to create the image with an image generator (filled with the current brand colors). "
+        + "Use it to tell the user what to prepare, or to create or adapt the image before upload_brand_asset.")]
+    public async Task<string> GetBrandAssetSpecs(
+        [Description("logo, favicon or loginImage. Omit for all.")] string? asset = null,
+        CancellationToken ct = default)
+    {
+        IEnumerable<BrandAssetGuide.Spec> specs = BrandAssetGuide.All;
+        if (!string.IsNullOrWhiteSpace(asset))
+            specs = [BrandAssetGuide.Find(asset) ?? throw new McpException($"Imagem desconhecida. Use {Assets}.")];
+
+        var branding = (await api.GetJsonAsync("/api/tenant", null, ct))["branding"]!;
+        var theme = branding["theme"]!;
+        string Color(string key) => theme[key]?.GetValue<string>() ?? "the brand color";
+
+        return new JsonObject
+        {
+            ["brandColors"] = new JsonObject
+            {
+                ["primary"] = Color("primary"), ["accent"] = Color("accent"), ["sidebar"] = Color("sidebar")
+            },
+            ["currentImages"] = branding["assets"]?.DeepClone(),
+            ["specs"] = new JsonArray(specs.Select(s => (JsonNode)new JsonObject
+            {
+                ["asset"] = s.Asset,
+                ["whereItAppears"] = s.WhereItAppears,
+                ["shape"] = s.Shape,
+                ["recommendedPixels"] = s.RecommendedPixels,
+                ["minimumPixels"] = s.MinimumPixels,
+                ["formats"] = new JsonArray(s.Formats.Select(f => (JsonNode)f).ToArray()),
+                ["maxFileSize"] = $"{s.MaxBytes / (1024 * 1024)} MB",
+                ["targetFileSize"] = s.TargetFileSize,
+                ["background"] = s.Background,
+                ["tips"] = new JsonArray(s.Tips.Select(t => (JsonNode)t).ToArray()),
+                ["generationPrompt"] = s.GenerationPrompt
+                    .Replace("{primary}", Color("primary")).Replace("{accent}", Color("accent"))
+                    .Replace("{sidebar}", Color("sidebar"))
+                    .Replace("{subject}", "a swimming or diving school scene that fits the client")
+            }).ToArray())
+        }.ToJsonString(ApiLoopback.OutputJson);
+    }
+
     [McpServerTool(Name = "upload_brand_asset", Title = "Enviar logo ou imagem da marca")]
     [Description("Uploads the logo, the favicon (browser tab icon) or the login screen image. PNG, JPEG or WebP (the "
-        + "favicon also accepts ICO), up to 2 MB (login image: 5 MB). Give a public https URL or the file in base64.")]
+        + "favicon also accepts ICO), up to 2 MB (login image: 5 MB). Give a public https URL or the file in base64. "
+        + "Check get_brand_asset_specs first for the ideal shape and size; the answer reviews the uploaded size.")]
     public async Task<string> UploadBrandAsset(
         [Description(Assets)] string asset,
         [Description("Public https URL of the image.")] string? imageUrl = null,
@@ -127,7 +172,8 @@ internal sealed class BrandingTools(ApiLoopback api, SafeImageDownloader downloa
 
         (await api.SendAsync(HttpMethod.Put, $"/api/tenant/branding/assets/{Uri.EscapeDataString(asset)}", form, null, ct))
             .EnsureSuccess();
-        return $"Imagem '{asset}' enviada. " + await AssetsAsync(ct);
+        var review = BrandAssetGuide.Review(asset, bytes);
+        return $"Imagem '{asset}' enviada. " + (review is null ? "" : review + " ") + await AssetsAsync(ct);
     }
 
     [McpServerTool(Name = "remove_brand_asset", Destructive = true, Idempotent = true, Title = "Remover imagem da marca")]

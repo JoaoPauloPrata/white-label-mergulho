@@ -24,7 +24,9 @@ internal static class McpSetup
           list_evaluation_periods, list_evaluations, get_evaluation, list_team, list_wall_posts, list_library,
           list_notifications. Prefer these over call_api for reading.
         - Brand customization (client admins): get_branding, update_brand_identity, set_module_labels, set_terms,
-          upload_brand_asset, remove_brand_asset. Read get_branding before changing anything.
+          upload_brand_asset, remove_brand_asset. Read get_branding before changing anything. Before an image upload, read
+          get_brand_asset_specs: it says where each image appears and its ideal shape, size and format, with a prompt to
+          create it; tell the user and, if they want, create or adapt the image in that format.
         - Pedagogical methodology (client admins): get_methodology (levels, competencies and evaluation model),
           save_level (a level and the competencies to master in it), set_evaluation_scale (grades of competencies or
           attitudes). Read get_methodology first, show the change and confirm it with the user before saving.

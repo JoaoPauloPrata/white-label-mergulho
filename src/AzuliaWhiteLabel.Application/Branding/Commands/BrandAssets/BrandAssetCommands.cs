@@ -19,7 +19,7 @@ public sealed record GetBrandAssetQuery(string Asset) : IQuery<Result<StoredFile
 internal static class BrandAssetRules
 {
     // SVG is refused on purpose: it can carry scripts.
-    public static long MaxBytes(BrandAsset asset) => asset == BrandAsset.LoginImage ? 5 * 1024 * 1024 : 2 * 1024 * 1024;
+    public static long MaxBytes(BrandAsset asset) => BrandAssetLimits.MaxBytes(asset);
 
     public static string? DetectContentType(ReadOnlySpan<byte> head)
     {
