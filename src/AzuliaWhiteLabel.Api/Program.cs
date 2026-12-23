@@ -76,6 +76,16 @@ builder.Services.AddPlatformMcp();
 var app = builder.Build();
 
 app.UseForwardedHeaders();
+// The API answers JSON and files, never pages: no sniffing, framing or referrer. HTTPS is forced by the Fly proxy.
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    context.Response.Headers.XFrameOptions = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    await next(context);
+});
+if (!app.Environment.IsDevelopment())
+    app.UseHsts();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseRouting();
