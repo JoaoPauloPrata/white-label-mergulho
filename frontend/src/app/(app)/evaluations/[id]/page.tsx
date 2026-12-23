@@ -4,12 +4,13 @@ import { PageBody } from "@/components/page-header"
 import { schoolApi } from "@/lib/access"
 import { requireCurrentUser } from "@/lib/user"
 import { EvaluationSheet, type Evaluation } from "./evaluation-sheet"
+import { LoadingState } from "@/components/ui/spinner"
 
 /** Evaluation sheet and result (tasks 071–073). */
 export default function EvaluationPage({ params }: PageProps<"/evaluations/[id]">) {
   return (
     <PageBody>
-      <Suspense fallback={<div className="h-80" aria-busy="true" />}>
+      <Suspense fallback={<LoadingState className="min-h-80" />}>
         <Content params={params} />
       </Suspense>
     </PageBody>

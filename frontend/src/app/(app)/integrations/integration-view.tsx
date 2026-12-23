@@ -203,11 +203,11 @@ function CredentialCard({ vendor, integration }: { vendor: Vendor; integration: 
             )
           })}
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" className="h-11" disabled={save.pending}>{text.save}</Button>
-            <Button type="button" variant="outline" className="h-11"
-              disabled={test.pending || !integration.hasCredential || !vendor.connectorAvailable}
+            <Button type="submit" className="h-11" loading={save.pending}>{text.save}</Button>
+            <Button type="button" variant="outline" className="h-11" loading={test.pending}
+              disabled={!integration.hasCredential || !vendor.connectorAvailable}
               onClick={runTest}>
-              <PlugZap aria-hidden className={cn(test.pending && "animate-pulse motion-reduce:animate-none")} />{text.test}
+              <PlugZap aria-hidden />{text.test}
             </Button>
           </div>
           <div role="status" aria-live="polite" className="text-sm">
@@ -275,7 +275,7 @@ function RulesCard({ vendor, integration }: { vendor: Vendor; integration: Schoo
                 defaultValue={settings.deactivationLimitPct} className="h-11 text-base" />}
             </FormField>
           </div>
-          <Button type="submit" className="h-11 self-start" disabled={save.pending}>{text.save}</Button>
+          <Button type="submit" className="h-11 self-start" loading={save.pending}>{text.save}</Button>
         </form>
       </CardContent>
     </Card>
@@ -323,8 +323,8 @@ function CategoryPicker({ vendor, integration, selected, onChange, error }: {
         {text.categoriesKind[vendor.code]}: {text.categoriesHelp}
       </p>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" variant="outline" className="h-11" disabled={!canLoad || loading} onClick={load}>
-          <ListChecks aria-hidden className={cn(loading && "animate-pulse motion-reduce:animate-none")} />
+        <Button type="button" variant="outline" className="h-11" loading={loading} disabled={!canLoad} onClick={load}>
+          <ListChecks aria-hidden />
           {options ? text.reloadCategories : text.loadCategories}
         </Button>
         <p id="categories-count" role="status" className={cn("text-sm", selected.length === 0 && "text-destructive")}>
@@ -380,6 +380,7 @@ function RunsCard({ integration }: { integration: SchoolIntegration }) {
   const [result, setResult] = useState<RunResult | null>(null)
   const [following, setFollowing] = useState<{ progress: Progress | null } | null>(null)
   const [confirming, setConfirming] = useState(false)
+  const [applying, setApplying] = useState(false)
   const alive = useRef(true)
   const lastBlocked = integration.runs.find((r) => r.status === "blocked")
   const canRun = integration.hasCredential && integration.connectorAvailable
@@ -406,6 +407,7 @@ function RunsCard({ integration }: { integration: SchoolIntegration }) {
 
   async function execute(apply: boolean) {
     setConfirming(false)
+    setApplying(apply)
     setResult(null)
     const started = await run.run(() => api.post<{ id: string }>("/api/school/integration/runs", { apply }))
     if (!started) return
@@ -436,7 +438,7 @@ function RunsCard({ integration }: { integration: SchoolIntegration }) {
                 ? t(text.pausedLimit, { count: String(lastBlocked.deactivated), limit: String(integration.settings.deactivationLimitPct) })
                 : text.pausedGeneric}
             </p>
-            <Button className="h-11 self-start" disabled={resume.pending}
+            <Button className="h-11 self-start" loading={resume.pending}
               onClick={() => resume.run(() => api.post("/api/school/integration/resume", {}), text.resumed)}>
               {text.resume}
             </Button>
@@ -444,11 +446,11 @@ function RunsCard({ integration }: { integration: SchoolIntegration }) {
         )}
 
         <div className="flex flex-wrap gap-3">
-          <Button variant="outline" className="h-11" disabled={!canRun || busy} onClick={() => execute(false)}>
-            <RefreshCw aria-hidden className={cn(busy && "animate-spin motion-reduce:animate-none")} />{text.preview}
+          <Button variant="outline" className="h-11" loading={busy && !applying} disabled={!canRun || busy} onClick={() => execute(false)}>
+            <RefreshCw aria-hidden />{text.preview}
           </Button>
           {preview && (
-            <Button className="h-11" disabled={busy || integration.status === "paused"}
+            <Button className="h-11" loading={busy && applying} disabled={busy || integration.status === "paused"}
               onClick={() => (preview.deactivate.length > 0 ? setConfirming(true) : execute(true))}>
               {text.apply}
             </Button>

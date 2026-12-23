@@ -4,6 +4,7 @@ import type { ClassGroupItem } from "@/lib/academics"
 import { schoolApi } from "@/lib/access"
 import { scheduleMessages } from "@/messages/schedule.pt-BR"
 import { ReportView, type Report } from "./report-view"
+import { LoadingState } from "@/components/ui/spinner"
 
 export const metadata = { title: scheduleMessages.report.title }
 
@@ -12,7 +13,7 @@ export default function ReportPage({ searchParams }: PageProps<"/schedule/report
   return (
     <PageBody>
       <PageHeader title={scheduleMessages.report.title} />
-      <Suspense fallback={<div className="h-60" aria-busy="true" />}>
+      <Suspense fallback={<LoadingState className="min-h-60" />}>
         <Content searchParams={searchParams} />
       </Suspense>
     </PageBody>

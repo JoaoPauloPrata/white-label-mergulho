@@ -123,7 +123,7 @@ export function LoginForm() {
       <Button
         type="submit"
         className="h-11 w-full text-base"
-        disabled={submitting}
+        loading={submitting}
       >
         {submitting ? messages.login.submitting : messages.login.submit}
       </Button>

@@ -46,7 +46,7 @@ export function EvaluationsView({ items, classes, canEvaluate, canApprove, canPr
   const t = useText()
   const api = useSchoolApi()
   const router = useRouter()
-  const { run, pending } = useAction()
+  const { run, pending, isPending } = useAction()
   const [status, setStatus] = useState<EvaluationStatus | "">("")
   const [className, setClassName] = useState("")
   const [search, setSearch] = useState("")
@@ -57,7 +57,7 @@ export function EvaluationsView({ items, classes, canEvaluate, canApprove, canPr
     && (!search.trim() || i.studentName.toLocaleLowerCase("pt-BR").includes(search.trim().toLocaleLowerCase("pt-BR"))))
 
   async function start(studentId: string) {
-    const created = await run(() => api.post<{ id: string }>("/api/evaluations", { studentId }))
+    const created = await run(() => api.post<{ id: string }>("/api/evaluations", { studentId }), undefined, studentId)
     if (created) router.push(`/evaluations/${created.id}`)
   }
 
@@ -119,7 +119,7 @@ export function EvaluationsView({ items, classes, canEvaluate, canApprove, canPr
                       {next.label}<span className="sr-only">: {item.studentName}</span>
                     </Button>
                   ) : (
-                    <Button className="h-11" disabled={pending} onClick={next.onClick}>
+                    <Button className="h-11" loading={isPending(item.studentId)} disabled={pending} onClick={next.onClick}>
                       {next.label}<span className="sr-only">: {item.studentName}</span>
                     </Button>
                   ))}

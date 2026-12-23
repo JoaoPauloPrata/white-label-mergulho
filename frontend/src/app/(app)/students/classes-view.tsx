@@ -31,7 +31,7 @@ export function ClassesView({ classes, levels, staff, audiences, canManage, show
 }) {
   const t = useText()
   const api = useSchoolApi()
-  const { run } = useAction()
+  const { run, pending, isPending } = useAction()
   const [editing, setEditing] = useState<ClassGroupItem | "new" | null>(null)
   const regular = classes.filter((c) => !c.holding)
   const holding = classes.filter((c) => c.holding)
@@ -83,9 +83,9 @@ export function ClassesView({ classes, levels, staff, audiences, canManage, show
                       <Button variant="outline" className="h-11" onClick={() => setEditing(group)}>
                         {common.edit}<span className="sr-only">: {group.name}</span>
                       </Button>
-                      <Button variant="ghost" className="h-11" onClick={() => run(() =>
+                      <Button variant="ghost" className="h-11" loading={isPending(group.id)} disabled={pending} onClick={() => run(() =>
                         api.post(`/api/classes/${group.id}/${group.isActive ? "deactivate" : "activate"}`),
-                        t(group.isActive ? text.deactivated : text.activated))}>
+                        t(group.isActive ? text.deactivated : text.activated), group.id)}>
                         {group.isActive ? text.deactivate : text.activate}<span className="sr-only">: {group.name}</span>
                       </Button>
                     </>
@@ -276,7 +276,7 @@ function ClassDialog({ group, levels, staff, audiences, onClose }: {
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>{common.cancel}</Button>
-            <Button type="submit" className="h-11" disabled={pending || !loadedCoordinators}>{pending ? common.saving : common.save}</Button>
+            <Button type="submit" className="h-11" loading={pending} disabled={!loadedCoordinators}>{pending ? common.saving : common.save}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

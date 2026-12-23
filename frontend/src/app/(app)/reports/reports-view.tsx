@@ -104,7 +104,7 @@ export function ReportsView() {
               )}
             </div>
           )}
-          <Button type="submit" className="h-11 self-start" disabled={busy}>{busy ? "Gerando…" : "Baixar relatório"}</Button>
+          <Button type="submit" className="h-11 self-start" loading={busy}>{busy ? "Gerando…" : "Baixar relatório"}</Button>
         </form>
       </CardContent>
     </Card>

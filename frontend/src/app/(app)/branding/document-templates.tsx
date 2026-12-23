@@ -7,10 +7,12 @@ import { NativeSelect } from "@/components/native-select"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { LoadingState } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { createBrowserApiClient } from "@/lib/api/browser"
 import { openAuthenticatedFile } from "@/lib/download"
 import { useAction } from "@/lib/use-action"
+import { messages } from "@/messages/pt-BR"
 
 type Template = { title: string | null; header: string | null; footer: string | null; signatureName: string | null; signatureRole: string | null; showLogo: boolean }
 type Loaded = { template: Template; default: Template; customized: boolean }
@@ -26,12 +28,16 @@ const KINDS = [
 export function DocumentTemplates() {
   const [kind, setKind] = useState<string>("evaluation")
   const [loaded, setLoaded] = useState<Loaded | null>(null)
-  const { run, pending, error } = useAction()
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [previewing, setPreviewing] = useState(false)
+  const { run, pending, isPending, error } = useAction()
 
   useEffect(() => {
     let cancelled = false
     void createBrowserApiClient().get<Loaded>(`/api/document-templates/${kind}`).then((r) => {
-      if (!cancelled && r.ok) setLoaded(r.data)
+      if (cancelled) return
+      if (r.ok) setLoaded(r.data)
+      else setLoadFailed(true)
     })
     return () => {
       cancelled = true
@@ -45,7 +51,7 @@ export function DocumentTemplates() {
     await run(() => createBrowserApiClient().put(`/api/document-templates/${kind}`, {
       title: value("title"), header: value("header"), footer: value("footer"),
       signatureName: value("signatureName"), signatureRole: value("signatureRole"), showLogo: form.get("showLogo") === "on",
-    }), "Modelo salvo.")
+    }), "Modelo salvo.", "save")
   }
 
   return (
@@ -59,11 +65,14 @@ export function DocumentTemplates() {
       <CardContent className="flex flex-col gap-4">
         <FormField id="doc-kind" label="Documento">
           {(p) => (
-            <NativeSelect {...p} value={kind} onChange={(e) => { setLoaded(null); setKind(e.target.value) }}>
+            <NativeSelect {...p} value={kind} onChange={(e) => { setLoaded(null); setLoadFailed(false); setKind(e.target.value) }}>
               {KINDS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
             </NativeSelect>
           )}
         </FormField>
+        {!loaded && (loadFailed
+          ? <p role="alert" className="text-sm text-destructive">{messages.errors.unexpected}</p>
+          : <LoadingState />)}
         {loaded && (
           <form key={kind + String(loaded.customized)} onSubmit={save} className="flex flex-col gap-4">
             <FormField id="doc-title" label="Título">
@@ -90,15 +99,20 @@ export function DocumentTemplates() {
             </label>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" className="h-11" disabled={pending}>Salvar modelo</Button>
-              <Button type="button" variant="outline" className="h-11"
-                onClick={async () => { if (!(await openAuthenticatedFile(`/api/document-templates/${kind}/preview`))) toast.error("Não foi possível gerar a prévia.") }}>
+              <Button type="submit" className="h-11" loading={isPending("save")} disabled={pending}>Salvar modelo</Button>
+              <Button type="button" variant="outline" className="h-11" loading={previewing}
+                onClick={async () => {
+                  setPreviewing(true)
+                  const opened = await openAuthenticatedFile(`/api/document-templates/${kind}/preview`)
+                  setPreviewing(false)
+                  if (!opened) toast.error("Não foi possível gerar a prévia.")
+                }}>
                 Ver prévia
               </Button>
               {loaded.customized && (
-                <Button type="button" variant="ghost" className="h-11" disabled={pending}
+                <Button type="button" variant="ghost" className="h-11" loading={isPending("reset")} disabled={pending}
                   onClick={async () => {
-                    if (await run(() => createBrowserApiClient().delete(`/api/document-templates/${kind}`), "Modelo padrão restaurado.") !== undefined)
+                    if (await run(() => createBrowserApiClient().delete(`/api/document-templates/${kind}`), "Modelo padrão restaurado.", "reset") !== undefined)
                       setLoaded({ ...loaded, template: loaded.default, customized: false })
                   }}>
                   Voltar ao padrão

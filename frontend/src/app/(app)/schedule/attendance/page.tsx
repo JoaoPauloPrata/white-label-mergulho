@@ -3,12 +3,13 @@ import { Suspense } from "react"
 import { PageBody } from "@/components/page-header"
 import { schoolApi } from "@/lib/access"
 import { AttendanceSheet, type Sheet } from "./attendance-sheet"
+import { LoadingState } from "@/components/ui/spinner"
 
 /** Attendance of one lesson (task 061). Everyone starts present. */
 export default function AttendancePage({ searchParams }: PageProps<"/schedule/attendance">) {
   return (
     <PageBody>
-      <Suspense fallback={<div className="h-80" aria-busy="true" />}>
+      <Suspense fallback={<LoadingState className="min-h-80" />}>
         <Content searchParams={searchParams} />
       </Suspense>
     </PageBody>

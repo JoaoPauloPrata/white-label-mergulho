@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { PageBody } from "@/components/page-header"
+import { LoadingState } from "@/components/ui/spinner"
 import type { ClassGroupItem, Level, StudentProfile } from "@/lib/academics"
 import { schoolApi } from "@/lib/access"
 import { StudentProfileView, type EvaluationSummary } from "./student-profile"
@@ -14,7 +15,7 @@ import {
 export default function StudentPage({ params }: PageProps<"/students/[id]">) {
   return (
     <PageBody>
-      <Suspense fallback={<div className="h-40" aria-busy="true" />}>
+      <Suspense fallback={<LoadingState className="min-h-40" />}>
         <Content params={params} />
       </Suspense>
     </PageBody>

@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight, HeartHandshake, Check } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState, useTransition } from "react"
 import { useText } from "@/components/branding-provider"
 import { NativeSelect } from "@/components/native-select"
 import { useSchoolApi } from "@/components/shell/school-context"
@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Spinner } from "@/components/ui/spinner"
 import { formatDate, formatTime, type Schedule, type StudentPage } from "@/lib/academics"
 import { cn } from "@/lib/utils"
 import { academicMessages } from "@/messages/academics.pt-BR"
@@ -61,6 +62,7 @@ export function ScheduleView({ classes, date, today, canTakeAttendance }: {
 }) {
   const t = useText()
   const router = useRouter()
+  const [navigating, startTransition] = useTransition()
   const [view, setView] = useState<"week" | "day">("week")
   const [period, setPeriod] = useState<Period>("all")
   const [search, setSearch] = useState("")
@@ -97,7 +99,7 @@ export function ScheduleView({ classes, date, today, canTakeAttendance }: {
   const slots = (bottom - top) / SLOT_MINUTES
 
   function go(target: string) {
-    router.push(`/schedule?date=${target}`)
+    startTransition(() => router.push(`/schedule?date=${target}`))
   }
 
   const full = classes.filter((c) => c.capacity && c.activeEnrollments >= c.capacity)
@@ -132,6 +134,7 @@ export function ScheduleView({ classes, date, today, canTakeAttendance }: {
             ? t(text.weekOf, { from: formatDate(monday), to: formatDate(addDays(monday, 6)) })
             : `${academicMessages.classes.weekdays[isoWeekday(date)]}, ${formatDate(date)}`}
         </p>
+        {navigating && <Spinner className="text-primary" />}
         <Link href="/schedule/report" className="ml-auto inline-flex min-h-11 items-center text-sm underline underline-offset-4">
           {text.tabs.report}
         </Link>
@@ -267,7 +270,9 @@ function ClassPanel({ lesson, canTakeAttendance, today, onClose }: {
               <section className="flex flex-col gap-2">
                 <h3 className="text-sm font-medium">{t(text.panel.students)}</h3>
                 <ul className="flex flex-col gap-1 text-sm">
-                  {students?.id !== group.id && <li className="text-muted-foreground">{text.panel.loading}</li>}
+                  {students?.id !== group.id && (
+                    <li role="status" className="flex items-center gap-2 text-muted-foreground"><Spinner decorative />{text.panel.loading}</li>
+                  )}
                   {students?.id === group.id && students.page.items.map((s) => (
                     <li key={s.id} className="flex min-h-11 items-center justify-between gap-2 border-b last:border-0">
                       <span className="flex min-w-0 items-center gap-1 truncate">

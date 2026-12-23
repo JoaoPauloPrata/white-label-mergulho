@@ -2,6 +2,7 @@ import { Suspense } from "react"
 import { ContentPage } from "@/components/content/content-page"
 import { PageBody } from "@/components/page-header"
 import { getCurrentTenant } from "@/lib/tenant"
+import { LoadingState } from "@/components/ui/spinner"
 
 const TABS = [
   { key: "library", label: "Materiais" },
@@ -18,7 +19,7 @@ export async function generateMetadata() {
 export default function LibraryPage({ searchParams }: PageProps<"/library">) {
   return (
     <PageBody>
-      <Suspense fallback={<div className="h-60" aria-busy="true" />}>
+      <Suspense fallback={<LoadingState className="min-h-60" />}>
         <Content searchParams={searchParams} />
       </Suspense>
     </PageBody>

@@ -92,8 +92,12 @@ export function TeamManager({
     }
   }, [members, invitations, search, role, status])
 
+  const [running, setRunning] = useState(false)
+
   async function run(promise: Promise<{ ok: boolean; error?: { title: string } }>, success: string) {
+    setRunning(true)
     const result = await promise
+    setRunning(false)
     if (!result.ok) {
       toast.error(result.error?.title ?? messages.errors.unexpected)
       return false
@@ -210,8 +214,9 @@ export function TeamManager({
       )}
 
       {editing && (
-        <RoleDialog member={editing} roles={ROLES} roleLabel={roleLabel} audiences={audiences} onClose={() => setEditing(null)}
+        <RoleDialog member={editing} roles={ROLES} roleLabel={roleLabel} audiences={audiences} saving={running} onClose={() => setEditing(null)}
           onSave={async (r, seesAll, audienceIds) => {
+            setRunning(true)
             const saved = await api.put(`/api/team/members/${editing.userId}/audiences`, { audienceIds })
             if (!saved.ok) {
               await run(Promise.resolve(saved), text.roleSaved)
@@ -230,7 +235,7 @@ export function TeamManager({
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" className="h-11" onClick={() => setRemoving(null)}>{accessMessages.common.cancel}</Button>
-            <Button variant="destructive" className="h-11" onClick={async () => {
+            <Button variant="destructive" className="h-11" loading={running} onClick={async () => {
               if (removing && await run(api.post(`/api/team/members/${removing.userId}/deactivate`), text.deactivated))
                 setRemoving(null)
             }}>{t(text.deactivate)}</Button>
@@ -382,7 +387,7 @@ function InviteDialog({ roles, roleLabel, schools, defaultSchoolId, onClose, onC
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>{accessMessages.common.cancel}</Button>
-            <Button type="submit" className="h-11" disabled={busy}>{busy ? accessMessages.common.sending : text.invite}</Button>
+            <Button type="submit" className="h-11" loading={busy}>{busy ? accessMessages.common.sending : text.invite}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -390,12 +395,13 @@ function InviteDialog({ roles, roleLabel, schools, defaultSchoolId, onClose, onC
   )
 }
 
-function RoleDialog({ member, roles, roleLabel, audiences, onClose, onSave }: {
+function RoleDialog({ member, roles, roleLabel, audiences, saving, onClose, onSave }: {
   member: TeamMember
   roles: SchoolRole[]
   roleLabel: (r: SchoolRole) => string
   audiences: { id: string; name: string }[]
   onClose: () => void
+  saving: boolean
   onSave: (role: SchoolRole, seesAllClasses: boolean, audienceIds: string[]) => void
 }) {
   const t = useText()
@@ -443,7 +449,7 @@ function RoleDialog({ member, roles, roleLabel, audiences, onClose, onSave }: {
         </div>
         <DialogFooter>
           <Button variant="outline" className="h-11" onClick={onClose}>{accessMessages.common.cancel}</Button>
-          <Button className="h-11" onClick={() => onSave(role, seesAll, served)}>{accessMessages.common.save}</Button>
+          <Button className="h-11" loading={saving} onClick={() => onSave(role, seesAll, served)}>{accessMessages.common.save}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { LoadingState } from "@/components/ui/spinner"
 import { createBrowserApiClient } from "@/lib/api/browser"
 import { cn } from "@/lib/utils"
 import { notificationMessages, type NotificationType } from "@/messages/notifications.pt-BR"
@@ -46,6 +47,7 @@ export function NotificationBell() {
   const router = useRouter()
   const [count, setCount] = useState(0)
   const [items, setItems] = useState<Notification[]>([])
+  const [loadingItems, setLoadingItems] = useState(false)
 
   const refreshCount = useCallback(async () => {
     const result = await createBrowserApiClient().get<number>("/api/notifications/unread-count")
@@ -66,7 +68,9 @@ export function NotificationBell() {
 
   async function open(isOpen: boolean) {
     if (!isOpen) return
+    setLoadingItems(true)
     const result = await createBrowserApiClient().get<Notification[]>("/api/notifications?limit=20")
+    setLoadingItems(false)
     if (result.ok) setItems(result.data)
   }
 
@@ -109,7 +113,8 @@ export function NotificationBell() {
           )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {items.length === 0 && <p className="p-3 text-sm text-muted-foreground">{notificationMessages.empty}</p>}
+        {loadingItems && items.length === 0 && <LoadingState className="min-h-20" />}
+        {!loadingItems && items.length === 0 && <p className="p-3 text-sm text-muted-foreground">{notificationMessages.empty}</p>}
         {items.map((n) => (
           <DropdownMenuItem key={n.id} onClick={() => select(n)} className="flex min-h-11 flex-col items-start gap-0.5">
             <span className={cn("text-sm", !n.isRead && "font-semibold")}>

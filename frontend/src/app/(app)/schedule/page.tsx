@@ -3,6 +3,7 @@ import { PageBody, PageHeader } from "@/components/page-header"
 import { schoolApi } from "@/lib/access"
 import { getCurrentTenant } from "@/lib/tenant"
 import { ScheduleView, type ScheduleClass } from "./schedule-view"
+import { LoadingState } from "@/components/ui/spinner"
 
 export async function generateMetadata() {
   const tenant = await getCurrentTenant()
@@ -13,7 +14,7 @@ export async function generateMetadata() {
 export default function SchedulePage({ searchParams }: PageProps<"/schedule">) {
   return (
     <PageBody>
-      <Suspense fallback={<div className="h-80" aria-busy="true" />}>
+      <Suspense fallback={<LoadingState className="min-h-80" />}>
         <Content searchParams={searchParams} />
       </Suspense>
     </PageBody>

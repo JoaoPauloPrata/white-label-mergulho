@@ -3,7 +3,7 @@
 import { FileSpreadsheet, HeartHandshake, Plus } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useRef, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react"
 import { useText } from "@/components/branding-provider"
 import { LevelBadge } from "@/components/level-badge"
 import { NativeSelect } from "@/components/native-select"
@@ -11,7 +11,9 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import { ageFrom, type ClassGroupItem, type Level, type StudentPage } from "@/lib/academics"
+import { cn } from "@/lib/utils"
 import { academicMessages } from "@/messages/academics.pt-BR"
 import { StudentDialog } from "./student-dialog"
 
@@ -30,6 +32,7 @@ export function StudentsView({ page, classes, levels, canManage }: {
   const pathname = usePathname()
   const params = useSearchParams()
   const [creating, setCreating] = useState(false)
+  const [navigating, startTransition] = useTransition()
   const pages = Math.max(1, Math.ceil(page.total / page.pageSize))
 
   function update(changes: Record<string, string | null>) {
@@ -40,7 +43,7 @@ export function StudentsView({ page, classes, levels, canManage }: {
       else next.delete(key)
     }
     if (!("page" in changes)) next.delete("page")
-    router.push(`${pathname}?${next}`)
+    startTransition(() => router.push(`${pathname}?${next}`))
   }
 
   // Search as the user types, 300 ms after the last key (DES-11); Enter searches at once.
@@ -64,7 +67,10 @@ export function StudentsView({ page, classes, levels, canManage }: {
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3">
         <form onSubmit={search} className="flex min-w-0 flex-1 basis-60 flex-col gap-2" role="search">
-          <label htmlFor="student-search" className="text-sm font-medium">{common.search}</label>
+          <label htmlFor="student-search" className="flex items-center gap-2 text-sm font-medium">
+            {common.search}
+            {navigating && <Spinner className="size-3.5 text-primary" />}
+          </label>
           <Input id="student-search" name="search" type="search" value={term} onChange={(e) => typed(e.target.value)} className="h-11 text-base" />
         </form>
         <div className="flex w-full flex-col gap-2 sm:w-48">
@@ -103,7 +109,7 @@ export function StudentsView({ page, classes, levels, canManage }: {
         )}
       </div>
 
-      <ul className="flex flex-col gap-2" aria-live="polite">
+      <ul className={cn("flex flex-col gap-2 transition-opacity", navigating && "opacity-60")} aria-live="polite" aria-busy={navigating}>
         {page.items.map((student) => (
           <li key={student.id}>
             <Card className="transition-colors hover:bg-muted/50">

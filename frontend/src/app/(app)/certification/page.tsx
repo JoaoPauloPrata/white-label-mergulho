@@ -5,6 +5,7 @@ import { getText } from "@/lib/tenant"
 import { messages } from "@/messages/pt-BR"
 import { ModuleEditor, type ManagedModule } from "./module-editor"
 import { TrackView, type Track } from "./track-view"
+import { LoadingState } from "@/components/ui/spinner"
 
 export const metadata = { title: messages.shell.adminItems.certification }
 
@@ -12,7 +13,7 @@ export const metadata = { title: messages.shell.adminItems.certification }
 export default function CertificationPage() {
   return (
     <PageBody>
-      <Suspense fallback={<div className="h-60" aria-busy="true" />}>
+      <Suspense fallback={<LoadingState className="min-h-60" />}>
         <Content />
       </Suspense>
     </PageBody>

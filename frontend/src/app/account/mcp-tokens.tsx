@@ -100,7 +100,7 @@ export function McpTokens({ tokens, serverUrl, serverName }: { tokens: AccessTok
             )}
           </FormField>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" className="h-11 w-full sm:w-auto" disabled={busy}>
+          <Button type="submit" className="h-11 w-full sm:w-auto" loading={busy}>
             {busy ? text.creating : text.create}
           </Button>
         </form>

@@ -5,6 +5,7 @@ import { createServerApiClient } from "@/lib/api/server"
 import { getCurrentTenant, getText, redirectPlatformOperator } from "@/lib/tenant"
 import { messages } from "@/messages/pt-BR"
 import { DashboardView, type NetworkDashboard, type SchoolDashboard } from "./dashboard-view"
+import { LoadingState } from "@/components/ui/spinner"
 
 type Range = "month" | "days30" | "year" | "period" | "all" | "custom"
 
@@ -12,7 +13,7 @@ type Range = "month" | "days30" | "year" | "period" | "all" | "custom"
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <PageBody>
-      <Suspense fallback={<div className="h-80" aria-busy="true" />}>
+      <Suspense fallback={<LoadingState className="min-h-80" />}>
         <Content searchParams={searchParams} />
       </Suspense>
     </PageBody>

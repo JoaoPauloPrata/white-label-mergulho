@@ -5,11 +5,12 @@ import { BlockedScreen } from "@/components/shell/blocked-screen"
 import { getActiveSchool, getMySchools } from "@/lib/access"
 import { isPlatformOperator as isOperatorTenant } from "@/lib/tenant"
 import { requireCurrentUser } from "@/lib/user"
+import { LoadingState } from "@/components/ui/spinner"
 
 /** Frame of every signed-in page (task 026), with the access gates of task 025. */
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <Suspense fallback={<div className="min-h-svh" aria-busy="true" />}>
+    <Suspense fallback={<LoadingState className="min-h-svh" />}>
       <Gate>{children}</Gate>
     </Suspense>
   )

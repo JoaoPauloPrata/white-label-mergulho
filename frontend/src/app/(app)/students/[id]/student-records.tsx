@@ -88,7 +88,7 @@ export function StudentRecords({ studentId, history, notes }: { studentId: strin
             <label htmlFor="note-body" className="text-sm font-medium">Nova observação (só a equipe vê)</label>
             <Textarea id="note-body" value={body} maxLength={2000} onChange={(e) => setBody(e.target.value)} className="text-base" />
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="h-11 self-start" disabled={pending || !body.trim()}>Salvar observação</Button>
+            <Button type="submit" className="h-11 self-start" loading={pending} disabled={!body.trim()}>Salvar observação</Button>
           </form>
           <ul className="flex flex-col divide-y">
             {notes.map((n) => (

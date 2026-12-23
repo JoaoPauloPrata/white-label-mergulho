@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Spinner } from "@/components/ui/spinner"
 import type { MySchool } from "@/lib/access"
 import { messages } from "@/messages/pt-BR"
 import { selectSchool } from "./actions"
@@ -52,6 +53,7 @@ export function SchoolSwitcher({
         <SelectValue>
           {(value: string) => schools.find((s) => s.id === value)?.name}
         </SelectValue>
+        {pending && <Spinner className="ml-auto" />}
       </SelectTrigger>
       <SelectContent>
         {schools.map((school) => (

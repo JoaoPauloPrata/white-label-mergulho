@@ -22,7 +22,7 @@ export function SignOutButton() {
       variant="outline"
       className="h-11 px-4"
       onClick={signOut}
-      disabled={pending}
+      loading={pending}
     >
       {messages.session.signOut}
     </Button>

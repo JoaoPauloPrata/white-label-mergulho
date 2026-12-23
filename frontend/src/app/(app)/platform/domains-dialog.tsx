@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { LoadingState } from "@/components/ui/spinner"
 import { createBrowserApiClient } from "@/lib/api/browser"
 import { useAction } from "@/lib/use-action"
 import { platformMessages } from "@/messages/platform.pt-BR"
@@ -50,7 +51,7 @@ export function DomainsDialog({ tenantId, tenantName, onClose }: { tenantId: str
     event.preventDefault()
     const form = event.currentTarget
     const host = new FormData(form).get("host")
-    const added = await action.run(() => api.post<DomainStatus>(base, { host }), text.added)
+    const added = await action.run(() => api.post<DomainStatus>(base, { host }), text.added, "add")
     if (!added) return
     form.reset()
     setStatus(added)
@@ -59,7 +60,7 @@ export function DomainsDialog({ tenantId, tenantName, onClose }: { tenantId: str
 
   async function check(host: string) {
     setChecking(host)
-    const checked = await action.run(() => api.post<DomainStatus>(`${base}/${host}/check`))
+    const checked = await action.run(() => api.post<DomainStatus>(`${base}/${host}/check`), undefined, `check:${host}`)
     setChecking(null)
     if (!checked) return
     setStatus(checked)
@@ -70,13 +71,13 @@ export function DomainsDialog({ tenantId, tenantName, onClose }: { tenantId: str
 
   async function makePrimary(host: string) {
     // 204 on success: run() resolves to undefined either way, and reading the list again is harmless.
-    await action.run(() => api.post(`${base}/${host}/primary`), text.primaryChanged)
+    await action.run(() => api.post(`${base}/${host}/primary`), text.primaryChanged, `primary:${host}`)
     load()
   }
 
   async function remove(host: string) {
     setRemoving(null)
-    await action.run(() => api.delete(`${base}/${host}`), text.removed)
+    await action.run(() => api.delete(`${base}/${host}`), text.removed, `remove:${host}`)
     if (status?.host === host) setStatus(null)
     load()
   }
@@ -89,10 +90,9 @@ export function DomainsDialog({ tenantId, tenantName, onClose }: { tenantId: str
           <DialogDescription>{text.description}</DialogDescription>
         </DialogHeader>
 
-        {domains === null ? (
-          <p role={loadFailed ? "alert" : "status"} className="text-sm text-muted-foreground">
-            {loadFailed ? text.loadError : text.loading}
-          </p>
+        {domains === null ? (loadFailed
+          ? <p role="alert" className="text-sm text-muted-foreground">{text.loadError}</p>
+          : <LoadingState className="min-h-24" label={text.loading} />
         ) : (
           <ul aria-label={text.listLabel} className="flex flex-col gap-2">
             {domains.map((domain) => (
@@ -114,19 +114,19 @@ export function DomainsDialog({ tenantId, tenantName, onClose }: { tenantId: str
                   <div role="group" className="flex flex-wrap items-center gap-2">
                     <span className="min-w-0 flex-1 basis-48 text-sm">{text.removeConfirm.replace("{host}", domain.host)}</span>
                     <Button variant="outline" className="h-11" onClick={() => setRemoving(null)}>{text.cancel}</Button>
-                    <Button variant="destructive" className="h-11" disabled={action.pending} onClick={() => remove(domain.host)}>
+                    <Button variant="destructive" className="h-11" loading={action.isPending(`remove:${domain.host}`)} disabled={action.pending} onClick={() => remove(domain.host)}>
                       {text.remove}
                     </Button>
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {domain.isCustom && (
-                      <Button variant="outline" className="h-11" disabled={action.pending} onClick={() => check(domain.host)}>
+                      <Button variant="outline" className="h-11" loading={action.isPending(`check:${domain.host}`)} disabled={action.pending} onClick={() => check(domain.host)}>
                         {checking === domain.host ? text.checking : text.check}<span className="sr-only">: {domain.host}</span>
                       </Button>
                     )}
                     {!domain.isPrimary && domain.status === "serving" && (
-                      <Button variant="outline" className="h-11" disabled={action.pending} onClick={() => makePrimary(domain.host)}>
+                      <Button variant="outline" className="h-11" loading={action.isPending(`primary:${domain.host}`)} disabled={action.pending} onClick={() => makePrimary(domain.host)}>
                         {text.makePrimary}<span className="sr-only">: {domain.host}</span>
                       </Button>
                     )}
@@ -149,8 +149,8 @@ export function DomainsDialog({ tenantId, tenantName, onClose }: { tenantId: str
             {(p) => <Input {...p} name="host" required inputMode="url" autoComplete="off" spellCheck={false}
               placeholder="app.escola.com.br" className="h-11 font-mono text-base" />}
           </FormField>
-          <Button type="submit" className="h-11 self-start" disabled={action.pending}>
-            {action.pending && checking === null ? text.adding : text.add}
+          <Button type="submit" className="h-11 self-start" loading={action.isPending("add")} disabled={action.pending}>
+            {action.isPending("add") ? text.adding : text.add}
           </Button>
         </form>
       </DialogContent>

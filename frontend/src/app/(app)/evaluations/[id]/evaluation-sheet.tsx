@@ -68,7 +68,7 @@ export function EvaluationSheet({ evaluation: e, isAuthor, canApprove, canPromot
 }) {
   const t = useText()
   const api = useSchoolApi()
-  const { run, pending } = useAction()
+  const { run, pending, isPending } = useAction()
   const editable = isAuthor && (e.status === "draft" || e.status === "rejected")
   const [grades, setGrades] = useState<Record<string, string | null>>(() =>
     Object.fromEntries(e.competencies.map((c) => [c.competencyId, c.grade])))
@@ -78,10 +78,10 @@ export function EvaluationSheet({ evaluation: e, isAuthor, canApprove, canPromot
   const live = useMemo(() => preview(e, grades, attitudes), [e, grades, attitudes])
 
   const body = () => ({ competencyGrades: grades, attitudeOptions: attitudes, notes })
-  const save = () => run(() => api.put(`/api/evaluations/${e.id}`, body()), text.saved)
+  const save = () => run(() => api.put(`/api/evaluations/${e.id}`, body()), text.saved, "save")
   const submit = async () => {
-    if (await run(() => api.put(`/api/evaluations/${e.id}`, body())) !== undefined)
-      await run(() => api.post(`/api/evaluations/${e.id}/submit`), t(text.submitted))
+    if (await run(() => api.put(`/api/evaluations/${e.id}`, body()), undefined, "submit") !== undefined)
+      await run(() => api.post(`/api/evaluations/${e.id}/submit`), t(text.submitted), "submit")
   }
 
   return (
@@ -160,23 +160,23 @@ export function EvaluationSheet({ evaluation: e, isAuthor, canApprove, canPromot
 
       {editable && (
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="h-11" disabled={pending} onClick={save}>{text.save}</Button>
-          <Button className="h-11" disabled={pending} onClick={submit}>{text.submit}</Button>
+          <Button variant="outline" className="h-11" loading={isPending("save")} disabled={pending} onClick={save}>{text.save}</Button>
+          <Button className="h-11" loading={isPending("submit")} disabled={pending} onClick={submit}>{text.submit}</Button>
         </div>
       )}
 
       {e.status === "submitted" && (canApprove || isAuthor) && (
         <Card>
           <CardContent className="flex flex-col gap-3">
-            <Button className="h-11 self-start" disabled={pending}
-              onClick={() => run(() => api.post(`/api/evaluations/${e.id}/approve`, {}), t(text.approved))}>
+            <Button className="h-11 self-start" loading={isPending("approve")} disabled={pending}
+              onClick={() => run(() => api.post(`/api/evaluations/${e.id}/approve`, {}), t(text.approved), "approve")}>
               {text.approve}
             </Button>
             <FormField id="reject-reason" label={text.rejectReason} help={t(text.rejectHelp)}>
               {(p) => <Textarea {...p} value={reason} maxLength={2000} onChange={(ev) => setReason(ev.target.value)} className="text-base" />}
             </FormField>
-            <Button variant="outline" className="h-11 self-start" disabled={pending || !reason.trim()}
-              onClick={() => run(() => api.post(`/api/evaluations/${e.id}/reject`, { reason }), t(text.rejected))}>
+            <Button variant="outline" className="h-11 self-start" loading={isPending("reject")} disabled={pending || !reason.trim()}
+              onClick={() => run(() => api.post(`/api/evaluations/${e.id}/reject`, { reason }), t(text.rejected), "reject")}>
               {text.reject}
             </Button>
           </CardContent>
@@ -189,12 +189,12 @@ export function EvaluationSheet({ evaluation: e, isAuthor, canApprove, canPromot
             <p className="text-sm">{t(text.pendingPromotion)}</p>
             {canPromote && (
               <div className="flex flex-wrap gap-2">
-                <Button className="h-11" disabled={pending}
-                  onClick={() => run(() => api.post(`/api/evaluations/${e.id}/promotion`, { promote: true }), t(text.promoted))}>
+                <Button className="h-11" loading={isPending("promote")} disabled={pending}
+                  onClick={() => run(() => api.post(`/api/evaluations/${e.id}/promotion`, { promote: true }), t(text.promoted), "promote")}>
                   {t(text.promote)}
                 </Button>
-                <Button variant="outline" className="h-11" disabled={pending}
-                  onClick={() => run(() => api.post(`/api/evaluations/${e.id}/promotion`, { promote: false }), t(text.kept))}>
+                <Button variant="outline" className="h-11" loading={isPending("keep")} disabled={pending}
+                  onClick={() => run(() => api.post(`/api/evaluations/${e.id}/promotion`, { promote: false }), t(text.kept), "keep")}>
                   {t(text.keep)}
                 </Button>
               </div>
@@ -204,8 +204,8 @@ export function EvaluationSheet({ evaluation: e, isAuthor, canApprove, canPromot
       )}
 
       {(e.status === "submitted" || e.status === "approved" || e.status === "completed") && (
-        <Button variant="outline" className="h-11 self-start" disabled={pending} onClick={async () => {
-          const link = await run(() => api.post<{ url: string }>(`/api/evaluations/${e.id}/pdf`))
+        <Button variant="outline" className="h-11 self-start" loading={isPending("pdf")} disabled={pending} onClick={async () => {
+          const link = await run(() => api.post<{ url: string }>(`/api/evaluations/${e.id}/pdf`), undefined, "pdf")
           if (link) window.open(link.url, "_blank", "noopener")
           else toast.error("Não foi possível gerar o PDF.")
         }}>

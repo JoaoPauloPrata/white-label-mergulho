@@ -216,7 +216,7 @@ export function BrandingForm({ branding }: { branding: Branding }) {
           </p>
         )}
         <div className="sticky bottom-0 -mx-1 bg-background/95 px-1 py-3 backdrop-blur">
-          <Button type="submit" className="h-11 w-full px-6 text-base sm:w-auto" disabled={saving}>
+          <Button type="submit" className="h-11 w-full px-6 text-base sm:w-auto" loading={saving}>
             {saving ? text.saving : text.save}
           </Button>
         </div>

@@ -57,7 +57,7 @@ export function EvaluationScaleEditor({ model }: { model: EvaluationModel }) {
         <div className="flex flex-col gap-3 border-t pt-4">
           <p className="text-sm text-muted-foreground">{t(text.appliesTo)}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <Button className="h-11" disabled={pending || invalid || !dirty} onClick={save}>
+            <Button className="h-11" loading={pending} disabled={invalid || !dirty} onClick={save}>
               {pending ? text.saving : text.save}
             </Button>
             <Button variant="outline" className="h-11" disabled={pending || !dirty} onClick={discard}>{text.discard}</Button>

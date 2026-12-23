@@ -30,7 +30,7 @@ export type TenantItem = {
 type Provisioned = { tenantId: string; host: string; invitationCode: string; expiresAt: string }
 
 export function PlatformConsole({ tenants }: { tenants: TenantItem[] }) {
-  const { run, pending } = useAction()
+  const { run, pending, isPending } = useAction()
   const [search, setSearch] = useState("")
   const [creating, setCreating] = useState(false)
   const [created, setCreated] = useState<Provisioned | null>(null)
@@ -79,9 +79,9 @@ export function PlatformConsole({ tenants }: { tenants: TenantItem[] }) {
                     {text.openBrand}<span className="sr-only">: {tenant.name}</span>
                   </Button>
                 )}
-                <Button variant="ghost" className="h-11" disabled={pending}
+                <Button variant="ghost" className="h-11" loading={isPending(tenant.id)} disabled={pending}
                   onClick={() => run(() => api.post(`/api/platform/tenants/${tenant.id}/${tenant.status === "active" ? "suspend" : "reactivate"}`),
-                    tenant.status === "active" ? text.suspendedToast : text.reactivatedToast)}>
+                    tenant.status === "active" ? text.suspendedToast : text.reactivatedToast, tenant.id)}>
                   {tenant.status === "active" ? text.suspend : text.reactivate}<span className="sr-only">: {tenant.name}</span>
                 </Button>
               </CardContent>
@@ -163,7 +163,7 @@ function ProvisionDialog({ onClose, onCreated }: { onClose: () => void; onCreate
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>{text.cancel}</Button>
-            <Button type="submit" className="h-11" disabled={pending}>{pending ? text.creating : text.create}</Button>
+            <Button type="submit" className="h-11" loading={pending}>{pending ? text.creating : text.create}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
